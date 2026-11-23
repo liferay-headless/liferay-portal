@@ -6,6 +6,7 @@
 package com.liferay.exportimport.internal.content.processor.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
 import com.liferay.document.library.kernel.service.DLAppHelperLocalServiceUtil;
@@ -44,6 +45,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -221,9 +223,12 @@ public class DLReferencesExportImportContentProcessorTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119476")
 	public void testImportDLReferences() throws Exception {
 		_testImportDLReferences(false);
 		_testImportDLReferences(true);
+		_testImportDLReferencesExternalReferenceCode(false);
+		_testImportDLReferencesExternalReferenceCode(true);
 	}
 
 	@Test
@@ -330,6 +335,59 @@ public class DLReferencesExportImportContentProcessorTest {
 		Assert.assertFalse(content, content.contains("[$dl-reference="));
 	}
 
+	private void _testImportDLReferencesExternalReferenceCode(
+			boolean friendlyURLInUse)
+		throws Exception {
+
+		FileEntry sourceFileEntry = DLAppLocalServiceUtil.addFileEntry(
+			null, TestPropsValues.getUserId(), _sourceGroup.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+			TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				_sourceGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		if (friendlyURLInUse) {
+			DLAppLocalServiceUtil.addFileEntry(
+				null, TestPropsValues.getUserId(), _targetGroup.getGroupId(),
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				sourceFileEntry.getFileName(), ContentTypes.TEXT_PLAIN,
+				TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+				ServiceContextTestUtil.getServiceContext(
+					_targetGroup.getGroupId(), TestPropsValues.getUserId()));
+		}
+
+		FileEntry targetFileEntry = DLAppLocalServiceUtil.addFileEntry(
+			sourceFileEntry.getExternalReferenceCode(),
+			TestPropsValues.getUserId(), _targetGroup.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+			TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				_targetGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		Map<Long, Long> groupIds =
+			(Map<Long, Long>)_portletDataContextImport.getNewPrimaryKeysMap(
+				Group.class);
+
+		groupIds.put(_sourceGroup.getGroupId(), _targetGroup.getGroupId());
+
+		Assert.assertEquals(
+			_dlURLHelper.getPreviewURL(
+				targetFileEntry, targetFileEntry.getFileVersion(), null,
+				StringPool.BLANK, false, false),
+			_dlReferencesExportImportContentProcessor.
+				replaceImportContentReferences(
+					_dlReferencesExportImportContentProcessor.
+						replaceExportContentReferences(
+							_dlURLHelper.getPreviewURL(
+								sourceFileEntry,
+								sourceFileEntry.getFileVersion(), null,
+								StringPool.BLANK, false, false),
+							_portletDataContextExport),
+					_portletDataContextImport));
+	}
+
 	private void _testImportDLReferencesFriendlyURL(
 			boolean deleteFileEntryBeforeImport)
 		throws Exception {
@@ -373,6 +431,9 @@ public class DLReferencesExportImportContentProcessorTest {
 	@Inject(filter = "content.processor.type=DLReferences")
 	private ExportImportContentProcessor<String>
 		_dlReferencesExportImportContentProcessor;
+
+	@Inject
+	private DLURLHelper _dlURLHelper;
 
 	@DeleteAfterTestRun
 	private Group _externalGroup;

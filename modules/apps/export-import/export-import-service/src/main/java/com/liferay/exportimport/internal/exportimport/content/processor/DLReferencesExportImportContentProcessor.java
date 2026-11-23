@@ -180,10 +180,8 @@ public class DLReferencesExportImportContentProcessor
 
 			long groupId = (group != null) ? group.getGroupId() : 0L;
 
-			FileEntry fileEntry =
-				_fileEntryFriendlyURLResolver.resolveFriendlyURL(
-					groupId,
-					documentLibraryReference.getFileEntryFriendlyURL());
+			FileEntry fileEntry = _fetchFileEntry(
+				documentLibraryReference, groupId);
 
 			if (!_isSameFileEntry(documentLibraryReference, fileEntry)) {
 				if (_log.isDebugEnabled()) {
@@ -232,11 +230,8 @@ public class DLReferencesExportImportContentProcessor
 				ExportImportProcessCallbackUtil.registerCallback(
 					portletDataContext.getExportImportProcessId(),
 					() -> {
-						FileEntry afterImportFileEntry =
-							_fileEntryFriendlyURLResolver.resolveFriendlyURL(
-								groupId,
-								documentLibraryReference.
-									getFileEntryFriendlyURL());
+						FileEntry afterImportFileEntry = _fetchFileEntry(
+							documentLibraryReference, groupId);
 
 						if (_isSameFileEntry(
 								documentLibraryReference,
@@ -269,6 +264,24 @@ public class DLReferencesExportImportContentProcessor
 		if (_isValidateDLReferences()) {
 			_validateDLReferences(content, groupId);
 		}
+	}
+
+	private FileEntry _fetchFileEntry(
+			DocumentLibraryReference documentLibraryReference, long groupId)
+		throws Exception {
+
+		FileEntry fileEntry = _fileEntryFriendlyURLResolver.resolveFriendlyURL(
+			groupId, documentLibraryReference.getFileEntryFriendlyURL());
+
+		if (Validator.isNull(
+				documentLibraryReference.getExternalReferenceCode()) ||
+			_isSameFileEntry(documentLibraryReference, fileEntry)) {
+
+			return fileEntry;
+		}
+
+		return _dlAppLocalService.fetchFileEntryByExternalReferenceCode(
+			groupId, documentLibraryReference.getExternalReferenceCode());
 	}
 
 	private Group _getGroup(
@@ -319,9 +332,7 @@ public class DLReferencesExportImportContentProcessor
 		if ((fileEntry == null) ||
 			!StringUtil.equals(
 				documentLibraryReference.getExternalReferenceCode(),
-				fileEntry.getExternalReferenceCode()) ||
-			!StringUtil.equals(
-				documentLibraryReference.getUuid(), fileEntry.getUuid())) {
+				fileEntry.getExternalReferenceCode())) {
 
 			return false;
 		}
