@@ -80,6 +80,7 @@ import com.liferay.object.exception.NoSuchObjectEntryException;
 import com.liferay.object.exception.ObjectEntryGroupIdException;
 import com.liferay.object.exception.ObjectEntryStatusException;
 import com.liferay.object.exception.ObjectEntryValuesException;
+import com.liferay.object.exception.ObjectFieldReadOnlyException;
 import com.liferay.object.exception.ObjectValidationRuleEngineException;
 import com.liferay.object.field.attachment.AttachmentManager;
 import com.liferay.object.field.builder.AggregationObjectFieldBuilder;
@@ -9702,6 +9703,7 @@ public class ObjectEntryLocalServiceTest {
 
 		_testUpdateObjectEntryExternalReferenceCode();
 		_testUpdateObjectEntryObjectStateTransitions();
+		_testUpdateObjectEntryWithAddOnlyObjectField();
 		_testUpdateObjectEntryWithDraftObjectEntry();
 		_testUpdateObjectEntryWithObjectRelationship();
 	}
@@ -14417,6 +14419,259 @@ public class ObjectEntryLocalServiceTest {
 
 		_objectEntryLocalService.deleteObjectEntry(
 			objectEntry.getObjectEntryId());
+	}
+
+	private void _testUpdateObjectEntryWithAddOnlyObjectField()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				Arrays.asList(
+					new TextObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).name(
+						"textField"
+					).readOnly(
+						ObjectFieldConstants.READ_ONLY_TRUE
+					).required(
+						true
+					).build(),
+					new DateObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).name(
+						"dateField"
+					).readOnly(
+						ObjectFieldConstants.READ_ONLY_TRUE
+					).required(
+						true
+					).build(),
+					new TextObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).localized(
+						true
+					).name(
+						"localizedTextField"
+					).readOnly(
+						ObjectFieldConstants.READ_ONLY_TRUE
+					).required(
+						true
+					).build(),
+					new PicklistObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).listTypeDefinitionId(
+						_listTypeDefinition.getListTypeDefinitionId()
+					).name(
+						"picklistField"
+					).objectFieldSettings(
+						Arrays.asList(
+							new ObjectFieldSettingBuilder(
+							).name(
+								ObjectFieldSettingConstants.NAME_DEFAULT_VALUE
+							).value(
+								"listTypeEntryKey2"
+							).build(),
+							new ObjectFieldSettingBuilder(
+							).name(
+								ObjectFieldSettingConstants.
+									NAME_DEFAULT_VALUE_TYPE
+							).value(
+								ObjectFieldSettingConstants.VALUE_INPUT_AS_VALUE
+							).build())
+					).readOnly(
+						ObjectFieldConstants.READ_ONLY_TRUE
+					).required(
+						true
+					).build(),
+					new LongTextObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).name(
+						"longTextField"
+					).build()),
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		String defaultLanguageId = LocaleUtil.toLanguageId(
+			LocaleUtil.getDefault());
+		String spainLanguageId = LocaleUtil.toLanguageId(LocaleUtil.SPAIN);
+
+		Map<String, Serializable> localizedTextValues =
+			HashMapBuilder.<String, Serializable>put(
+				defaultLanguageId, RandomTestUtil.randomString()
+			).put(
+				spainLanguageId, RandomTestUtil.randomString()
+			).build();
+
+		String textValue = RandomTestUtil.randomString();
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			0, objectDefinition.getObjectDefinitionId(),
+			HashMapBuilder.<String, Serializable>put(
+				"dateField", "2000-12-25"
+			).put(
+				"localizedTextField_i18n", (Serializable)localizedTextValues
+			).put(
+				"picklistField", "listTypeEntryKey1"
+			).put(
+				"textField", textValue
+			).build());
+
+		Map<String, Serializable> addedValues = objectEntry.getValues();
+
+		Assert.assertEquals(
+			localizedTextValues, addedValues.get("localizedTextField_i18n"));
+		Assert.assertEquals(
+			"listTypeEntryKey1",
+			MapUtil.getString(addedValues, "picklistField"));
+		Assert.assertEquals(
+			textValue, MapUtil.getString(addedValues, "textField"));
+
+		Date dateValue = (Date)addedValues.get("dateField");
+
+		String longTextValue = RandomTestUtil.randomString();
+
+		objectEntry = _objectEntryLocalService.updateObjectEntry(
+			TestPropsValues.getUserId(), objectEntry.getObjectEntryId(),
+			objectEntry.getObjectEntryFolderId(),
+			HashMapBuilder.<String, Serializable>put(
+				"dateField", dateValue
+			).put(
+				"localizedTextField_i18n",
+				addedValues.get("localizedTextField_i18n")
+			).put(
+				"longTextField", longTextValue
+			).put(
+				"picklistField", "listTypeEntryKey1"
+			).put(
+				"textField", textValue
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Assert.assertEquals(
+			longTextValue,
+			MapUtil.getString(objectEntry.getValues(), "longTextField"));
+
+		long objectEntryId = objectEntry.getObjectEntryId();
+		long objectEntryFolderId = objectEntry.getObjectEntryFolderId();
+
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Object field picklistField is read only",
+			() -> _objectEntryLocalService.updateObjectEntry(
+				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+				HashMapBuilder.<String, Serializable>put(
+					"dateField", dateValue
+				).put(
+					"localizedTextField_i18n",
+					addedValues.get("localizedTextField_i18n")
+				).put(
+					"textField", textValue
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Object field dateField is read only",
+			() -> _objectEntryLocalService.partialUpdateObjectEntry(
+				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+				HashMapBuilder.<String, Serializable>put(
+					"dateField", new Date(dateValue.getTime() + Time.DAY)
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Object field localizedTextField is read only",
+			() -> _objectEntryLocalService.partialUpdateObjectEntry(
+				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+				HashMapBuilder.<String, Serializable>put(
+					"localizedTextField_i18n",
+					HashMapBuilder.<String, Serializable>putAll(
+						localizedTextValues
+					).put(
+						LocaleUtil.toLanguageId(LocaleUtil.BRAZIL),
+						RandomTestUtil.randomString()
+					).build()
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Object field localizedTextField is read only",
+			() -> _objectEntryLocalService.partialUpdateObjectEntry(
+				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+				HashMapBuilder.<String, Serializable>put(
+					"localizedTextField_i18n",
+					HashMapBuilder.<String, Serializable>putAll(
+						localizedTextValues
+					).put(
+						spainLanguageId, RandomTestUtil.randomString()
+					).build()
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Object field picklistField is read only",
+			() -> _objectEntryLocalService.partialUpdateObjectEntry(
+				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+				HashMapBuilder.<String, Serializable>put(
+					"picklistField", "listTypeEntryKey2"
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Object field textField is read only",
+			() -> _objectEntryLocalService.partialUpdateObjectEntry(
+				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+				HashMapBuilder.<String, Serializable>put(
+					"textField", RandomTestUtil.randomString()
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Object field textField is read only",
+			() -> _objectEntryLocalService.updateObjectEntry(
+				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+				HashMapBuilder.<String, Serializable>put(
+					"picklistField", "listTypeEntryKey1"
+				).put(
+					"textField", RandomTestUtil.randomString()
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+
+		longTextValue = RandomTestUtil.randomString();
+
+		objectEntry = _objectEntryLocalService.partialUpdateObjectEntry(
+			TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+			HashMapBuilder.<String, Serializable>put(
+				"longTextField", longTextValue
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Map<String, Serializable> values = objectEntry.getValues();
+
+		Assert.assertEquals(
+			localizedTextValues, values.get("localizedTextField_i18n"));
+		Assert.assertEquals(
+			longTextValue, MapUtil.getString(values, "longTextField"));
+		Assert.assertEquals(textValue, MapUtil.getString(values, "textField"));
+
+		ObjectEntry copyObjectEntry = _objectEntryLocalService.copyObjectEntry(
+			TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
+			objectEntry.getValues(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Assert.assertEquals(
+			textValue,
+			MapUtil.getString(copyObjectEntry.getValues(), "textField"));
+
+		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
 	private void _testUpdateObjectEntryWithDraftObjectEntry() throws Exception {
