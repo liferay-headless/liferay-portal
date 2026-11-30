@@ -15,6 +15,10 @@ import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
@@ -43,6 +47,14 @@ public class BatchPlannerDispatchTaskExecutor extends BaseDispatchTaskExecutor {
 			DispatchTrigger dispatchTrigger,
 			DispatchTaskExecutorOutput dispatchTaskExecutorOutput)
 		throws Exception {
+
+		PermissionChecker permissionChecker =
+			PermissionCheckerFactoryUtil.create(
+				_userLocalService.getUser(dispatchTrigger.getUserId()));
+
+		if (!permissionChecker.isOmniadmin()) {
+			throw new PrincipalException();
+		}
 
 		ExpandoBridge expandoBridge = dispatchTrigger.getExpandoBridge();
 
@@ -97,5 +109,8 @@ public class BatchPlannerDispatchTaskExecutor extends BaseDispatchTaskExecutor {
 
 	@Reference
 	private BatchPlannerPlanHelper _batchPlannerPlanHelper;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
