@@ -6,6 +6,7 @@ dependencies {
 	testIntegrationImplementation group: "org.apache.commons", name: "commons-csv", version: "1.9.0"
 	testIntegrationImplementation project(":apps:batch-engine:batch-engine-api")
 	testIntegrationImplementation project(":apps:batch-planner:batch-planner-api")
+	testIntegrationImplementation project(":apps:dispatch:dispatch-api")
 	testIntegrationImplementation project(":apps:document-library:document-library-api")
 	testIntegrationImplementation project(":apps:list-type:list-type-api")
 	testIntegrationImplementation project(":apps:object:object-admin-rest-api")
