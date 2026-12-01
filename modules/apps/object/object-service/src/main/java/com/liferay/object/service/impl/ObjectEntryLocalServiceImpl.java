@@ -904,7 +904,9 @@ public class ObjectEntryLocalServiceImpl
 			_objectDefinitionPersistence.findByPrimaryKey(
 				objectEntry.getObjectDefinitionId());
 
-		if (objectEntry.isRootDescendantNode()) {
+		if (objectEntry.isRootDescendantNode() &&
+			_isSyncRootObjectEntryStatus(objectEntry)) {
+
 			_startWorkflowInstance(
 				PrincipalThreadLocal.getUserId(), objectEntry,
 				new ServiceContext(), false);
@@ -2830,6 +2832,7 @@ public class ObjectEntryLocalServiceImpl
 		}
 
 		if (!skipStatusChangeSideEffects && objectDefinition.isRootNode() &&
+			objectDefinition.isSyncRootObjectEntryStatus() &&
 			(status != WorkflowConstants.STATUS_IN_TRASH) &&
 			!originalObjectEntry.isInTrash()) {
 
@@ -7351,6 +7354,25 @@ public class ObjectEntryLocalServiceImpl
 			predicate, ObjectEntryTable.INSTANCE.getTableName());
 	}
 
+	private boolean _isSyncRootObjectEntryStatus(ObjectEntry objectEntry) {
+		ObjectEntry rootObjectEntry = objectEntryPersistence.fetchByPrimaryKey(
+			objectEntry.getRootObjectEntryId());
+
+		if (rootObjectEntry == null) {
+			return true;
+		}
+
+		ObjectDefinition rootObjectDefinition =
+			_objectDefinitionPersistence.fetchByPrimaryKey(
+				rootObjectEntry.getObjectDefinitionId());
+
+		if (rootObjectDefinition == null) {
+			return true;
+		}
+
+		return rootObjectDefinition.isSyncRootObjectEntryStatus();
+	}
+
 	private List<Object[]> _list(
 			DSLQuery dslQuery, ObjectFieldBag objectFieldBag,
 			Expression<?>[] selectExpressions, boolean useFinderCache)
@@ -8412,7 +8434,9 @@ public class ObjectEntryLocalServiceImpl
 		try {
 			WorkflowThreadLocal.setEnabled(true);
 
-			if (objectEntry.isRootDescendantNode()) {
+			if (objectEntry.isRootDescendantNode() &&
+				_isSyncRootObjectEntryStatus(objectEntry)) {
+
 				ObjectEntry rootObjectEntry =
 					objectEntryPersistence.fetchByPrimaryKey(
 						objectEntry.getRootObjectEntryId());

@@ -3863,6 +3863,10 @@ public class ObjectDefinitionLocalServiceImpl
 
 			if (StringUtil.equals(
 					ObjectDefinitionSettingConstants.NAME_SITEMAPABLE,
+					objectDefinitionSettingsValue.getKey()) ||
+				StringUtil.equals(
+					ObjectDefinitionSettingConstants.
+						NAME_SYNC_ROOT_OBJECT_ENTRY_STATUS,
 					objectDefinitionSettingsValue.getKey())) {
 
 				_validateBooleanObjectDefinitionSettingsValue(
@@ -4155,7 +4159,8 @@ public class ObjectDefinitionLocalServiceImpl
 		ObjectDefinitionSettingConstants.NAME_ALLOW_STANDALONE_OBJECT_ENTRY,
 		ObjectDefinitionSettingConstants.NAME_DOMAIN,
 		ObjectDefinitionSettingConstants.
-			NAME_ROOT_OBJECT_DEFINITION_EXTERNAL_REFERENCE_CODES);
+			NAME_ROOT_OBJECT_DEFINITION_EXTERNAL_REFERENCE_CODES,
+		ObjectDefinitionSettingConstants.NAME_SYNC_ROOT_OBJECT_ENTRY_STATUS);
 
 	@Reference
 	private AssetEntryLocalService _assetEntryLocalService;
