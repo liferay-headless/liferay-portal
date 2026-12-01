@@ -33,12 +33,10 @@ function getLaunchItemSelectorProps() {
 	return mockOpenItemSelectorModal.mock.calls.at(-1)[0];
 }
 
-function mockLaunchEntries(launchSetIds: number[]) {
+function mockLaunchesForAsset(launchSetIds: number[]) {
 	fetchMock.mockResponseOnce(
 		JSON.stringify({
-			items: launchSetIds.map((launchSetId) => ({
-				r_launchSetToLaunchEntries_l_launchSetId: launchSetId,
-			})),
+			items: launchSetIds.map((launchSetId) => ({id: launchSetId})),
 		})
 	);
 }
@@ -82,12 +80,12 @@ describe('openAddToLaunchModal', () => {
 	});
 
 	it('opens the Launch selector without the launches that already contain the asset', async () => {
-		mockLaunchEntries([7, 8]);
+		mockLaunchesForAsset([7, 8]);
 
 		await openLaunchItemSelector();
 
 		expect(decodeURIComponent(fetchMock.mock.calls[0][0] as string)).toBe(
-			"/o/launch-entries?filter=className eq 'com.liferay.journal.model.JournalArticle' and classPK eq 1001&pageSize=-1"
+			"/o/launch-sets?filter=launchSetToLaunchEntries/className eq 'com.liferay.journal.model.JournalArticle' and launchSetToLaunchEntries/classPK eq 1001&pageSize=-1"
 		);
 		expect(decodeURIComponent(getLaunchItemSelectorProps().apiURL)).toBe(
 			"/o/launch-sets?filter=status in (2, 7) and not (id in ('7', '8'))"
@@ -95,7 +93,7 @@ describe('openAddToLaunchModal', () => {
 	});
 
 	it('adds the asset to the selected launch and resolves with the launch and its entry', async () => {
-		mockLaunchEntries([]);
+		mockLaunchesForAsset([]);
 
 		const {result} = await openLaunchItemSelector();
 
@@ -110,13 +108,12 @@ describe('openAddToLaunchModal', () => {
 
 		const [url, init] = fetchMock.mock.calls[1];
 
-		expect(url).toBe('/o/launch-entries');
+		expect(url).toBe('/o/launch-sets/42/launchSetToLaunchEntries');
 		expect(init?.method).toBe('POST');
 		expect(JSON.parse(init?.body as string)).toEqual({
 			baseVersionKey: '1.0',
 			className: ASSET.className,
 			classPK: ASSET.classPK,
-			r_launchSetToLaunchEntries_l_launchSetId: 42,
 		});
 		expect(
 			await screen.findByText('the-item-was-added-to-x')
@@ -124,7 +121,7 @@ describe('openAddToLaunchModal', () => {
 	});
 
 	it('resolves null when the Launch selector is closed without a selection', async () => {
-		mockLaunchEntries([]);
+		mockLaunchesForAsset([]);
 
 		const {result} = await openLaunchItemSelector();
 
@@ -135,7 +132,7 @@ describe('openAddToLaunchModal', () => {
 	});
 
 	it('shows an error and resolves null when the asset cannot be added', async () => {
-		mockLaunchEntries([]);
+		mockLaunchesForAsset([]);
 
 		const {result} = await openLaunchItemSelector();
 
@@ -163,7 +160,7 @@ describe('openAddToLaunchModal', () => {
 	});
 
 	it('resolves null for another call until the current one ends', async () => {
-		mockLaunchEntries([]);
+		mockLaunchesForAsset([]);
 
 		const {result} = await openLaunchItemSelector();
 
@@ -175,7 +172,7 @@ describe('openAddToLaunchModal', () => {
 
 		await result;
 
-		mockLaunchEntries([]);
+		mockLaunchesForAsset([]);
 
 		await openLaunchItemSelector();
 
