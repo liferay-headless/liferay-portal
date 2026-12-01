@@ -1308,6 +1308,11 @@ public class ObjectDefinitionWrapper
 		return model.isRootNode();
 	}
 
+	@Override
+	public boolean isSyncRootObjectEntryStatus() {
+		return model.isSyncRootObjectEntryStatus();
+	}
+
 	/**
 	 * Returns <code>true</code> if this object definition is system.
 	 *
@@ -2012,4 +2017,4 @@ public class ObjectDefinitionWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2042946877
+// LIFERAY-SERVICE-BUILDER-HASH:1967694586
