@@ -478,6 +478,14 @@ public class ObjectEntryResourceImpl
 
 					references.put(
 						objectField.getName(), new String[] {"DLReferences"});
+
+					if (!objectField.isLocalized()) {
+						continue;
+					}
+
+					references.put(
+						objectField.getI18nObjectFieldName(),
+						new String[] {"DLReferences"});
 				}
 
 				return references;
