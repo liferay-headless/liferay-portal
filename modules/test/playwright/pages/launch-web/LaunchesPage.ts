@@ -231,12 +231,12 @@ export class LaunchesPage {
 		const rebasedResponsePromise = this.page.waitForResponse(
 			(response) =>
 				response.request().method() === 'PATCH' &&
-				response.url().includes('/o/launch-entries/')
+				response.url().includes('/launchSetToLaunchEntries/')
 		);
 		const reloadedResponsePromise = this.page.waitForResponse(
 			(response) =>
 				response.request().method() === 'GET' &&
-				response.url().includes('/o/launch-entries?')
+				response.url().includes('/launchSetToLaunchEntries?')
 		);
 
 		await clickAndExpectToBeHidden({

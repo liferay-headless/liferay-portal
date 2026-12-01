@@ -41,12 +41,8 @@ export class LaunchApiHelper {
 	}
 
 	async getLaunchEntries(launchSetId: number): Promise<LaunchEntry[]> {
-		const filter = encodeURIComponent(
-			`r_launchSetToLaunchEntries_l_launchSetId eq '${launchSetId}'`
-		);
-
 		const {items} = await this.apiHelpers.get(
-			`${this.apiHelpers.baseUrl}launch-entries?filter=${filter}&pageSize=100`
+			`${this.apiHelpers.baseUrl}launch-sets/${launchSetId}/launchSetToLaunchEntries?pageSize=100`
 		);
 
 		return items || [];
