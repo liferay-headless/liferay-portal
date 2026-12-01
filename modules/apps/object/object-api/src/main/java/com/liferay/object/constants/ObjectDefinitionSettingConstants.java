@@ -38,6 +38,9 @@ public class ObjectDefinitionSettingConstants {
 
 	public static final String NAME_SITEMAPABLE = "sitemapable";
 
+	public static final String NAME_SYNC_ROOT_OBJECT_ENTRY_STATUS =
+		"syncRootObjectEntryStatus";
+
 	public static final String NAME_VISIBLE = "visible";
 
 }
