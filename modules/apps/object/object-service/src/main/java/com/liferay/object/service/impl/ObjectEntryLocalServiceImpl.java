@@ -547,7 +547,8 @@ public class ObjectEntryLocalServiceImpl
 		_addResourcePermissions(objectDefinition, objectEntry);
 
 		if (ExportImportThreadLocal.isImportInProcess() ||
-			objectEntry.isRootDescendantNode() ||
+			(objectEntry.isRootDescendantNode() &&
+			 _isSyncRootObjectEntryStatus(objectEntry)) ||
 			(workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT)) {
 
 			try {
