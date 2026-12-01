@@ -17,12 +17,19 @@ import com.liferay.exportimport.internal.content.processor.test.util.ExportImpor
 import com.liferay.exportimport.kernel.exception.ExportImportContentValidationException;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataContextFactoryUtil;
+import com.liferay.exportimport.report.constants.ExportImportReportEntryConstants;
+import com.liferay.exportimport.report.model.ExportImportReportEntry;
+import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
+import com.liferay.exportimport.test.util.ExportImportConfigurationTemporarySwapper;
 import com.liferay.exportimport.test.util.TestUserIdStrategy;
+import com.liferay.friendly.url.model.FriendlyURLEntry;
+import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.capabilities.ThumbnailCapability;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -229,6 +236,8 @@ public class DLReferencesExportImportContentProcessorTest {
 		_testImportDLReferences(true);
 		_testImportDLReferencesExternalReferenceCode(false);
 		_testImportDLReferencesExternalReferenceCode(true);
+		_testImportDLReferencesFileEntryNotImported(false);
+		_testImportDLReferencesFileEntryNotImported(true);
 	}
 
 	@Test
@@ -388,6 +397,95 @@ public class DLReferencesExportImportContentProcessorTest {
 					_portletDataContextImport));
 	}
 
+	private void _testImportDLReferencesFileEntryNotImported(
+			boolean friendlyURLInUse)
+		throws Exception {
+
+		FileEntry fileEntry = DLAppLocalServiceUtil.addFileEntry(
+			null, TestPropsValues.getUserId(), _sourceGroup.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+			TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				_sourceGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		if (friendlyURLInUse) {
+			DLAppLocalServiceUtil.addFileEntry(
+				null, TestPropsValues.getUserId(), _targetGroup.getGroupId(),
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				fileEntry.getFileName(), ContentTypes.TEXT_PLAIN,
+				TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+				ServiceContextTestUtil.getServiceContext(
+					_targetGroup.getGroupId(), TestPropsValues.getUserId()));
+		}
+
+		Map<Long, Long> groupIds =
+			(Map<Long, Long>)_portletDataContextImport.getNewPrimaryKeysMap(
+				Group.class);
+
+		groupIds.put(_sourceGroup.getGroupId(), _targetGroup.getGroupId());
+
+		long exportImportConfigurationId = RandomTestUtil.randomLong();
+
+		try (AutoCloseable autoCloseable =
+				new ExportImportConfigurationTemporarySwapper(
+					exportImportConfigurationId)) {
+
+			FriendlyURLEntry friendlyURLEntry =
+				_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
+					_classNameLocalService.getClassNameId(FileEntry.class),
+					fileEntry.getFileEntryId());
+
+			String previewURL = _dlURLHelper.getPreviewURL(
+				friendlyURLEntry.getUrlTitle(), _targetGroup.getFriendlyURL());
+
+			Assert.assertEquals(
+				previewURL + "?download=true",
+				_dlReferencesExportImportContentProcessor.
+					replaceImportContentReferences(
+						_dlReferencesExportImportContentProcessor.
+							replaceExportContentReferences(
+								_dlURLHelper.getDownloadURL(
+									fileEntry, fileEntry.getFileVersion(), null,
+									StringPool.BLANK),
+								_portletDataContextExport),
+						_portletDataContextImport));
+
+			int warningsCount = 0;
+
+			for (ExportImportReportEntry exportImportReportEntry :
+					_exportImportReportEntryLocalService.
+						getExportImportReportEntries(
+							_targetGroup.getCompanyId(),
+							exportImportConfigurationId)) {
+
+				if (exportImportReportEntry.getType() !=
+						ExportImportReportEntryConstants.TYPE_WARNING) {
+
+					continue;
+				}
+
+				Assert.assertEquals(
+					fileEntry.getExternalReferenceCode(),
+					exportImportReportEntry.getClassExternalReferenceCode());
+
+				String errorMessage = exportImportReportEntry.getErrorMessage();
+
+				Assert.assertTrue(
+					errorMessage.contains(friendlyURLEntry.getUrlTitle()));
+
+				warningsCount++;
+			}
+
+			if (friendlyURLInUse) {
+				Assert.assertEquals(1, warningsCount);
+			}
+			else {
+				Assert.assertEquals(0, warningsCount);
+			}
+		}
+	}
+
 	private void _testImportDLReferencesFriendlyURL(
 			boolean deleteFileEntryBeforeImport)
 		throws Exception {
@@ -428,6 +526,9 @@ public class DLReferencesExportImportContentProcessorTest {
 		Assert.assertFalse(content, content.contains("[$dl-reference="));
 	}
 
+	@Inject
+	private ClassNameLocalService _classNameLocalService;
+
 	@Inject(filter = "content.processor.type=DLReferences")
 	private ExportImportContentProcessor<String>
 		_dlReferencesExportImportContentProcessor;
@@ -435,10 +536,18 @@ public class DLReferencesExportImportContentProcessorTest {
 	@Inject
 	private DLURLHelper _dlURLHelper;
 
+	@Inject
+	private ExportImportReportEntryLocalService
+		_exportImportReportEntryLocalService;
+
 	@DeleteAfterTestRun
 	private Group _externalGroup;
 
 	private FileEntry _fileEntry;
+
+	@Inject
+	private FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
+
 	private PortletDataContext _portletDataContextExport;
 	private PortletDataContext _portletDataContextImport;
 
