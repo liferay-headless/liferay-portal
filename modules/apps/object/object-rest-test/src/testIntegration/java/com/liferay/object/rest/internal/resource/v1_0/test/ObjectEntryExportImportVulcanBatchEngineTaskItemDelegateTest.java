@@ -80,7 +80,10 @@ public class ObjectEntryExportImportVulcanBatchEngineTaskItemDelegateTest {
 
 		for (String[] contentProcessorTypes : references.values()) {
 			Assert.assertArrayEquals(
-				new String[] {"DLReferences"}, contentProcessorTypes);
+				new String[] {
+					"DLReferences", "ObjectEntryAttachmentReferences"
+				},
+				contentProcessorTypes);
 		}
 	}
 
