@@ -141,7 +141,10 @@ export default function LaunchEntriesFDSPropsTransformer({
 				return;
 			}
 
-			deleteLaunchEntry(itemData.id)
+			deleteLaunchEntry({
+				id: itemData.id,
+				launchSetId: additionalProps.launchSetId,
+			})
 				.then(() => loadData())
 				.catch((exception: Error) =>
 					openToast({

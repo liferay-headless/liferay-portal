@@ -22,6 +22,7 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
@@ -70,12 +71,17 @@ public class ViewLaunchDisplayContext {
 	}
 
 	public String getAPIURL() {
-		String filterString = URLCodec.encodeURL(
-			StringBundler.concat(
-				"r_launchSetToLaunchEntries_l_launchSetId eq '",
-				getLaunchSetId(), "'"));
+		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
+			getLaunchSetId());
 
-		return "/o/launch-entries?filter=" + filterString;
+		if (objectEntry == null) {
+			return StringPool.BLANK;
+		}
+
+		return StringBundler.concat(
+			"/o/launch-sets/by-external-reference-code/",
+			URLCodec.encodeURL(objectEntry.getExternalReferenceCode()),
+			"/launchSetToLaunchEntries");
 	}
 
 	public Map<String, Object> getAdditionalProps() {
