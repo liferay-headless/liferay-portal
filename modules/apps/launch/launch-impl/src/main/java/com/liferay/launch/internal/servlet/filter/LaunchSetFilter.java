@@ -10,13 +10,18 @@ import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
 import com.liferay.launch.internal.util.LaunchUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTable;
+import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTableUtil;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
+import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.UnsafeSupplierValue;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.launch.LaunchSetMode;
@@ -24,11 +29,9 @@ import com.liferay.portal.kernel.launch.LaunchSetThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
@@ -174,15 +177,31 @@ public class LaunchSetFilter extends BasePortalFilter {
 			return Collections.emptyList();
 		}
 
-		Group companyGroup = _groupLocalService.getCompanyGroup(companyId);
+		return TransformUtil.transform(
+			_getObjectEntryIds(
+				objectDefinition,
+				LaunchUtil.getEqualsPredicate(
+					"r_launchSetToLaunchEntries_l_launchSetId",
+					objectDefinition.getObjectDefinitionId(), launchSetId)),
+			_objectEntryLocalService::getValues);
+	}
 
-		return _objectEntryLocalService.getValuesList(
-			companyGroup.getGroupId(), companyId, objectDefinition.getUserId(),
-			objectDefinition.getObjectDefinitionId(),
-			LaunchUtil.getEqualsPredicate(
-				"r_launchSetToLaunchEntries_l_launchSetId",
-				objectDefinition.getObjectDefinitionId(), launchSetId),
-			null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	private List<Long> _getObjectEntryIds(
+			ObjectDefinition objectDefinition, Predicate predicate)
+		throws Exception {
+
+		DynamicObjectDefinitionTable dynamicObjectDefinitionTable =
+			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
+				false, objectDefinition, _objectFieldLocalService);
+
+		return _objectEntryLocalService.dslQuery(
+			DSLQueryFactoryUtil.select(
+				dynamicObjectDefinitionTable.getPrimaryKeyColumn()
+			).from(
+				dynamicObjectDefinitionTable
+			).where(
+				predicate
+			));
 	}
 
 	private UnsafeSupplier<BaseModel<?>, PortalException>
@@ -343,9 +362,6 @@ public class LaunchSetFilter extends BasePortalFilter {
 		LaunchSetFilter.class);
 
 	@Reference
-	private GroupLocalService _groupLocalService;
-
-	@Reference
 	private LaunchEntryManagerRegistry _launchEntryManagerRegistry;
 
 	@Reference
@@ -356,6 +372,9 @@ public class LaunchSetFilter extends BasePortalFilter {
 
 	@Reference
 	private ObjectEntryService _objectEntryService;
+
+	@Reference
+	private ObjectFieldLocalService _objectFieldLocalService;
 
 	@Reference
 	private Portal _portal;
