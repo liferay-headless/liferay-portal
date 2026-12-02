@@ -12,6 +12,7 @@ import com.liferay.exportimport.util.ScopeUtil;
 import com.liferay.object.exception.ObjectEntryValuesException;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.listener.RelevantObjectEntryModelListener;
+import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
@@ -25,12 +26,16 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
+import com.liferay.portal.kernel.transaction.TransactionCommitCallbackUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
+import com.liferay.portal.kernel.util.Time;
 
 import java.io.Serializable;
 
+import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 
@@ -82,6 +87,24 @@ public class RemoteImportProcessRelevantObjectEntryModelListener
 		catch (Exception exception) {
 			throw new ModelListenerException(exception);
 		}
+	}
+
+	@Override
+	public void onAfterUpdate(
+			ObjectEntry originalObjectEntry, ObjectEntry objectEntry)
+		throws ModelListenerException {
+
+		if (!objectEntry.isExpired()) {
+			return;
+		}
+
+		TransactionCommitCallbackUtil.registerCallback(
+			() -> {
+				_objectEntryLocalService.deleteObjectEntry(
+					objectEntry.getObjectEntryId());
+
+				return null;
+			});
 	}
 
 	@Override
@@ -169,6 +192,15 @@ public class RemoteImportProcessRelevantObjectEntryModelListener
 					"The export process and remote instance cannot change",
 					"the-export-process-and-remote-instance-cannot-change"));
 		}
+
+		if ((objectEntry.getExpirationDate() == null) &&
+			ArrayUtil.contains(
+				RemoteInstanceConstants.STATUSES_COMPLETED,
+				MapUtil.getInteger(values, "importStatus"))) {
+
+			objectEntry.setExpirationDate(
+				new Date(System.currentTimeMillis() + Time.DAY));
+		}
 	}
 
 	private static final String[] _OBJECT_FIELD_NAMES = {
@@ -181,6 +213,9 @@ public class RemoteImportProcessRelevantObjectEntryModelListener
 
 	@Reference
 	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private ObjectEntryLocalService _objectEntryLocalService;
 
 	@Reference
 	private ObjectEntryService _objectEntryService;
