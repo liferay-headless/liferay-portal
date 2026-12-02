@@ -77,7 +77,7 @@ public class RemoteInstanceRelevantObjectEntryModelListener
 		ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
 
 		try {
-			int count = _objectEntryLocalService.getValuesListCount(
+			int valuesListCount = _objectEntryLocalService.getValuesListCount(
 				new Long[] {0L}, objectEntry.getCompanyId(),
 				objectDefinition.getUserId(),
 				objectDefinition.getObjectDefinitionId(),
@@ -91,7 +91,7 @@ public class RemoteInstanceRelevantObjectEntryModelListener
 					objectDefinition),
 				false, null);
 
-			if (count > 0) {
+			if (valuesListCount > 0) {
 				return true;
 			}
 
