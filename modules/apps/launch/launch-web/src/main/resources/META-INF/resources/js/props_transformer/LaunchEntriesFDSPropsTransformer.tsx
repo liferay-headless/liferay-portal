@@ -142,8 +142,9 @@ export default function LaunchEntriesFDSPropsTransformer({
 			}
 
 			deleteLaunchEntry({
-				id: itemData.id,
-				launchSetId: additionalProps.launchSetId,
+				externalReferenceCode: itemData.externalReferenceCode,
+				launchSetExternalReferenceCode:
+					itemData.r_launchSetToLaunchEntries_l_launchSetERC,
 			})
 				.then(() => loadData())
 				.catch((exception: Error) =>

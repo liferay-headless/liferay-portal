@@ -86,7 +86,9 @@ export interface LaunchEntry {
 	className: string;
 	classPK: number;
 	draftId: number;
+	externalReferenceCode: string;
 	id: number;
+	r_launchSetToLaunchEntries_l_launchSetERC: string;
 	r_launchSetToLaunchEntries_l_launchSetId: number;
 	versionKey?: string;
 }
@@ -266,13 +268,17 @@ export async function getLaunchEntrySummary({
 }
 
 export async function deleteLaunchEntry({
-	id,
-	launchSetId,
+	externalReferenceCode,
+	launchSetExternalReferenceCode,
 }: {
-	id: number;
-	launchSetId: number;
+	externalReferenceCode: string;
+	launchSetExternalReferenceCode: string;
 }): Promise<void> {
-	const response = await fetch(`${getLaunchEntriesURL(launchSetId)}/${id}`, {
+	const url = `${LAUNCH_SETS_BASE_URL}/by-external-reference-code/${encodeURIComponent(
+		launchSetExternalReferenceCode
+	)}/launchSetToLaunchEntries/${encodeURIComponent(externalReferenceCode)}`;
+
+	const response = await fetch(url, {
 		headers: DEFAULT_HEADERS,
 		method: 'DELETE',
 	});
