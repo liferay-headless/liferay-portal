@@ -10,6 +10,8 @@ import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
 import com.liferay.object.entry.ObjectEntryContext;
 import com.liferay.object.entry.contributor.ObjectEntryValuesContributor;
 import com.liferay.object.scope.ObjectDefinitionScoped;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -37,9 +39,18 @@ public class LaunchEntryObjectEntryValuesContributor
 	public void contribute(ObjectEntryContext objectEntryContext) {
 		Map<String, Serializable> values = objectEntryContext.getValues();
 
+		String className = MapUtil.getString(values, "className");
+
+		if (Validator.isNotNull(className)) {
+			values.put(
+				"assetKey",
+				StringBundler.concat(
+					className, StringPool.POUND,
+					MapUtil.getLong(values, "classPK")));
+		}
+
 		LaunchEntryManager launchEntryManager =
-			_launchEntryManagerRegistry.getLaunchEntryManager(
-				MapUtil.getString(values, "className"));
+			_launchEntryManagerRegistry.getLaunchEntryManager(className);
 
 		if ((launchEntryManager == null) ||
 			(MapUtil.getLong(values, "draftId") != 0) ||
