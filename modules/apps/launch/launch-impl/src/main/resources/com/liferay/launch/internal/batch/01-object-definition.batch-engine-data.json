@@ -121,6 +121,7 @@
 			"objectRelationships": [
 				{
 					"deletionType": "cascade",
+					"edge": true,
 					"externalReferenceCode": "L_LAUNCH_SET_TO_L_LAUNCH_ENTRY",
 					"label": {
 						"en_US": "Launch Set to Launch Entries"
@@ -212,6 +213,7 @@
 				"en_US": "Launch Sets"
 			},
 			"portlet": false,
+			"rootObjectDefinitionExternalReferenceCode": "L_LAUNCH_SET",
 			"scope": "company",
 			"status": {
 				"code": 0
@@ -231,6 +233,10 @@
 			},
 			"name": "LaunchEntry",
 			"objectDefinitionSettings": [
+				{
+					"name": "allowStandaloneObjectEntry",
+					"value": "false"
+				},
 				{
 					"name": "visible",
 					"value": "false"
@@ -353,6 +359,7 @@
 				"en_US": "Launch Entries"
 			},
 			"portlet": false,
+			"rootObjectDefinitionExternalReferenceCode": "L_LAUNCH_SET",
 			"scope": "company",
 			"status": {
 				"code": 0
