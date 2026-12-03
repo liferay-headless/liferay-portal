@@ -15,6 +15,16 @@ function getLaunchEntriesURL(launchSetId: number) {
 	return `${LAUNCH_SETS_BASE_URL}/${launchSetId}/launchSetToLaunchEntries`;
 }
 
+function getLaunchEntryFilter({
+	className,
+	classPK,
+}: {
+	className: string;
+	classPK: number;
+}) {
+	return `launchSetToLaunchEntries/assetKey eq '${className}#${classPK}'`;
+}
+
 async function readJSON(response: Response, message: string) {
 	const text = await response.text();
 
@@ -176,16 +186,15 @@ export async function listLaunchesForAsset({
 	className: string;
 	classPK: number;
 }): Promise<Launch[]> {
-	const filter = encodeURIComponent(
-		`launchSetToLaunchEntries/className eq '${className}' and launchSetToLaunchEntries/classPK eq ${classPK}`
-	);
+	const url = new URL(LAUNCH_SETS_BASE_URL, window.location.origin);
 
-	const response = await fetch(
-		`${LAUNCH_SETS_BASE_URL}?filter=${filter}&pageSize=-1`,
-		{
-			headers: DEFAULT_HEADERS,
-		}
-	);
+	url.searchParams.set('fields', 'id');
+	url.searchParams.set('filter', getLaunchEntryFilter({className, classPK}));
+	url.searchParams.set('pageSize', '-1');
+
+	const response = await fetch(url.toString(), {
+		headers: DEFAULT_HEADERS,
+	});
 
 	if (!response.ok) {
 		throw new Error(Liferay.Language.get('unable-to-list-launch-entries'));

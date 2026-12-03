@@ -84,8 +84,11 @@ describe('openAddToLaunchModal', () => {
 
 		await openLaunchItemSelector();
 
-		expect(decodeURIComponent(fetchMock.mock.calls[0][0] as string)).toBe(
-			"/o/launch-sets?filter=launchSetToLaunchEntries/className eq 'com.liferay.journal.model.JournalArticle' and launchSetToLaunchEntries/classPK eq 1001&pageSize=-1"
+		const url = new URL(fetchMock.mock.calls[0][0] as string);
+
+		expect(url.pathname).toBe('/o/launch-sets');
+		expect(url.searchParams.get('filter')).toBe(
+			"launchSetToLaunchEntries/assetKey eq 'com.liferay.journal.model.JournalArticle#1001'"
 		);
 		expect(decodeURIComponent(getLaunchItemSelectorProps().apiURL)).toBe(
 			"/o/launch-sets?filter=status in (2, 7) and not (id in ('7', '8'))"
