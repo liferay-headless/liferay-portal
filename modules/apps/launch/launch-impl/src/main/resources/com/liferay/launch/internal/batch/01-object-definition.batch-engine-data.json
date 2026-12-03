@@ -24,6 +24,10 @@
 			"name": "LaunchSet",
 			"objectDefinitionSettings": [
 				{
+					"name": "syncRootObjectEntryStatus",
+					"value": "false"
+				},
+				{
 					"name": "visible",
 					"value": "false"
 				}
