@@ -161,6 +161,28 @@ public class RemoteInstanceRelevantObjectEntryModelListenerTest {
 			ServiceContextTestUtil.getServiceContext());
 	}
 
+	private void _testOnBeforeRemoveWithoutRemoteImportProcessInProgress()
+		throws Exception {
+
+		_objectEntryLocalService.partialUpdateObjectEntry(
+			TestPropsValues.getUserId(),
+			_remoteImportProcessObjectEntry.getObjectEntryId(), 0,
+			HashMapBuilder.<String, Serializable>put(
+				"importStatus", BackgroundTaskConstants.STATUS_SUCCESSFUL
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		_objectEntryLocalService.deleteObjectEntry(
+			_remoteInstanceObjectEntry.getObjectEntryId());
+
+		Assert.assertNull(
+			_objectEntryLocalService.fetchObjectEntry(
+				_remoteImportProcessObjectEntry.getObjectEntryId()));
+		Assert.assertNull(
+			_objectEntryLocalService.fetchObjectEntry(
+				_remoteInstanceObjectEntry.getObjectEntryId()));
+	}
+
 	private void _testOnBeforeRemoveWithRemoteImportProcessInProgress()
 		throws Exception {
 
@@ -190,28 +212,6 @@ public class RemoteInstanceRelevantObjectEntryModelListenerTest {
 			_objectEntryLocalService.fetchObjectEntry(
 				_remoteImportProcessObjectEntry.getObjectEntryId()));
 		Assert.assertNotNull(
-			_objectEntryLocalService.fetchObjectEntry(
-				_remoteInstanceObjectEntry.getObjectEntryId()));
-	}
-
-	private void _testOnBeforeRemoveWithoutRemoteImportProcessInProgress()
-		throws Exception {
-
-		_objectEntryLocalService.partialUpdateObjectEntry(
-			TestPropsValues.getUserId(),
-			_remoteImportProcessObjectEntry.getObjectEntryId(), 0,
-			HashMapBuilder.<String, Serializable>put(
-				"importStatus", BackgroundTaskConstants.STATUS_SUCCESSFUL
-			).build(),
-			ServiceContextTestUtil.getServiceContext());
-
-		_objectEntryLocalService.deleteObjectEntry(
-			_remoteInstanceObjectEntry.getObjectEntryId());
-
-		Assert.assertNull(
-			_objectEntryLocalService.fetchObjectEntry(
-				_remoteImportProcessObjectEntry.getObjectEntryId()));
-		Assert.assertNull(
 			_objectEntryLocalService.fetchObjectEntry(
 				_remoteInstanceObjectEntry.getObjectEntryId()));
 	}
