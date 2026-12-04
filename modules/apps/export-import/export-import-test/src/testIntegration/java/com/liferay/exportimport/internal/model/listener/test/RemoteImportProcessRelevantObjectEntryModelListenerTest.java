@@ -106,9 +106,11 @@ public class RemoteImportProcessRelevantObjectEntryModelListenerTest {
 			ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
 				objectEntryId);
 
-			if (objectEntry != null) {
-				_objectEntryLocalService.deleteObjectEntry(objectEntry);
+			if (objectEntry == null) {
+				continue;
 			}
+
+			_objectEntryLocalService.deleteObjectEntry(objectEntry);
 		}
 
 		_objectEntryLocalService.deleteObjectEntry(_remoteInstanceObjectEntry);
