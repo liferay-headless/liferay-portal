@@ -15,10 +15,12 @@ import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -70,6 +72,13 @@ public class RequestBodyMaxSizeFilterTest {
 		).toString();
 	}
 
+	private String _getCSV(String externalReferenceCode, int length) {
+		return StringBundler.concat(
+			"description,externalReferenceCode,name\n",
+			RandomTestUtil.randomString(length), ",", externalReferenceCode,
+			",", RandomTestUtil.randomString(), "\n");
+	}
+
 	private String _getGraphQLBody(int length) {
 		return JSONUtil.put(
 			"query", "{__typename}"
@@ -78,7 +87,8 @@ public class RequestBodyMaxSizeFilterTest {
 		).toString();
 	}
 
-	private int _invokeChunkedToHttpCode(String body, String path)
+	private int _invokeChunkedToHttpCode(
+			String body, String contentType, String credentials, String path)
 		throws Exception {
 
 		URL url = new URL(
@@ -93,7 +103,13 @@ public class RequestBodyMaxSizeFilterTest {
 		httpURLConnection.setDoOutput(true);
 		httpURLConnection.setRequestMethod(Http.Method.POST.name());
 		httpURLConnection.setRequestProperty(
-			HttpHeaders.CONTENT_TYPE, ContentTypes.APPLICATION_JSON);
+			HttpHeaders.CONTENT_TYPE, contentType);
+
+		if (credentials != null) {
+			httpURLConnection.setRequestProperty(
+				HttpHeaders.AUTHORIZATION,
+				"Basic " + Base64.encode(credentials.getBytes()));
+		}
 
 		try (OutputStream outputStream = httpURLConnection.getOutputStream()) {
 			outputStream.write(body.getBytes(StringPool.UTF8));
@@ -156,20 +172,66 @@ public class RequestBodyMaxSizeFilterTest {
 
 		Assert.assertNotEquals(0, importTaskId);
 
-		while (true) {
-			JSONObject importTaskJSONObject = HTTPTestUtil.invokeToJSONObject(
-				null, "headless-batch-engine/v1.0/import-task/" + importTaskId,
-				Http.Method.GET);
+		_waitForImportTask(
+			"headless-batch-engine/v1.0/import-task/" + importTaskId);
 
-			String executeStatus = importTaskJSONObject.getString(
-				"executeStatus");
+		Assert.assertEquals(
+			HttpServletResponse.SC_NO_CONTENT,
+			HTTPTestUtil.invokeToHttpCode(
+				null,
+				"headless-admin-user/v1.0/accounts/by-external-reference-code" +
+					"/" + externalReferenceCode,
+				Http.Method.DELETE));
 
-			if (executeStatus.equals("COMPLETED")) {
-				break;
-			}
+		String credentials =
+			"test@liferay.com:" + PropsValues.DEFAULT_ADMIN_PASSWORD;
+		String importTaskExternalReferenceCode1 = RandomTestUtil.randomString();
 
-			Assert.assertNotEquals("FAILED", executeStatus);
+		try (SafeCloseable safeCloseable1 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"REQUEST_BODY_BATCH_MAX_SIZE", 40000L);
+			SafeCloseable safeCloseable2 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"REQUEST_BODY_SIGNED_IN_MAX_SIZE", 20000L)) {
+
+			Assert.assertEquals(
+				HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE,
+				_invokeChunkedToHttpCode(
+					_getCSV(RandomTestUtil.randomString(), 50000), "text/csv",
+					credentials,
+					StringBundler.concat(
+						"o/headless-batch-engine/v1.0/import-task",
+						"/com.liferay.headless.admin.user.dto.v1_0.Account",
+						"?externalReferenceCode=",
+						importTaskExternalReferenceCode1)));
 		}
+
+		Assert.assertEquals(
+			HttpServletResponse.SC_NOT_FOUND,
+			HTTPTestUtil.invokeToHttpCode(
+				null,
+				"headless-batch-engine/v1.0/import-task" +
+					"/by-external-reference-code/" +
+						importTaskExternalReferenceCode1,
+				Http.Method.GET));
+
+		externalReferenceCode = RandomTestUtil.randomString();
+		String importTaskExternalReferenceCode2 = RandomTestUtil.randomString();
+
+		Assert.assertEquals(
+			HttpServletResponse.SC_OK,
+			_invokeChunkedToHttpCode(
+				_getCSV(externalReferenceCode, 3000), "text/csv", credentials,
+				StringBundler.concat(
+					"o/headless-batch-engine/v1.0/import-task",
+					"/com.liferay.headless.admin.user.dto.v1_0.Account",
+					"?externalReferenceCode=",
+					importTaskExternalReferenceCode2)));
+
+		_waitForImportTask(
+			"headless-batch-engine/v1.0/import-task" +
+				"/by-external-reference-code/" +
+					importTaskExternalReferenceCode2);
 
 		Assert.assertEquals(
 			HttpServletResponse.SC_NO_CONTENT,
@@ -196,7 +258,8 @@ public class RequestBodyMaxSizeFilterTest {
 				Assert.assertEquals(
 					HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE,
 					_invokeChunkedToHttpCode(
-						_getGraphQLBody(1000), "o/graphql"));
+						_getGraphQLBody(1000), ContentTypes.APPLICATION_JSON,
+						null, "o/graphql"));
 				Assert.assertEquals(
 					HttpServletResponse.SC_OK,
 					_invokeToHttpCode(
@@ -314,6 +377,22 @@ public class RequestBodyMaxSizeFilterTest {
 						"api/jsonws/country/get-countries"));
 			}
 		);
+	}
+
+	private void _waitForImportTask(String endpoint) throws Exception {
+		while (true) {
+			JSONObject importTaskJSONObject = HTTPTestUtil.invokeToJSONObject(
+				null, endpoint, Http.Method.GET);
+
+			String executeStatus = importTaskJSONObject.getString(
+				"executeStatus");
+
+			if (executeStatus.equals("COMPLETED")) {
+				break;
+			}
+
+			Assert.assertNotEquals("FAILED", executeStatus);
+		}
 	}
 
 }
