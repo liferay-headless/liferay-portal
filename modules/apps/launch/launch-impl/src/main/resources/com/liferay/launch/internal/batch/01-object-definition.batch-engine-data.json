@@ -169,6 +169,7 @@
 				},
 				{
 					"deletionType": "cascade",
+					"edge": true,
 					"externalReferenceCode": "L_LAUNCH_SET_TO_L_LAUNCH_SET_ERROR",
 					"label": {
 						"en_US": "Launch Set to Launch Set Errors"
@@ -399,6 +400,10 @@
 			},
 			"name": "LaunchSetError",
 			"objectDefinitionSettings": [
+				{
+					"name": "allowStandaloneObjectEntry",
+					"value": "false"
+				},
 				{
 					"name": "visible",
 					"value": "false"
