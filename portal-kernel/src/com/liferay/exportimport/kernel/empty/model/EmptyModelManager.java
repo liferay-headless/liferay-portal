@@ -46,7 +46,8 @@ public interface EmptyModelManager {
 		String className, long companyId, String externalReferenceCode);
 
 	public void reportMissingReference(
-		String className, String externalReferenceCode, long groupId);
+		String className, String externalReferenceCode, long groupId,
+		String scopeExternalReferenceCode);
 
 	public void resolveMissingReference(
 		String className, long companyId, String externalReferenceCode,

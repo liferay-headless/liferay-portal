@@ -8,12 +8,14 @@ package com.liferay.exportimport.report.internal.empty.model;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.report.constants.ExportImportReportEntryConstants;
+import com.liferay.exportimport.report.internal.util.ExportImportReportEntryUtil;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
 import com.liferay.petra.function.UnsafeBiFunction;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -21,6 +23,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.staging.StagingGroupHelper;
 
@@ -157,7 +160,8 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 
 	@Override
 	public void reportMissingReference(
-		String className, String externalReferenceCode, long groupId) {
+		String className, String externalReferenceCode, long groupId,
+		String scopeExternalReferenceCode) {
 
 		if (!ExportImportThreadLocal.isImportInProcess()) {
 			return;
@@ -179,8 +183,10 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 			_classNameLocalService.getClassNameId(className), 0,
 			GetterUtil.getLong(
 				ExportImportThreadLocal.getExportImportConfigurationId()),
-			ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE, null, null,
-			className);
+			ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
+			_getMessage(
+				className, externalReferenceCode, scopeExternalReferenceCode),
+			null, className);
 	}
 
 	@Override
@@ -238,6 +244,19 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 		return updatedModelStatusSupplier.get();
 	}
 
+	private String _getMessage(
+		String className, String externalReferenceCode,
+		String scopeExternalReferenceCode) {
+
+		if (Validator.isNull(scopeExternalReferenceCode)) {
+			return null;
+		}
+
+		return ExportImportReportEntryUtil.getMissingReferenceMessage(
+			externalReferenceCode, _language, className,
+			scopeExternalReferenceCode);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		EmptyModelManagerImpl.class);
 
@@ -250,6 +269,9 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 
 	@Reference
 	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private Language _language;
 
 	@Reference
 	private StagingGroupHelper _stagingGroupHelper;

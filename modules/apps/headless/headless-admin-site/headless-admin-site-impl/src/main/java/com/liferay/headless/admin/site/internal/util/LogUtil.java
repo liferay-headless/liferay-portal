@@ -61,7 +61,7 @@ public class LogUtil {
 			_log.warn(sb.toString());
 		}
 
-		EmptyModelManagerUtil.reportMissingReference(className, null, 0);
+		EmptyModelManagerUtil.reportMissingReference(className, null, 0, null);
 	}
 
 	public static void logOptionalReference(

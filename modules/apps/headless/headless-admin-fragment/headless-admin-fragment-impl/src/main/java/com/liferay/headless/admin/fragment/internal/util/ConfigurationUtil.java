@@ -495,7 +495,8 @@ public class ConfigurationUtil {
 		}
 		else {
 			EmptyModelManagerUtil.reportMissingReference(
-				className, externalReferenceCode, groupId);
+				className, externalReferenceCode, groupId,
+				scopeExternalReferenceCode);
 		}
 	}
 
