@@ -94,7 +94,7 @@ public class RemoteImportProcessRelevantObjectEntryModelListener
 			ObjectEntry originalObjectEntry, ObjectEntry objectEntry)
 		throws ModelListenerException {
 
-		if (!objectEntry.isExpired()) {
+		if (originalObjectEntry.isExpired() || !objectEntry.isExpired()) {
 			return;
 		}
 
