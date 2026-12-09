@@ -14,6 +14,7 @@ import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.launch.entry.manager.LaunchEntryManager;
 import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
 import com.liferay.launch.set.publisher.LaunchSetPublisher;
+import com.liferay.launch.test.util.BaseLaunchTestCase;
 import com.liferay.object.exception.NoSuchObjectEntryException;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
@@ -107,7 +108,7 @@ import org.osgi.framework.ServiceRegistration;
  */
 @RunWith(Arquillian.class)
 @Sync(cleanTransaction = true)
-public class LaunchSetPublisherTest {
+public class LaunchSetPublisherTest extends BaseLaunchTestCase {
 
 	@ClassRule
 	@Rule
@@ -129,6 +130,7 @@ public class LaunchSetPublisherTest {
 	}
 
 	@After
+	@Override
 	public void tearDown() throws Exception {
 		for (BackgroundTask backgroundTask :
 				_backgroundTaskManager.getBackgroundTasks(
@@ -141,6 +143,8 @@ public class LaunchSetPublisherTest {
 
 		_launchSetPublisher.unschedulePublish(
 			_launchSetObjectEntry.getObjectEntryId());
+
+		super.tearDown();
 
 		ServiceContextThreadLocal.popServiceContext();
 	}
@@ -230,8 +234,7 @@ public class LaunchSetPublisherTest {
 	}
 
 	private ObjectEntry _addLaunchSetObjectEntry() throws Exception {
-		return _addObjectEntry(
-			"LaunchSet",
+		return addLaunchSetObjectEntry(
 			HashMapBuilder.<String, Serializable>put(
 				"description", RandomTestUtil.randomString()
 			).put(

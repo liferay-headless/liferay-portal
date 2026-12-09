@@ -12,6 +12,7 @@ import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.launch.entry.manager.LaunchEntryManager;
 import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
+import com.liferay.launch.test.util.BaseLaunchTestCase;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
@@ -60,7 +61,8 @@ import org.junit.runner.RunWith;
  * @author Alejandro Tardín
  */
 @RunWith(Arquillian.class)
-public class LaunchEntryManagerServiceTrackerCustomizerTest {
+public class LaunchEntryManagerServiceTrackerCustomizerTest
+	extends BaseLaunchTestCase {
 
 	@ClassRule
 	@Rule
@@ -79,7 +81,10 @@ public class LaunchEntryManagerServiceTrackerCustomizerTest {
 	}
 
 	@After
-	public void tearDown() {
+	@Override
+	public void tearDown() throws Exception {
+		super.tearDown();
+
 		ServiceContextThreadLocal.popServiceContext();
 	}
 
@@ -168,12 +173,10 @@ public class LaunchEntryManagerServiceTrackerCustomizerTest {
 			String className, long classPK)
 		throws Exception {
 
-		ObjectEntry launchSetObjectEntry = _addObjectEntry(
-			"LaunchSet",
+		ObjectEntry launchSetObjectEntry = addLaunchSetObjectEntry(
 			HashMapBuilder.<String, Serializable>put(
 				"name", RandomTestUtil.randomString()
-			).build(),
-			WorkflowConstants.ACTION_SAVE_DRAFT);
+			).build());
 
 		LaunchEntryManager launchEntryManager =
 			_launchEntryManagerRegistry.getLaunchEntryManager(className);
