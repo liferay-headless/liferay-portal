@@ -6,6 +6,7 @@
 package com.liferay.headless.admin.workflow.internal.dto.v1_0.util;
 
 import com.liferay.headless.admin.workflow.dto.v1_0.Role;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -27,7 +28,7 @@ public class RoleUtil {
 				setAvailableLanguages(
 					() -> LocaleUtil.toW3cLanguageIds(
 						role.getAvailableLanguageIds()));
-				setCreator(() -> CreatorUtil.toCreator(portal, user));
+				setCreator(() -> CreatorUtil.toCreator(false, portal, user));
 				setDateCreated(role::getCreateDate);
 				setDateModified(role::getModifiedDate);
 				setDescription(() -> role.getDescription(locale));

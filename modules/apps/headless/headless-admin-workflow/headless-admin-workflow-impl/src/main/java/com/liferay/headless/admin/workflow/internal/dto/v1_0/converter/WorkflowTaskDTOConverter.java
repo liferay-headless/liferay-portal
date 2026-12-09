@@ -8,9 +8,9 @@ package com.liferay.headless.admin.workflow.internal.dto.v1_0.converter;
 import com.liferay.headless.admin.workflow.dto.v1_0.Role;
 import com.liferay.headless.admin.workflow.dto.v1_0.SLAResult;
 import com.liferay.headless.admin.workflow.dto.v1_0.WorkflowTask;
-import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.ObjectReviewedUtil;
 import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.RoleUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -164,7 +164,7 @@ public class WorkflowTaskDTOConverter
 							dtoConverterContext.getUserId());
 					});
 				setAssigneePerson(
-					() -> CreatorUtil.toCreator(_portal, assignedUser));
+					() -> CreatorUtil.toCreator(false, _portal, assignedUser));
 				setAssigneeRoles(
 					() -> {
 						List<Role> roles = new ArrayList<>();
@@ -198,7 +198,7 @@ public class WorkflowTaskDTOConverter
 				setCompleted(workflowTask::isCompleted);
 				setCreator(
 					() -> CreatorUtil.toCreator(
-						_portal,
+						false, _portal,
 						_userLocalService.fetchUser(
 							GetterUtil.getLong(
 								optionalAttributes.get(

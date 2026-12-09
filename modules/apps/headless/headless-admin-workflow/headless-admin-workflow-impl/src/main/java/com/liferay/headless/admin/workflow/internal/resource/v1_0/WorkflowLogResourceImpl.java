@@ -8,10 +8,10 @@ package com.liferay.headless.admin.workflow.internal.resource.v1_0;
 import com.liferay.headless.admin.workflow.dto.v1_0.Role;
 import com.liferay.headless.admin.workflow.dto.v1_0.WorkflowLog;
 import com.liferay.headless.admin.workflow.dto.v1_0.WorkflowTask;
-import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.RoleUtil;
 import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.WorkflowLogUtil;
 import com.liferay.headless.admin.workflow.resource.v1_0.WorkflowLogResource;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -194,7 +194,7 @@ public class WorkflowLogResourceImpl extends BaseWorkflowLogResourceImpl {
 			{
 				setAuditPerson(
 					() -> CreatorUtil.toCreator(
-						_portal,
+						false, _portal,
 						_userLocalService.fetchUser(
 							workflowLog.getAuditUserId())));
 				setCommentLog(
@@ -213,11 +213,11 @@ public class WorkflowLogResourceImpl extends BaseWorkflowLogResourceImpl {
 				setId(workflowLog::getWorkflowLogId);
 				setPerson(
 					() -> CreatorUtil.toCreator(
-						_portal,
+						false, _portal,
 						_userLocalService.fetchUser(workflowLog.getUserId())));
 				setPreviousPerson(
 					() -> CreatorUtil.toCreator(
-						_portal,
+						false, _portal,
 						_userLocalService.fetchUser(
 							workflowLog.getPreviousUserId())));
 				setPreviousRole(() -> _toRole(workflowLog.getPreviousRoleId()));
