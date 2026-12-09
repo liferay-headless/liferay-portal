@@ -2717,4 +2717,4 @@ public class Order implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2131470436
+// LIFERAY-REST-BUILDER-HASH:-1814816642

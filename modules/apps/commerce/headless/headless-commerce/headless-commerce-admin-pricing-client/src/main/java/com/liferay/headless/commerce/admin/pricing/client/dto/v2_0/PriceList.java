@@ -853,4 +853,4 @@ public class PriceList implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1489478478
+// LIFERAY-REST-BUILDER-HASH:-1926630922

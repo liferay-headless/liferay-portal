@@ -229,7 +229,7 @@ public class OrderSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(order.getCreator()));
+			sb.append(order.getCreator());
 		}
 
 		if (order.getCreatorEmailAddress() != null) {
@@ -3875,4 +3875,4 @@ public class OrderSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1621927157
+// LIFERAY-REST-BUILDER-HASH:-1564389879
