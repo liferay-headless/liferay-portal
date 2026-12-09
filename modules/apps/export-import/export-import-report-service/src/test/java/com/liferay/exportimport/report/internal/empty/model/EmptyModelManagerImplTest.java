@@ -15,6 +15,7 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.model.Group;
@@ -23,6 +24,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.staging.StagingGroupHelper;
@@ -60,6 +62,8 @@ public class EmptyModelManagerImplTest {
 			_exportImportReportEntryLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_emptyModelManager, "_groupLocalService", _groupLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_emptyModelManager, "_language", _language);
 		ReflectionTestUtil.setFieldValue(_emptyModelManager, "_log", _log);
 		ReflectionTestUtil.setFieldValue(
 			_emptyModelManager, "_stagingGroupHelper", _stagingGroupHelper);
@@ -69,7 +73,8 @@ public class EmptyModelManagerImplTest {
 	public void tearDown() {
 		Mockito.verifyNoMoreInteractions(
 			_classNameLocalService, _exportImportReportEntryLocalService,
-			_group, _groupLocalService, _log, _stagingGroupHelper, _user);
+			_group, _groupLocalService, _language, _log, _stagingGroupHelper,
+			_user);
 	}
 
 	@Test
@@ -757,6 +762,90 @@ public class EmptyModelManagerImplTest {
 	}
 
 	@Test
+	public void testReportMissingReferenceWithScopeExternalReferenceCode() {
+		try (MockedStatic<ExportImportThreadLocal>
+				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
+					ExportImportThreadLocal.class)) {
+
+			long companyId = RandomTestUtil.randomLong();
+			long groupId = RandomTestUtil.randomLong();
+
+			_setUpGroupLocalService(companyId, groupId);
+
+			long classNameId = RandomTestUtil.randomLong();
+
+			_setUpClassNameLocalService(classNameId);
+
+			long exportImportConfigurationId = RandomTestUtil.randomLong();
+
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic,
+				exportImportConfigurationId);
+
+			String externalReferenceCode = RandomTestUtil.randomString();
+			String scopeExternalReferenceCode = RandomTestUtil.randomString();
+
+			String[] arguments = {
+				User.class.getName(), externalReferenceCode,
+				scopeExternalReferenceCode
+			};
+
+			String key =
+				"missing-reference-entity-x-with-external-reference-code-x-" +
+					"in-scope-x-was-not-found-please-ensure-the-referenced-" +
+						"entity-is-imported";
+			String message = RandomTestUtil.randomString();
+
+			Mockito.when(
+				_language.format(LocaleUtil.US, key, arguments)
+			).thenReturn(
+				message
+			);
+
+			_emptyModelManager.reportMissingReference(
+				User.class.getName(), externalReferenceCode, groupId,
+				scopeExternalReferenceCode);
+
+			Mockito.verify(
+				_group
+			).getCompanyId();
+
+			Mockito.verify(
+				_groupLocalService
+			).fetchGroup(
+				groupId
+			);
+
+			Mockito.verify(
+				_stagingGroupHelper
+			).isCompanyGroup(
+				_group
+			);
+
+			Mockito.verify(
+				_classNameLocalService
+			).getClassNameId(
+				User.class.getName()
+			);
+
+			Mockito.verify(
+				_language
+			).format(
+				LocaleUtil.US, key, arguments
+			);
+
+			Mockito.verify(
+				_exportImportReportEntryLocalService
+			).getOrAddExportImportReportEntry(
+				groupId, companyId, externalReferenceCode, classNameId, 0,
+				exportImportConfigurationId,
+				ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
+				message, null, User.class.getName()
+			);
+		}
+	}
+
+	@Test
 	public void testResolveMissingReference() throws Exception {
 		try (MockedStatic<ExportImportThreadLocal>
 				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
@@ -1042,6 +1131,7 @@ public class EmptyModelManagerImplTest {
 	private final Group _group = Mockito.mock(Group.class);
 	private final GroupLocalService _groupLocalService = Mockito.mock(
 		GroupLocalService.class);
+	private final Language _language = Mockito.mock(Language.class);
 	private final StagingGroupHelper _stagingGroupHelper = Mockito.mock(
 		StagingGroupHelper.class);
 	private final User _user = Mockito.mock(User.class);

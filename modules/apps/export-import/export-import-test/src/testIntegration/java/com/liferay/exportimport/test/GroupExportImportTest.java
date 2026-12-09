@@ -26,6 +26,7 @@ import com.liferay.exportimport.report.model.ExportImportReportEntry;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
 import com.liferay.layout.provider.LayoutStructureProvider;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.util.constants.LayoutDataItemTypeConstants;
 import com.liferay.object.model.ObjectEntryFolder;
@@ -296,6 +297,64 @@ public class GroupExportImportTest {
 		}
 	}
 
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo("LPD-119228")
+	public void testImportGroupLayoutsIntoOtherGroupWithDesignLibraryReferences()
+		throws Exception {
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), false);
+
+		StyleBookEntry styleBookEntry = _addStyleBookEntry(designLibraryGroup);
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		layout.setStyleBookEntryERC(styleBookEntry.getExternalReferenceCode());
+		layout.setStyleBookEntryScopeERC(
+			designLibraryGroup.getExternalReferenceCode());
+
+		_layoutLocalService.updateLayout(layout);
+
+		_depotEntryLocalService.deleteDepotEntry(
+			designLibraryGroup.getClassPK());
+
+		File file = _exportGroupLayouts(_group);
+		Group group = GroupTestUtil.addGroup();
+
+		ExportImportConfiguration exportImportConfiguration =
+			_importGroupLayouts(file, group);
+
+		List<ExportImportReportEntry> exportImportReportEntries =
+			_exportImportReportEntryLocalService.getExportImportReportEntries(
+				group.getCompanyId(),
+				exportImportConfiguration.getExportImportConfigurationId());
+
+		_assertMissingReference(
+			StyleBookEntry.class.getName(),
+			styleBookEntry.getExternalReferenceCode(), group.getGroupId(),
+			exportImportReportEntries);
+
+		Assert.assertTrue(
+			ListUtil.exists(
+				exportImportReportEntries,
+				exportImportReportEntry ->
+					Objects.equals(
+						exportImportReportEntry.getErrorMessage(),
+						StringBundler.concat(
+							"Missing Reference: Entity ",
+							StyleBookEntry.class.getName(),
+							" with external reference code ",
+							styleBookEntry.getExternalReferenceCode(),
+							" in scope ",
+							designLibraryGroup.getExternalReferenceCode(),
+							" was not found. Please ensure the referenced ",
+							"entity is imported.")) &&
+					(exportImportReportEntry.getType() ==
+						ExportImportReportEntryConstants.
+							TYPE_MISSING_REFERENCE)));
+	}
+
 	@Test
 	public void testImportGroupLayoutsIntoOtherGroupWithReferences()
 		throws Exception {
@@ -307,13 +366,7 @@ public class GroupExportImportTest {
 
 		_addItemToLayout(layout1, fileEntry, layout2);
 
-		StyleBookEntry styleBookEntry =
-			_styleBookEntryLocalService.addStyleBookEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(), false,
-				null, null, RandomTestUtil.randomString(), StringPool.BLANK,
-				RandomTestUtil.randomString(),
-				ServiceContextTestUtil.getServiceContext(
-					_group.getGroupId(), TestPropsValues.getUserId()));
+		StyleBookEntry styleBookEntry = _addStyleBookEntry(_group);
 
 		layout1 = _layoutLocalService.getLayout(layout1.getPlid());
 
@@ -657,6 +710,15 @@ public class GroupExportImportTest {
 		_depotGroup = depotEntry.getGroup();
 
 		return _depotGroup;
+	}
+
+	private StyleBookEntry _addStyleBookEntry(Group group) throws Exception {
+		return _styleBookEntryLocalService.addStyleBookEntry(
+			null, TestPropsValues.getUserId(), group.getGroupId(), false, null,
+			null, RandomTestUtil.randomString(), StringPool.BLANK,
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				group.getGroupId(), TestPropsValues.getUserId()));
 	}
 
 	private void _assertErrorReportEntry(
