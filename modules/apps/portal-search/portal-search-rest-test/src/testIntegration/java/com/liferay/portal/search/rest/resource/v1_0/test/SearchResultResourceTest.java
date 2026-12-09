@@ -1368,16 +1368,16 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 		searchResultJSONObject = _jsonFactory.createJSONObject(
 			String.valueOf(searchResult));
 
+		Assert.assertNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/permissions"));
+
 		Assert.assertEquals(
 			searchValue,
 			JSONUtil.getValueAsString(
 				searchResultJSONObject, "JSONObject/embedded",
 				"Object/testField1"));
-
-		Assert.assertNull(
-			JSONUtil.getValue(
-				searchResultJSONObject, "JSONObject/embedded",
-				"JSONArray/permissions"));
 
 		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
 
@@ -1400,16 +1400,16 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 		searchResultJSONObject = _jsonFactory.createJSONObject(
 			String.valueOf(searchResult));
 
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/permissions"));
+
 		Assert.assertEquals(
 			searchValue,
 			JSONUtil.getValueAsString(
 				searchResultJSONObject, "JSONObject/embedded",
 				"Object/testField1"));
-
-		Assert.assertNotNull(
-			JSONUtil.getValue(
-				searchResultJSONObject, "JSONObject/embedded",
-				"JSONArray/permissions"));
 
 		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
 
@@ -1430,14 +1430,14 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 		searchResultJSONObject = _jsonFactory.createJSONObject(
 			String.valueOf(searchResult));
 
-		Assert.assertNotNull(
-			JSONUtil.getValue(
-				searchResultJSONObject, "JSONObject/embedded", "Object/id"));
-
 		Assert.assertNull(
 			JSONUtil.getValue(
 				searchResultJSONObject, "JSONObject/embedded",
 				"JSONArray/permissions"));
+
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded", "Object/id"));
 
 		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
 
@@ -1462,6 +1462,11 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 		searchResultJSONObject = _jsonFactory.createJSONObject(
 			String.valueOf(searchResult));
 
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/permissions"));
+
 		Assert.assertNull(
 			JSONUtil.getValue(
 				searchResultJSONObject, "JSONObject/embedded",
@@ -1470,11 +1475,6 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 		Assert.assertNotNull(
 			JSONUtil.getValue(
 				searchResultJSONObject, "JSONObject/embedded", "Object/id"));
-
-		Assert.assertNotNull(
-			JSONUtil.getValue(
-				searchResultJSONObject, "JSONObject/embedded",
-				"JSONArray/permissions"));
 
 		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
 
@@ -1499,14 +1499,14 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 		searchResultJSONObject = _jsonFactory.createJSONObject(
 			String.valueOf(searchResult));
 
-		Assert.assertNotNull(
-			JSONUtil.getValue(
-				searchResultJSONObject, "JSONObject/embedded", "Object/id"));
-
 		Assert.assertNull(
 			JSONUtil.getValue(
 				searchResultJSONObject, "JSONObject/embedded",
 				"JSONArray/permissions"));
+
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded", "Object/id"));
 
 		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
 

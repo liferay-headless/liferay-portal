@@ -6,6 +6,8 @@
 package com.liferay.portal.vulcan.fields;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
 
 import com.liferay.petra.function.UnsafeFunction;
@@ -268,8 +270,10 @@ public class NestedFieldsSupplier<T> {
 		throws Exception {
 
 		try {
-			ObjectMapperProviderUtil.getObjectMapper(
-			).writer(
+			ObjectMapper objectMapper =
+				ObjectMapperProviderUtil.getObjectMapper();
+
+			ObjectWriter objectWriter = objectMapper.writer(
 				new SimpleFilterProvider() {
 					{
 						addFilter(
@@ -281,10 +285,9 @@ public class NestedFieldsSupplier<T> {
 									nestedField, nestedFieldsContext,
 									"restrictFields")));
 					}
-				}
-			).writeValue(
-				new DummyOutputStream(), value
-			);
+				});
+
+			objectWriter.writeValue(new DummyOutputStream(), value);
 		}
 		catch (JsonMappingException jsonMappingException) {
 			if (jsonMappingException.getCause() != null) {
