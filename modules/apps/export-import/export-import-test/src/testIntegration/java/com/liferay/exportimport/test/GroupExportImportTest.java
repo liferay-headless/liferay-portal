@@ -15,8 +15,10 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSettingsMapFactoryUtil;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
+import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.exportimport.kernel.lar.ExportImportGroup;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
@@ -299,7 +301,7 @@ public class GroupExportImportTest {
 
 	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo("LPD-119228")
+	@TestInfo({"LPD-119228", "LPD-120404"})
 	public void testImportGroupLayoutsIntoOtherGroupWithDesignLibraryReferences()
 		throws Exception {
 
@@ -353,6 +355,46 @@ public class GroupExportImportTest {
 					(exportImportReportEntry.getType() ==
 						ExportImportReportEntryConstants.
 							TYPE_MISSING_REFERENCE)));
+
+		Group newDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				_group.getGroupId(), false);
+
+		newDesignLibraryGroup.setExternalReferenceCode(
+			designLibraryGroup.getExternalReferenceCode());
+
+		newDesignLibraryGroup = _groupLocalService.updateGroup(
+			newDesignLibraryGroup);
+
+		boolean layoutImportInProcess =
+			ExportImportThreadLocal.isLayoutImportInProcess();
+
+		ExportImportThreadLocal.setLayoutImportInProcess(true);
+
+		try {
+			_emptyModelManager.resolveMissingReference(
+				StyleBookEntry.class.getName(), group.getCompanyId(),
+				styleBookEntry.getExternalReferenceCode(),
+				newDesignLibraryGroup.getGroupId());
+		}
+		finally {
+			ExportImportThreadLocal.setLayoutImportInProcess(
+				layoutImportInProcess);
+		}
+
+		Assert.assertTrue(
+			ListUtil.exists(
+				_exportImportReportEntryLocalService.
+					getExportImportReportEntries(
+						group.getCompanyId(),
+						exportImportConfiguration.
+							getExportImportConfigurationId()),
+				exportImportReportEntry ->
+					Objects.equals(
+						exportImportReportEntry.getClassExternalReferenceCode(),
+						styleBookEntry.getExternalReferenceCode()) &&
+					(exportImportReportEntry.getStatus() ==
+						ExportImportReportEntryConstants.STATUS_RESOLVED)));
 	}
 
 	@Test
@@ -1123,6 +1165,9 @@ public class GroupExportImportTest {
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
+
+	@Inject
+	private EmptyModelManager _emptyModelManager;
 
 	@Inject
 	private ExportImportConfigurationLocalService

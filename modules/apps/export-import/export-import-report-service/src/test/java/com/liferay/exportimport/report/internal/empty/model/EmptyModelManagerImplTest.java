@@ -580,6 +580,14 @@ public class EmptyModelManagerImplTest {
 
 			_setUpStagingGroupHelper(false);
 
+			String groupExternalReferenceCode = RandomTestUtil.randomString();
+
+			Mockito.when(
+				_group.getExternalReferenceCode()
+			).thenReturn(
+				groupExternalReferenceCode
+			);
+
 			String externalReferenceCode = RandomTestUtil.randomString();
 
 			_emptyModelManager.reportMissingReference(
@@ -588,6 +596,10 @@ public class EmptyModelManagerImplTest {
 			Mockito.verify(
 				_group
 			).getCompanyId();
+
+			Mockito.verify(
+				_group
+			).getExternalReferenceCode();
 
 			Mockito.verify(
 				_groupLocalService
@@ -609,11 +621,10 @@ public class EmptyModelManagerImplTest {
 
 			Mockito.verify(
 				_exportImportReportEntryLocalService
-			).getOrAddExportImportReportEntry(
-				groupId, companyId, externalReferenceCode, classNameId, 0,
-				exportImportConfigurationId,
-				ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE, null,
-				null, User.class.getName()
+			).getOrAddMissingReferenceExportImportReportEntry(
+				groupId, companyId, externalReferenceCode, classNameId,
+				exportImportConfigurationId, null, User.class.getName(),
+				groupExternalReferenceCode
 			);
 		}
 	}
@@ -837,11 +848,10 @@ public class EmptyModelManagerImplTest {
 
 			Mockito.verify(
 				_exportImportReportEntryLocalService
-			).getOrAddExportImportReportEntry(
-				groupId, companyId, externalReferenceCode, classNameId, 0,
-				exportImportConfigurationId,
-				ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-				message, null, User.class.getName()
+			).getOrAddMissingReferenceExportImportReportEntry(
+				groupId, companyId, externalReferenceCode, classNameId,
+				exportImportConfigurationId, message, User.class.getName(),
+				scopeExternalReferenceCode
 			);
 		}
 	}
