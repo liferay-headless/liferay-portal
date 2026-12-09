@@ -52,6 +52,12 @@ public class ExportImportReportServiceUpgradeStepRegistrator
 			UpgradeProcessFactory.alterColumnType(
 				"ExportImportReportEntry", "classExternalReferenceCode",
 				"VARCHAR(500) null"));
+
+		registry.register(
+			"3.2.0", "3.3.0",
+			UpgradeProcessFactory.addColumns(
+				"ExportImportReportEntry",
+				"scopeExternalReferenceCode VARCHAR(75) null"));
 	}
 
 }

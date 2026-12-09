@@ -185,7 +185,8 @@ public class LayoutImportBackgroundTaskExecutorTest {
 			PortalUtil.getClassNameId(ExportImportConfiguration.class), 0,
 			exportImportConfiguration.getExportImportConfigurationId(),
 			ExportImportReportEntryConstants.TYPE_WARNING,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			null);
 
 		long backgroundTaskId =
 			ExportImportLocalServiceUtil.importLayoutsInBackground(

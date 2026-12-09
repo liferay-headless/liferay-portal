@@ -178,15 +178,22 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 				"Group " + groupId + " is the export/import company group");
 		}
 
-		_exportImportReportEntryLocalService.getOrAddExportImportReportEntry(
-			groupId, group.getCompanyId(), externalReferenceCode,
-			_classNameLocalService.getClassNameId(className), 0,
-			GetterUtil.getLong(
-				ExportImportThreadLocal.getExportImportConfigurationId()),
-			ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-			_getMessage(
-				className, externalReferenceCode, scopeExternalReferenceCode),
-			null, className);
+		String entryScopeExternalReferenceCode = scopeExternalReferenceCode;
+
+		if (Validator.isNull(entryScopeExternalReferenceCode)) {
+			entryScopeExternalReferenceCode = group.getExternalReferenceCode();
+		}
+
+		_exportImportReportEntryLocalService.
+			getOrAddMissingReferenceExportImportReportEntry(
+				groupId, group.getCompanyId(), externalReferenceCode,
+				_classNameLocalService.getClassNameId(className),
+				GetterUtil.getLong(
+					ExportImportThreadLocal.getExportImportConfigurationId()),
+				_getMessage(
+					className, externalReferenceCode,
+					scopeExternalReferenceCode),
+				className, entryScopeExternalReferenceCode);
 	}
 
 	@Override

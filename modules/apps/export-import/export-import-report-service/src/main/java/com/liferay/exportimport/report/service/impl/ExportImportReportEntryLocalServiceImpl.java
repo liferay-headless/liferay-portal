@@ -19,8 +19,10 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -50,7 +52,7 @@ public class ExportImportReportEntryLocalServiceImpl
 		long groupId, long companyId, String classExternalReferenceCode,
 		long classNameId, long classPK, long exportImportConfigurationId,
 		int type, String message, String errorStacktrace,
-		String modelNameLanguageKey) {
+		String modelNameLanguageKey, String scopeExternalReferenceCode) {
 
 		ExportImportReportEntry exportImportReportEntry =
 			exportImportReportEntryPersistence.create(
@@ -72,6 +74,8 @@ public class ExportImportReportEntryLocalServiceImpl
 		exportImportReportEntry.setModelNameLanguageKey(modelNameLanguageKey);
 		exportImportReportEntry.setOrigin(
 			ExportImportReportEntryUtil.getOrigin());
+		exportImportReportEntry.setScopeExternalReferenceCode(
+			scopeExternalReferenceCode);
 		exportImportReportEntry.setType(type);
 		exportImportReportEntry.setStatus(
 			ExportImportReportEntryConstants.STATUS_UNRESOLVED);
@@ -104,9 +108,9 @@ public class ExportImportReportEntryLocalServiceImpl
 		String modelNameLanguageKey) {
 
 		ExportImportReportEntry exportImportReportEntry =
-			exportImportReportEntryPersistence.fetchByG_C_C_C_E_T(
+			exportImportReportEntryPersistence.fetchByG_C_C_C_E_S_T(
 				groupId, companyId, classExternalReferenceCode, classNameId,
-				exportImportConfigurationId, type, false);
+				exportImportConfigurationId, null, type, false);
 
 		if (exportImportReportEntry != null) {
 			return exportImportReportEntry;
@@ -115,7 +119,32 @@ public class ExportImportReportEntryLocalServiceImpl
 		return exportImportReportEntryLocalService.addExportImportReportEntry(
 			groupId, companyId, classExternalReferenceCode, classNameId,
 			classPK, exportImportConfigurationId, type, message,
-			errorStacktrace, modelNameLanguageKey);
+			errorStacktrace, modelNameLanguageKey, null);
+	}
+
+	@CTAware(onProduction = true)
+	@Override
+	public ExportImportReportEntry
+		getOrAddMissingReferenceExportImportReportEntry(
+			long groupId, long companyId, String classExternalReferenceCode,
+			long classNameId, long exportImportConfigurationId, String message,
+			String modelNameLanguageKey, String scopeExternalReferenceCode) {
+
+		ExportImportReportEntry exportImportReportEntry =
+			exportImportReportEntryPersistence.fetchByG_C_C_C_E_S_T(
+				groupId, companyId, classExternalReferenceCode, classNameId,
+				exportImportConfigurationId, scopeExternalReferenceCode,
+				ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE, false);
+
+		if (exportImportReportEntry != null) {
+			return exportImportReportEntry;
+		}
+
+		return exportImportReportEntryLocalService.addExportImportReportEntry(
+			groupId, companyId, classExternalReferenceCode, classNameId, 0,
+			exportImportConfigurationId,
+			ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE, message,
+			null, modelNameLanguageKey, scopeExternalReferenceCode);
 	}
 
 	@CTAware(onProduction = true)
@@ -126,7 +155,7 @@ public class ExportImportReportEntryLocalServiceImpl
 		throws PortalException {
 
 		_resolveExportImportReportEntries(
-			groupId, companyId, classExternalReferenceCode, classNameId,
+			groupId, companyId, classExternalReferenceCode, classNameId, null,
 			ExportImportReportEntryConstants.TYPE_EMPTY);
 	}
 
@@ -137,8 +166,19 @@ public class ExportImportReportEntryLocalServiceImpl
 			long classNameId)
 		throws PortalException {
 
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if (group == null) {
+			_resolveExportImportReportEntries(
+				groupId, companyId, classExternalReferenceCode, classNameId,
+				null, ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE);
+
+			return;
+		}
+
 		_resolveExportImportReportEntries(
-			groupId, companyId, classExternalReferenceCode, classNameId,
+			0, companyId, classExternalReferenceCode, classNameId,
+			group.getExternalReferenceCode(),
 			ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE);
 	}
 
@@ -171,7 +211,7 @@ public class ExportImportReportEntryLocalServiceImpl
 
 	private void _resolveExportImportReportEntries(
 			long groupId, long companyId, String classExternalReferenceCode,
-			long classNameId, int type)
+			long classNameId, String scopeExternalReferenceCode, int type)
 		throws PortalException {
 
 		ActionableDynamicQuery actionableDynamicQuery =
@@ -190,6 +230,16 @@ public class ExportImportReportEntryLocalServiceImpl
 					"classNameId");
 
 				dynamicQuery.add(classNameIdProperty.eq(classNameId));
+
+				if (scopeExternalReferenceCode != null) {
+					Property scopeExternalReferenceCodeProperty =
+						PropertyFactoryUtil.forName(
+							"scopeExternalReferenceCode");
+
+					dynamicQuery.add(
+						scopeExternalReferenceCodeProperty.eq(
+							scopeExternalReferenceCode));
+				}
 
 				Property typeProperty = PropertyFactoryUtil.forName("type");
 
@@ -257,6 +307,9 @@ public class ExportImportReportEntryLocalServiceImpl
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ExportImportReportEntryLocalServiceImpl.class);
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Language _language;

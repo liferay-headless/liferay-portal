@@ -30,6 +30,7 @@
 		<column convert-null="false" name="errorStacktrace" type="String" />
 		<column name="modelNameLanguageKey" type="String" />
 		<column name="origin" type="int" />
+		<column name="scopeExternalReferenceCode" type="String" />
 		<column name="type" type="int" />
 		<column name="status" type="int" />
 
@@ -39,12 +40,13 @@
 			<finder-column name="companyId" />
 			<finder-column name="exportImportConfigurationId" />
 		</finder>
-		<finder name="G_C_C_C_E_T" return-type="ExportImportReportEntry" unique="true">
+		<finder name="G_C_C_C_E_S_T" return-type="ExportImportReportEntry" unique="true">
 			<finder-column name="groupId" />
 			<finder-column name="companyId" />
 			<finder-column name="classExternalReferenceCode" />
 			<finder-column name="classNameId" />
 			<finder-column name="exportImportConfigurationId" />
+			<finder-column name="scopeExternalReferenceCode" />
 			<finder-column name="type" />
 		</finder>
 	</entity>

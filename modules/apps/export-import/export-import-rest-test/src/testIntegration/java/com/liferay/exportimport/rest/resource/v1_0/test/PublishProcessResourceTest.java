@@ -1265,7 +1265,8 @@ public class PublishProcessResourceTest
 			PortalUtil.getClassNameId(ExportImportConfiguration.class), 0,
 			reportedExportImportConfiguration.getExportImportConfigurationId(),
 			ExportImportReportEntryConstants.TYPE_ERROR,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			null);
 
 		try (SafeCloseable safeCloseable =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(

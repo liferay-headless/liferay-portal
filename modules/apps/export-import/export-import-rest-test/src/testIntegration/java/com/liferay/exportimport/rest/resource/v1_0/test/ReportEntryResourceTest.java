@@ -188,7 +188,7 @@ public class ReportEntryResourceTest extends BaseReportEntryResourceTestCase {
 					reportEntry.getClassNameId(), 0,
 					exportImportConfiguration.getExportImportConfigurationId(),
 					ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-					reportEntry.getModelName());
+					reportEntry.getModelName(), null);
 		}
 		else {
 			exportImportReportEntry =
@@ -200,7 +200,7 @@ public class ReportEntryResourceTest extends BaseReportEntryResourceTestCase {
 					ExportImportReportEntryConstants.TYPE_ERROR,
 					reportEntry.getErrorMessage(),
 					reportEntry.getErrorStacktrace(),
-					reportEntry.getModelName());
+					reportEntry.getModelName(), null);
 		}
 
 		_exportImportReportEntries.add(exportImportReportEntry);
@@ -380,7 +380,7 @@ public class ReportEntryResourceTest extends BaseReportEntryResourceTestCase {
 					getExportImportConfigurationId(),
 				ExportImportReportEntryConstants.TYPE_ERROR,
 				reportEntry.getErrorMessage(), reportEntry.getErrorStacktrace(),
-				"example-text"));
+				"example-text", null));
 
 		Page<ReportEntry> page =
 			reportEntryResource.getImportProcessReportEntriesPage(
