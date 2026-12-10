@@ -12,8 +12,11 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -115,6 +118,16 @@ public abstract class BaseSystemObjectDefinitionManager
 
 		if (baseModel != null) {
 			long primaryKey = (long)baseModel.getPrimaryKeyObj();
+
+			ModelResourcePermission<?> modelResourcePermission =
+				ModelResourcePermissionRegistryUtil.getModelResourcePermission(
+					getModelClassName());
+
+			if (modelResourcePermission != null) {
+				modelResourcePermission.check(
+					PermissionCheckerFactoryUtil.create(user), primaryKey,
+					ActionKeys.UPDATE);
+			}
 
 			updateBaseModel(primaryKey, user, values);
 
