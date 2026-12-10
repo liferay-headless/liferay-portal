@@ -160,14 +160,16 @@ public class PublishProcessResourceTest
 	@After
 	@Override
 	public void tearDown() throws Exception {
-		_stagingLocalService.disableStaging(
-			irrelevantDepotEntryGroup,
-			ServiceContextTestUtil.getServiceContext(
-				irrelevantDepotEntryGroup.getGroupId()));
-		_stagingLocalService.disableStaging(
-			testDepotEntryGroup,
-			ServiceContextTestUtil.getServiceContext(
-				testDepotEntryGroup.getGroupId()));
+		for (Group group :
+				new Group[] {
+					irrelevantDepotEntryGroup, irrelevantGroup,
+					testDepotEntryGroup, testGroup
+				}) {
+
+			_stagingLocalService.disableStaging(
+				group,
+				ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+		}
 
 		super.tearDown();
 
