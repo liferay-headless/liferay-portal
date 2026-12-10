@@ -15610,12 +15610,6 @@ public class ObjectEntryLocalServiceTest {
 			WorkflowConstants.STATUS_SCHEDULED,
 			ServiceContextTestUtil.getServiceContext());
 
-		int expectedRootObjectEntryStatus = WorkflowConstants.STATUS_SCHEDULED;
-
-		if (syncRootObjectEntryStatus) {
-			expectedRootObjectEntryStatus = WorkflowConstants.STATUS_APPROVED;
-		}
-
 		// Add root descendant nodes
 
 		ObjectEntry objectEntryAA1 = _addObjectEntry(
@@ -15669,6 +15663,13 @@ public class ObjectEntryLocalServiceTest {
 			WorkflowConstants.STATUS_APPROVED, objectEntryAAA1);
 		_assertObjectEntryStatus(
 			WorkflowConstants.STATUS_APPROVED, objectEntryAAA2);
+
+		int expectedRootObjectEntryStatus = WorkflowConstants.STATUS_SCHEDULED;
+
+		if (syncRootObjectEntryStatus) {
+			expectedRootObjectEntryStatus = WorkflowConstants.STATUS_APPROVED;
+		}
+
 		_assertObjectEntryStatus(expectedRootObjectEntryStatus, objectEntryA);
 
 		// Delete a root descendant node
