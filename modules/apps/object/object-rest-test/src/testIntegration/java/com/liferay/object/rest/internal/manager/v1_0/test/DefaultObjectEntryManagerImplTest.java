@@ -3619,6 +3619,57 @@ public class DefaultObjectEntryManagerImplTest
 	}
 
 	@Test
+	@TestInfo("LPD-115719")
+	public void testAddObjectEntryWithSystemObjectRelationship()
+		throws Exception {
+
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				objectDefinitionLocalService.fetchSystemObjectDefinition(
+					companyId, "User"),
+				_objectDefinition1, TestPropsValues.getUserId(),
+				ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+
+		_user = UserTestUtil.addUser();
+
+		Role role = _addRoleUser(
+			new String[] {ObjectActionKeys.ADD_OBJECT_ENTRY},
+			_objectDefinition1, _user);
+
+		UserTestUtil.setUser(_user);
+
+		User relatedUser1 = UserTestUtil.addUser();
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", _user.getUserId(), " must have UPDATE permission for ",
+				User.class.getName(), " ", relatedUser1.getUserId()),
+			() -> _addObjectEntryWithRelatedUser(
+				RandomTestUtil.randomString() + "@liferay.com",
+				objectRelationship, relatedUser1));
+
+		User relatedUser2 = _userLocalService.getUser(relatedUser1.getUserId());
+
+		Assert.assertEquals(
+			relatedUser1.getEmailAddress(), relatedUser2.getEmailAddress());
+
+		_resourcePermissionLocalService.addResourcePermission(
+			companyId, User.class.getName(), ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(companyId), role.getRoleId(), ActionKeys.UPDATE);
+
+		String emailAddress = StringUtil.toLowerCase(
+			RandomTestUtil.randomString() + "@liferay.com");
+
+		_addObjectEntryWithRelatedUser(
+			emailAddress, objectRelationship, relatedUser1);
+
+		relatedUser2 = _userLocalService.getUser(relatedUser1.getUserId());
+
+		Assert.assertEquals(emailAddress, relatedUser2.getEmailAddress());
+	}
+
+	@Test
 	public void testAddOrUpdateObjectEntryWithFriendlyURL() throws Exception {
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition();
@@ -12452,6 +12503,35 @@ public class DefaultObjectEntryManagerImplTest
 				}
 			},
 			null);
+	}
+
+	private ObjectEntry _addObjectEntryWithRelatedUser(
+			String emailAddress, ObjectRelationship objectRelationship,
+			User relatedUser)
+		throws Exception {
+
+		return _defaultObjectEntryManager.addObjectEntry(
+			_createDTOConverterContext(), _objectDefinition1,
+			new ObjectEntry() {
+				{
+					properties = HashMapBuilder.<String, Object>put(
+						objectRelationship.getName(),
+						HashMapBuilder.<String, Object>put(
+							"alternateName", relatedUser.getScreenName()
+						).put(
+							"emailAddress", emailAddress
+						).put(
+							"externalReferenceCode",
+							relatedUser.getExternalReferenceCode()
+						).put(
+							"familyName", relatedUser.getLastName()
+						).put(
+							"givenName", relatedUser.getFirstName()
+						).build()
+					).build();
+				}
+			},
+			ObjectDefinitionConstants.SCOPE_COMPANY);
 	}
 
 	private void _addObjectFieldSettingWithDefaultValue(
