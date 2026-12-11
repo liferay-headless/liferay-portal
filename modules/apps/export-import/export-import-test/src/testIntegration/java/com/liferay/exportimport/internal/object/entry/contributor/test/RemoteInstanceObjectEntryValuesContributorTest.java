@@ -6,6 +6,9 @@
 package com.liferay.exportimport.internal.object.entry.contributor.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.batch.engine.unit.BatchEngineUnitProcessor;
+import com.liferay.batch.engine.unit.BatchEngineUnitReader;
+import com.liferay.object.entry.contributor.ObjectEntryValuesContributor;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
@@ -18,6 +21,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -33,6 +37,9 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.osgi.framework.Bundle;
+import org.osgi.framework.FrameworkUtil;
 
 /**
  * @author Adolfo Pérez
@@ -50,6 +57,17 @@ public class RemoteInstanceObjectEntryValuesContributorTest {
 
 	@Before
 	public void setUp() throws Exception {
+		Bundle bundle = FrameworkUtil.getBundle(
+			_objectEntryValuesContributor.getClass());
+
+		FileUtil.delete(
+			bundle.getDataFile(
+				".com.liferay.exportimport.internal.batch.01.object." +
+					"definition.batch.engine.data.json.0.processed"));
+
+		_batchEngineUnitProcessor.processBatchEngineUnits(
+			_batchEngineUnitReader.getBatchEngineUnits(bundle));
+
 		_objectDefinition = _objectDefinitionLocalService.getObjectDefinition(
 			TestPropsValues.getCompanyId(), "RemoteInstance");
 	}
@@ -197,6 +215,12 @@ public class RemoteInstanceObjectEntryValuesContributorTest {
 	}
 
 	@Inject
+	private BatchEngineUnitProcessor _batchEngineUnitProcessor;
+
+	@Inject
+	private BatchEngineUnitReader _batchEngineUnitReader;
+
+	@Inject
 	private CompanyLocalService _companyLocalService;
 
 	@Inject
@@ -209,5 +233,10 @@ public class RemoteInstanceObjectEntryValuesContributorTest {
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Inject(
+		filter = "component.name=com.liferay.exportimport.internal.object.entry.contributor.RemoteInstanceObjectEntryValuesContributor"
+	)
+	private ObjectEntryValuesContributor _objectEntryValuesContributor;
 
 }
