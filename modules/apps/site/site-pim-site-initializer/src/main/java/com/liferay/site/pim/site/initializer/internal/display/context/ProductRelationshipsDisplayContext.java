@@ -223,7 +223,8 @@ public class ProductRelationshipsDisplayContext {
 					objectEntry.getObjectEntryId())),
 			"{relatedObjectEntryIds}", URLCodec.encodeURL("))"),
 			"&nestedFields=embedded,embedded.images,",
-			"systemProperties.objectDefinitionBrief&nestedFieldsDepth=2");
+			"embedded.systemProperties.objectDefinitionBrief&",
+			"nestedFieldsDepth=2");
 	}
 
 	private ThemeDisplay _getThemeDisplay() {

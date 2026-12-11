@@ -14,7 +14,9 @@ function buildSearchURL(params: Record<string, string>) {
 
 	url.search = new URLSearchParams({
 		emptySearch: 'true',
-		nestedFields: 'description,embedded,file.mimeType,file.thumbnailURL',
+		nestedFields:
+			'description,embedded,embedded.file.mimeType,embedded.file.thumbnailURL',
+		nestedFieldsDepth: '2',
 		...params,
 	}).toString();
 

@@ -21,7 +21,8 @@ const BASE_SEARCH_PARAMS = {
 	currentURL: '/web/cms/files',
 	emptySearch: 'true',
 	nestedFields:
-		'description,embedded,file.thumbnailURL,file.mimeType,file.name',
+		'description,embedded,embedded.file.thumbnailURL,embedded.file.mimeType,embedded.file.name',
+	nestedFieldsDepth: '2',
 };
 
 const OBJECT_ENTRY_FOLDER_CLASS_NAME =

@@ -74,7 +74,8 @@ public class ProductsSectionDisplayContext {
 				"'products' and status in (",
 				StringUtil.merge(CMSWorkflowConstants.STATUSES, ", "),
 				")&nestedFields=embedded,embedded.images,",
-				"systemProperties.objectDefinitionBrief&nestedFieldsDepth=2")
+				"embedded.systemProperties.objectDefinitionBrief&",
+				"nestedFieldsDepth=2")
 		).put(
 			"brokenLinksCheckerEnabled",
 			GetterUtil.getBoolean(

@@ -30,7 +30,8 @@ const ROOT_URL = `${window.location.origin}${Liferay.ThemeDisplay.getPathContext
 const BASE_SEARCH_PARAMS = {
 	currentURL: '/web/cms/files',
 	emptySearch: 'true',
-	nestedFields: 'description,embedded,file.thumbnailURL',
+	nestedFields: 'description,embedded,embedded.file.thumbnailURL',
+	nestedFieldsDepth: '2',
 };
 
 const CMS_ROOT_FILES_URL = `${ROOT_URL}?${new URLSearchParams({
