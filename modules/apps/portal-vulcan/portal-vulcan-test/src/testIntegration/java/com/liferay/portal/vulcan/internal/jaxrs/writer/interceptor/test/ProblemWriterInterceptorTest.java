@@ -96,6 +96,25 @@ public class ProblemWriterInterceptorTest {
 
 			Assert.assertEquals(_MESSAGE, throwable.getMessage());
 		}
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.writer.interceptor." +
+					"ProblemWriterInterceptor",
+				LoggerTestUtil.ERROR)) {
+
+			HTTPTestUtil.invokeToHttpCode(
+				null, "/test-vulcan/test-entity", Http.Method.GET);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Throwable throwable = logEntry.getThrowable();
+
+			Throwable causeThrowable = throwable.getCause();
+
+			Assert.assertEquals(_MESSAGE, causeThrowable.getMessage());
+		}
 	}
 
 	public class TestApplication extends Application {
@@ -110,6 +129,21 @@ public class ProblemWriterInterceptorTest {
 		@Produces("application/json")
 		public String test() throws Exception {
 			throw new NotFoundException(_MESSAGE);
+		}
+
+		@GET
+		@Path("/test-entity")
+		@Produces("application/json")
+		public TestEntity testEntity() {
+			return new TestEntity();
+		}
+
+	}
+
+	public class TestEntity {
+
+		public String getName() {
+			throw new RuntimeException(_MESSAGE);
 		}
 
 	}
