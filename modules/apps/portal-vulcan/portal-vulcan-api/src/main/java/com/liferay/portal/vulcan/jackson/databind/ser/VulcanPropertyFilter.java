@@ -16,7 +16,9 @@ import com.fasterxml.jackson.databind.ser.std.MapProperty;
 
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.CharPool;
+import com.liferay.portal.vulcan.fields.NestedFieldsSupplier;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -49,8 +51,14 @@ public class VulcanPropertyFilter
 		if ((propertyWriter instanceof UnwrappingBeanPropertyWriter) ||
 			_shouldWrite(jsonGenerator, propertyWriter)) {
 
-			propertyWriter.serializeAsField(
-				object, jsonGenerator, serializerProvider);
+			try (SafeCloseable safeCloseable =
+					NestedFieldsSupplier.
+						setScopedNestedFieldsContextWithSafeCloseable(
+							propertyWriter.getName())) {
+
+				propertyWriter.serializeAsField(
+					object, jsonGenerator, serializerProvider);
+			}
 		}
 	}
 

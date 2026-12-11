@@ -10,7 +10,9 @@ import com.liferay.portal.kernel.util.ListUtil;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.cxf.message.Message;
 
@@ -47,6 +49,10 @@ public class NestedFieldsContext implements Cloneable {
 
 	public void addNestedField(String nestedField) {
 		_nestedFields.add(nestedField);
+	}
+
+	public void addScopedNestedField(String scopedNestedField) {
+		_scopedNestedFields.add(scopedNestedField);
 	}
 
 	@Override
@@ -86,6 +92,10 @@ public class NestedFieldsContext implements Cloneable {
 		return _resourceVersion;
 	}
 
+	public Set<String> getScopedNestedFields() {
+		return _scopedNestedFields;
+	}
+
 	public void incrementCurrentDepth() {
 		_currentDepth++;
 	}
@@ -97,5 +107,6 @@ public class NestedFieldsContext implements Cloneable {
 	private final MultivaluedMap<String, String> _pathParameters;
 	private final MultivaluedMap<String, String> _queryParameters;
 	private final String _resourceVersion;
+	private final Set<String> _scopedNestedFields = new HashSet<>();
 
 }

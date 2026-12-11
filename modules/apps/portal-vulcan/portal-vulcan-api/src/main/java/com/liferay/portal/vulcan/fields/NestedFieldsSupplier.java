@@ -5,25 +5,13 @@
 
 package com.liferay.portal.vulcan.fields;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
-
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.io.DummyOutputStream;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.vulcan.jackson.databind.ObjectMapperProviderUtil;
-import com.liferay.portal.vulcan.jackson.databind.ser.VulcanPropertyFilter;
-import com.liferay.portal.vulcan.util.FieldsUtil;
-
-import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -40,6 +28,32 @@ public class NestedFieldsSupplier<T> {
 		if (nestedFieldsContext != null) {
 			nestedFieldsContext.addNestedField(nestedField);
 		}
+	}
+
+	public static SafeCloseable setScopedNestedFieldsContextWithSafeCloseable(
+		String scopedNestedField) {
+
+		NestedFieldsContext nestedFieldsContext =
+			NestedFieldsContextThreadLocal.getNestedFieldsContext();
+
+		if (nestedFieldsContext == null) {
+			return SafeCloseable.EMPTY;
+		}
+
+		Set<String> scopedNestedFields =
+			nestedFieldsContext.getScopedNestedFields();
+
+		if (!scopedNestedFields.contains(scopedNestedField)) {
+			return SafeCloseable.EMPTY;
+		}
+
+		NestedFieldsContext scopedNestedFieldsContext =
+			_createNestedFieldsContext(scopedNestedField, nestedFieldsContext);
+
+		scopedNestedFieldsContext.incrementCurrentDepth();
+
+		return NestedFieldsContextThreadLocal.
+			setNestedFieldsContextWithSafeCloseable(scopedNestedFieldsContext);
 	}
 
 	public static <T> T supply(
@@ -110,6 +124,8 @@ public class NestedFieldsSupplier<T> {
 			return () -> null;
 		}
 
+		oldNestedFieldsContext.addScopedNestedField(nestedField);
+
 		NestedFieldsContext nestedFieldsContext = _createNestedFieldsContext(
 			nestedField, oldNestedFieldsContext);
 
@@ -119,18 +135,7 @@ public class NestedFieldsSupplier<T> {
 						setNestedFieldsContextWithSafeCloseable(
 							nestedFieldsContext)) {
 
-				return supply(
-					nestedField,
-					__ -> {
-						T value = unsafeSupplier.get();
-
-						if (value != null) {
-							_preSerialize(
-								nestedField, nestedFieldsContext, value);
-						}
-
-						return value;
-					});
+				return supply(nestedField, __ -> unsafeSupplier.get());
 			}
 		};
 	}
@@ -215,41 +220,6 @@ public class NestedFieldsSupplier<T> {
 		return scopedNestedFieldsContext;
 	}
 
-	private static Set<String> _getScopedFieldNames(
-		String nestedField, NestedFieldsContext nestedFieldsContext,
-		String parameterName) {
-
-		Set<String> scopedFieldNames = new HashSet<>();
-
-		MultivaluedMap<String, String> queryParameters =
-			nestedFieldsContext.getQueryParameters();
-
-		if (queryParameters == null) {
-			return scopedFieldNames;
-		}
-
-		String fieldNamesString = queryParameters.getFirst(parameterName);
-
-		if (fieldNamesString == null) {
-			return scopedFieldNames;
-		}
-
-		String prefix = nestedField + ".";
-
-		for (String fieldName : fieldNamesString.split(",")) {
-			for (String expandedFieldName : FieldsUtil.expand(fieldName)) {
-				if (!expandedFieldName.startsWith(prefix)) {
-					continue;
-				}
-
-				scopedFieldNames.add(
-					expandedFieldName.substring(prefix.length()));
-			}
-		}
-
-		return scopedFieldNames;
-	}
-
 	private static boolean _mustProcessNestedFields(
 		NestedFieldsContext nestedFieldsContext) {
 
@@ -262,40 +232,6 @@ public class NestedFieldsSupplier<T> {
 		}
 
 		return false;
-	}
-
-	private static void _preSerialize(
-			String nestedField, NestedFieldsContext nestedFieldsContext,
-			Object value)
-		throws Exception {
-
-		try {
-			ObjectMapper objectMapper =
-				ObjectMapperProviderUtil.getObjectMapper();
-
-			ObjectWriter objectWriter = objectMapper.writer(
-				new SimpleFilterProvider() {
-					{
-						addFilter(
-							"Liferay.Vulcan",
-							VulcanPropertyFilter.of(
-								_getScopedFieldNames(
-									nestedField, nestedFieldsContext, "fields"),
-								_getScopedFieldNames(
-									nestedField, nestedFieldsContext,
-									"restrictFields")));
-					}
-				});
-
-			objectWriter.writeValue(new DummyOutputStream(), value);
-		}
-		catch (JsonMappingException jsonMappingException) {
-			if (jsonMappingException.getCause() != null) {
-				throw new RuntimeException(jsonMappingException.getCause());
-			}
-
-			throw jsonMappingException;
-		}
 	}
 
 }
