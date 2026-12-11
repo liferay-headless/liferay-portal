@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author Carlos Correa
@@ -27,6 +28,32 @@ public class NestedFieldsSupplier<T> {
 		if (nestedFieldsContext != null) {
 			nestedFieldsContext.addNestedField(nestedField);
 		}
+	}
+
+	public static SafeCloseable setScopedNestedFieldsContextWithSafeCloseable(
+		String scopedNestedField) {
+
+		NestedFieldsContext nestedFieldsContext =
+			NestedFieldsContextThreadLocal.getNestedFieldsContext();
+
+		if (nestedFieldsContext == null) {
+			return SafeCloseable.EMPTY;
+		}
+
+		Set<String> scopedNestedFields =
+			nestedFieldsContext.getScopedNestedFields();
+
+		if (!scopedNestedFields.contains(scopedNestedField)) {
+			return SafeCloseable.EMPTY;
+		}
+
+		NestedFieldsContext scopedNestedFieldsContext =
+			_createNestedFieldsContext(scopedNestedField, nestedFieldsContext);
+
+		scopedNestedFieldsContext.incrementCurrentDepth();
+
+		return NestedFieldsContextThreadLocal.
+			setNestedFieldsContextWithSafeCloseable(scopedNestedFieldsContext);
 	}
 
 	public static <T> T supply(
@@ -96,6 +123,8 @@ public class NestedFieldsSupplier<T> {
 		if (oldNestedFieldsContext == null) {
 			return () -> null;
 		}
+
+		oldNestedFieldsContext.addScopedNestedField(nestedField);
 
 		NestedFieldsContext nestedFieldsContext = _createNestedFieldsContext(
 			nestedField, oldNestedFieldsContext);

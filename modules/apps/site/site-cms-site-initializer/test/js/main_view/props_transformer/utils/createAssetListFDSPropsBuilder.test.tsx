@@ -102,7 +102,7 @@ describe('[CMS Asset Lists] createAssetListFDSPropsBuilder', () => {
 		await waitFor(() => expect(openCMSModal).toHaveBeenCalled());
 
 		expect(getSpy).toHaveBeenCalledWith(
-			'/o/search/v1.0/search?emptySearch=true&filter=entryClassPK+eq+1+or+entryClassPK+eq+2&nestedFields=embedded%2CsystemProperties.objectDefinitionBrief&pageSize=2'
+			'/o/search/v1.0/search?emptySearch=true&filter=entryClassPK+eq+1+or+entryClassPK+eq+2&nestedFields=embedded%2Cembedded.systemProperties.objectDefinitionBrief&nestedFieldsDepth=2&pageSize=2'
 		);
 
 		const [{contentComponent, size}] = (openCMSModal as jest.Mock).mock

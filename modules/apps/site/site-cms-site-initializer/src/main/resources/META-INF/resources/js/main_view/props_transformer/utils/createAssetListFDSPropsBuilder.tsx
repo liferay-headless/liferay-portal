@@ -46,7 +46,8 @@ interface AssetListFDSConfig<T> {
 	titleRendererName: string;
 }
 
-const NESTED_FIELDS = 'embedded,systemProperties.objectDefinitionBrief';
+const NESTED_FIELDS =
+	'embedded,embedded.systemProperties.objectDefinitionBrief';
 
 const SEARCH_URL = '/o/search/v1.0/search';
 
@@ -55,6 +56,7 @@ function getAssetsByIdsURL(ids: number[]) {
 		emptySearch: 'true',
 		filter: ids.map((id) => `entryClassPK eq ${id}`).join(' or '),
 		nestedFields: NESTED_FIELDS,
+		nestedFieldsDepth: '2',
 		pageSize: String(ids.length),
 	});
 

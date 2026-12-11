@@ -32,9 +32,14 @@ describe('TopAssets', () => {
 		const {additionalAPIURLParameters} =
 			mockFrontendDataSet.mock.calls[0][0];
 
-		expect(additionalAPIURLParameters).toContain('file.metadata');
-		expect(additionalAPIURLParameters).toContain('file.previewURL');
-		expect(additionalAPIURLParameters).toContain('file.thumbnailURL');
+		expect(additionalAPIURLParameters).toContain('embedded.file.metadata');
+		expect(additionalAPIURLParameters).toContain(
+			'embedded.file.previewURL'
+		);
+		expect(additionalAPIURLParameters).toContain(
+			'embedded.file.thumbnailURL'
+		);
+		expect(additionalAPIURLParameters).toContain('nestedFieldsDepth=2');
 	});
 
 	it('searches as the user types and offers search suggestions', () => {

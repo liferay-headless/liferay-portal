@@ -815,12 +815,14 @@ public abstract class BaseSectionDisplayContextTestCase
 		return StringBundler.concat(
 			"emptySearch=true&filter=",
 			appendStatus(appendGroupIds(getFilterString())),
-			"&nestedFields=embedded,embedded.images,embeddedTaxonomyCategory,",
-			"file.metadata,file.previewURL,file.thumbnailURL,",
-			"modifiedBy,numberOfObjectEntries,numberOfObjectEntryFolders,",
-			"systemProperties.collaboratorBrief,",
-			"systemProperties.objectDefinitionBrief&nestedFieldsDepth=2&",
-			"sort=dateModified:desc");
+			"&nestedFields=embedded,embedded.images,",
+			"embedded.embeddedTaxonomyCategory,embedded.file.metadata,",
+			"embedded.file.previewURL,embedded.file.thumbnailURL,",
+			"embedded.modifiedBy,embedded.numberOfObjectEntries,",
+			"embedded.numberOfObjectEntryFolders,",
+			"embedded.systemProperties.collaboratorBrief,",
+			"embedded.systemProperties.objectDefinitionBrief&",
+			"nestedFieldsDepth=2&sort=dateModified:desc");
 	}
 
 	protected List<FDSActionDropdownItem> getBulkActionDropdownItems()

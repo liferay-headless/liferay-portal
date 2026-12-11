@@ -211,7 +211,8 @@ export default function AttachmentBase({
 		const searchParams = new URLSearchParams({
 			currentURL: '/web/cms/files',
 			emptySearch: 'true',
-			nestedFields: 'embedded,scope',
+			nestedFields: 'embedded,embedded.scope',
+			nestedFieldsDepth: '2',
 			pageSize: '30',
 			search: folderName,
 		});
