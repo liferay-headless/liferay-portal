@@ -6,6 +6,7 @@
 package com.liferay.batch.engine.internal.reader;
 
 import com.liferay.batch.engine.exception.BatchEngineImportTaskExecutorException;
+import com.liferay.batch.engine.internal.exception.SizeLimitExceededException;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
@@ -300,6 +301,41 @@ public class CSVBatchEngineImportTaskItemReaderImplTest
 	}
 
 	@Test
+	public void testReadRowsWithMaximumRecordSize() throws Exception {
+		StringBundler sb = new StringBundler();
+
+		sb.append("name\n");
+
+		for (int i = 0; i < _MAXIMUM_RECORD_SIZE; i++) {
+			sb.append("value");
+			sb.append(i);
+			sb.append(StringPool.NEW_LINE);
+		}
+
+		try (CSVBatchEngineImportTaskItemReaderImpl
+				csvBatchEngineImportTaskItemReaderImpl =
+					_getCSVBatchEngineImportTaskItemReader(sb.toString())) {
+
+			for (int i = 0; i < _MAXIMUM_RECORD_SIZE; i++) {
+				Assert.assertEquals(
+					HashMapBuilder.put(
+						"name", "value" + i
+					).build(),
+					csvBatchEngineImportTaskItemReaderImpl.read());
+			}
+
+			Assert.assertNull(csvBatchEngineImportTaskItemReaderImpl.read());
+		}
+
+		_assertSizeLimitExceeded(
+			"name\n" + "x".repeat(_MAXIMUM_RECORD_SIZE * 3) + "\n");
+		_assertSizeLimitExceeded(
+			"name\n\"" + "x\n".repeat(_MAXIMUM_RECORD_SIZE * 3) + "\"\n");
+		_assertSizeLimitExceeded(
+			"x".repeat(_MAXIMUM_RECORD_SIZE * 3) + "\nvalue\n");
+	}
+
+	@Test
 	public void testReadRowsWithNullValues() throws Exception {
 		try (CSVBatchEngineImportTaskItemReaderImpl
 				csvBatchEngineImportTaskItemReaderImpl =
@@ -356,6 +392,19 @@ public class CSVBatchEngineImportTaskItemReaderImplTest
 		}
 	}
 
+	private void _assertSizeLimitExceeded(String content) {
+		Assert.assertThrows(
+			SizeLimitExceededException.class,
+			() -> {
+				try (CSVBatchEngineImportTaskItemReaderImpl
+						csvBatchEngineImportTaskItemReaderImpl =
+							_getCSVBatchEngineImportTaskItemReader(content)) {
+
+					csvBatchEngineImportTaskItemReaderImpl.read();
+				}
+			});
+	}
+
 	private Object[] _encloseWithCharacter(
 		String enclosingCharacter, Object[] rowValues) {
 
@@ -372,6 +421,15 @@ public class CSVBatchEngineImportTaskItemReaderImplTest
 	}
 
 	private CSVBatchEngineImportTaskItemReaderImpl
+			_getCSVBatchEngineImportTaskItemReader(String content)
+		throws IOException {
+
+		return new CSVBatchEngineImportTaskItemReaderImpl(
+			StringPool.COMMA, new ByteArrayInputStream(content.getBytes()),
+			_MAXIMUM_RECORD_SIZE, Collections.emptyMap());
+	}
+
+	private CSVBatchEngineImportTaskItemReaderImpl
 			_getCSVBatchEngineImportTaskItemReader(
 				String[] columnNames, boolean containsHeaders, String delimiter,
 				String enclosingCharacter, Object[][] rowValues)
@@ -383,6 +441,7 @@ public class CSVBatchEngineImportTaskItemReaderImplTest
 				_getContent(
 					columnNames, containsHeaders, delimiter, enclosingCharacter,
 					rowValues)),
+			Integer.MAX_VALUE,
 			_getProperties(containsHeaders, delimiter, enclosingCharacter));
 	}
 
@@ -483,5 +542,7 @@ public class CSVBatchEngineImportTaskItemReaderImplTest
 	private static final String[] _CSV_ENCLOSING_CHARACTERS = {
 		StringPool.QUOTE, StringPool.APOSTROPHE
 	};
+
+	private static final int _MAXIMUM_RECORD_SIZE = 100;
 
 }

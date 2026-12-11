@@ -7,6 +7,8 @@ package com.liferay.batch.engine.internal.sanitizer;
 
 import com.liferay.batch.engine.BatchEngineTaskContentType;
 import com.liferay.batch.engine.configuration.BatchEngineTaskCompanyConfiguration;
+import com.liferay.batch.engine.configuration.BatchEngineTaskConfiguration;
+import com.liferay.batch.engine.internal.exception.SizeLimitExceededException;
 import com.liferay.batch.engine.internal.reader.BatchEngineImportTaskItemReader;
 import com.liferay.batch.engine.internal.reader.CSVBatchEngineImportTaskItemReaderImpl;
 import com.liferay.batch.engine.internal.reader.JSONBatchEngineImportTaskItemReaderImpl;
@@ -81,7 +83,7 @@ public class BatchEngineTaskContentSanitizerTest {
 				).build()),
 			new CSVBatchEngineImportTaskItemReaderImpl(
 				StringPool.COMMA, new UnsyncByteArrayInputStream(bytes),
-				Collections.emptyMap()));
+				Integer.MAX_VALUE, Collections.emptyMap()));
 	}
 
 	@Test
@@ -110,6 +112,7 @@ public class BatchEngineTaskContentSanitizerTest {
 				).build()),
 			new CSVBatchEngineImportTaskItemReaderImpl(
 				StringPool.COMMA, new UnsyncByteArrayInputStream(bytes),
+				Integer.MAX_VALUE,
 				HashMapBuilder.<String, Serializable>put(
 					"delimiter", StringPool.SEMICOLON
 				).build()));
@@ -142,7 +145,7 @@ public class BatchEngineTaskContentSanitizerTest {
 				).build()),
 			new CSVBatchEngineImportTaskItemReaderImpl(
 				StringPool.COMMA, new UnsyncByteArrayInputStream(bytes),
-				Collections.emptyMap()));
+				Integer.MAX_VALUE, Collections.emptyMap()));
 	}
 
 	@Test
@@ -172,7 +175,7 @@ public class BatchEngineTaskContentSanitizerTest {
 				).build()),
 			new CSVBatchEngineImportTaskItemReaderImpl(
 				StringPool.COMMA, new UnsyncByteArrayInputStream(bytes),
-				parameters));
+				Integer.MAX_VALUE, parameters));
 	}
 
 	@Test
@@ -219,8 +222,8 @@ public class BatchEngineTaskContentSanitizerTest {
 				Collections.singletonMap("login", login1),
 				Collections.singletonMap("login", login2)),
 			new JSONLBatchEngineImportTaskItemReaderImpl(
-				Collections.emptyList(),
-				new UnsyncByteArrayInputStream(bytes)));
+				Collections.emptyList(), new UnsyncByteArrayInputStream(bytes),
+				Integer.MAX_VALUE));
 	}
 
 	@Test
@@ -336,6 +339,20 @@ public class BatchEngineTaskContentSanitizerTest {
 	}
 
 	@Test
+	public void testSanitizeOversizedRecord() throws Exception {
+		_assertSizeLimitExceeded(
+			BatchEngineTaskContentType.CSV,
+			"login,password\n" + "x".repeat(_MAXIMUM_RECORD_SIZE * 3) + "\n");
+		_assertSizeLimitExceeded(
+			BatchEngineTaskContentType.CSV,
+			"login,password\n\"" + "x\n".repeat(_MAXIMUM_RECORD_SIZE * 3) +
+				"\"\n");
+		_assertSizeLimitExceeded(
+			BatchEngineTaskContentType.JSONL,
+			"{\"login\": \"" + "x".repeat(_MAXIMUM_RECORD_SIZE * 3) + "\"}\n");
+	}
+
+	@Test
 	public void testSanitizeXLS() throws Exception {
 		String login = StringUtil.randomString();
 		String password = StringUtil.randomString();
@@ -434,6 +451,16 @@ public class BatchEngineTaskContentSanitizerTest {
 		Assert.assertEquals(expectedList, list);
 	}
 
+	private void _assertSizeLimitExceeded(
+		BatchEngineTaskContentType batchEngineTaskContentType, String content) {
+
+		Assert.assertThrows(
+			SizeLimitExceededException.class,
+			() -> _sanitize(
+				batchEngineTaskContentType, Collections.emptyMap(), content,
+				Collections.emptyMap()));
+	}
+
 	private BatchEngineImportTask _createBatchEngineImportTask(
 		BatchEngineTaskContentType batchEngineTaskContentType,
 		Map<String, Serializable> fieldNameMapping,
@@ -471,6 +498,23 @@ public class BatchEngineTaskContentSanitizerTest {
 			).getCompanyConfiguration(
 				Mockito.eq(BatchEngineTaskCompanyConfiguration.class),
 				Mockito.anyLong()
+			);
+
+			BatchEngineTaskConfiguration batchEngineTaskConfiguration =
+				Mockito.mock(BatchEngineTaskConfiguration.class);
+
+			Mockito.doReturn(
+				_MAXIMUM_RECORD_SIZE
+			).when(
+				batchEngineTaskConfiguration
+			).maximumRecordSize();
+
+			Mockito.doReturn(
+				batchEngineTaskConfiguration
+			).when(
+				configurationProvider
+			).getSystemConfiguration(
+				BatchEngineTaskConfiguration.class
 			);
 
 			return configurationProvider;
@@ -581,6 +625,8 @@ public class BatchEngineTaskContentSanitizerTest {
 
 		return unsyncByteArrayOutputStream.toByteArray();
 	}
+
+	private static final int _MAXIMUM_RECORD_SIZE = 1000;
 
 	private static final String _ZIP_ENTRY_NAME = "import.data";
 

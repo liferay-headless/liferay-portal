@@ -6,6 +6,7 @@
 package com.liferay.batch.engine.internal.reader;
 
 import com.liferay.batch.engine.exception.BatchEngineImportTaskExecutorException;
+import com.liferay.batch.engine.internal.exception.SizeLimitExceededException;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -279,6 +280,46 @@ public class JSONLBatchEngineImportTaskItemReaderImplTest
 	}
 
 	@Test
+	public void testReadRowsWithMaximumRecordSize() throws Exception {
+		StringBundler sb = new StringBundler();
+
+		for (int i = 0; i < _MAXIMUM_RECORD_SIZE; i++) {
+			sb.append("{\"name\": \"value");
+			sb.append(i);
+			sb.append("\"}\n");
+		}
+
+		try (JSONLBatchEngineImportTaskItemReaderImpl
+				jsonlBatchEngineImportTaskItemReaderImpl =
+					_getJSONLBatchEngineImportTaskItemReader(sb.toString())) {
+
+			for (int i = 0; i < _MAXIMUM_RECORD_SIZE; i++) {
+				Assert.assertEquals(
+					HashMapBuilder.put(
+						"name", "value" + i
+					).build(),
+					jsonlBatchEngineImportTaskItemReaderImpl.read());
+			}
+
+			Assert.assertNull(jsonlBatchEngineImportTaskItemReaderImpl.read());
+		}
+
+		Assert.assertThrows(
+			SizeLimitExceededException.class,
+			() -> {
+				try (JSONLBatchEngineImportTaskItemReaderImpl
+						jsonlBatchEngineImportTaskItemReaderImpl =
+							_getJSONLBatchEngineImportTaskItemReader(
+								"{\"name\": \"" +
+									"x".repeat(_MAXIMUM_RECORD_SIZE * 3) +
+										"\"}\n")) {
+
+					jsonlBatchEngineImportTaskItemReaderImpl.read();
+				}
+			});
+	}
+
+	@Test
 	public void testReadRowsWithNullValues() throws Exception {
 		try (JSONLBatchEngineImportTaskItemReaderImpl
 				jsonlBatchEngineImportTaskItemReaderImpl =
@@ -347,16 +388,27 @@ public class JSONLBatchEngineImportTaskItemReaderImplTest
 	}
 
 	private JSONLBatchEngineImportTaskItemReaderImpl
+		_getJSONLBatchEngineImportTaskItemReader(String content) {
+
+		return new JSONLBatchEngineImportTaskItemReaderImpl(
+			Collections.emptyList(),
+			new ByteArrayInputStream(content.getBytes()), _MAXIMUM_RECORD_SIZE);
+	}
+
+	private JSONLBatchEngineImportTaskItemReaderImpl
 		_getJSONLBatchEngineImportTaskItemReader(
 			String[] columnNames, Object[][] rowValues) {
 
 		return new JSONLBatchEngineImportTaskItemReaderImpl(
 			Collections.emptyList(),
-			new ByteArrayInputStream(_getContent(columnNames, rowValues)));
+			new ByteArrayInputStream(_getContent(columnNames, rowValues)),
+			Integer.MAX_VALUE);
 	}
 
 	private static final String[] _FIELD_NAMES = {
 		"createDate", "description", "id", "name", "unknownColumn"
 	};
+
+	private static final int _MAXIMUM_RECORD_SIZE = 100;
 
 }
