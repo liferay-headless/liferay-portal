@@ -74,7 +74,7 @@ public interface ExportImportReportEntryLocalService
 		long groupId, long companyId, String classExternalReferenceCode,
 		long classNameId, long classPK, long exportImportConfigurationId,
 		int type, String message, String errorStacktrace,
-		String modelNameLanguageKey);
+		String modelNameLanguageKey, String scopeExternalReferenceCode);
 
 	/**
 	 * Creates a new export import report entry with the primary key. Does not add the export import report entry to the database.
@@ -254,12 +254,21 @@ public interface ExportImportReportEntryLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public IndexableActionableDynamicQuery getIndexableActionableDynamicQuery();
 
+	@CTAware(onProduction = true)
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ExportImportReportEntry getOrAddExportImportReportEntry(
 		long groupId, long companyId, String classExternalReferenceCode,
 		long classNameId, long classPK, long exportImportConfigurationId,
 		int type, String message, String errorStacktrace,
 		String modelNameLanguageKey);
+
+	@CTAware(onProduction = true)
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public ExportImportReportEntry
+		getOrAddMissingReferenceExportImportReportEntry(
+			long groupId, long companyId, String classExternalReferenceCode,
+			long classNameId, long exportImportConfigurationId, String message,
+			String modelNameLanguageKey, String scopeExternalReferenceCode);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -303,4 +312,4 @@ public interface ExportImportReportEntryLocalService
 		ExportImportReportEntry exportImportReportEntry);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1329911961
+// LIFERAY-SERVICE-BUILDER-HASH:1480990823

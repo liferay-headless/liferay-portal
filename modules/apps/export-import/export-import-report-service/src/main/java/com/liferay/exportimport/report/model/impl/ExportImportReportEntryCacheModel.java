@@ -69,7 +69,7 @@ public class ExportImportReportEntryCacheModel
 
 	@Override
 	public String toString() {
-		StringBundler sb = new StringBundler(33);
+		StringBundler sb = new StringBundler(35);
 
 		sb.append("{mvccVersion=");
 		sb.append(mvccVersion);
@@ -99,6 +99,8 @@ public class ExportImportReportEntryCacheModel
 		sb.append(modelNameLanguageKey);
 		sb.append(", origin=");
 		sb.append(origin);
+		sb.append(", scopeExternalReferenceCode=");
+		sb.append(scopeExternalReferenceCode);
 		sb.append(", type=");
 		sb.append(type);
 		sb.append(", status=");
@@ -157,6 +159,15 @@ public class ExportImportReportEntryCacheModel
 		}
 
 		exportImportReportEntryImpl.setOrigin(origin);
+
+		if (scopeExternalReferenceCode == null) {
+			exportImportReportEntryImpl.setScopeExternalReferenceCode("");
+		}
+		else {
+			exportImportReportEntryImpl.setScopeExternalReferenceCode(
+				scopeExternalReferenceCode);
+		}
+
 		exportImportReportEntryImpl.setType(type);
 		exportImportReportEntryImpl.setStatus(status);
 
@@ -190,6 +201,7 @@ public class ExportImportReportEntryCacheModel
 		modelNameLanguageKey = objectInput.readUTF();
 
 		origin = objectInput.readInt();
+		scopeExternalReferenceCode = objectInput.readUTF();
 
 		type = objectInput.readInt();
 
@@ -244,6 +256,13 @@ public class ExportImportReportEntryCacheModel
 
 		objectOutput.writeInt(origin);
 
+		if (scopeExternalReferenceCode == null) {
+			objectOutput.writeUTF("");
+		}
+		else {
+			objectOutput.writeUTF(scopeExternalReferenceCode);
+		}
+
 		objectOutput.writeInt(type);
 
 		objectOutput.writeInt(status);
@@ -263,8 +282,9 @@ public class ExportImportReportEntryCacheModel
 	public String errorStacktrace;
 	public String modelNameLanguageKey;
 	public int origin;
+	public String scopeExternalReferenceCode;
 	public int type;
 	public int status;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:406694735
+// LIFERAY-SERVICE-BUILDER-HASH:1848016419

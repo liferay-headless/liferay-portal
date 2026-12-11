@@ -57,12 +57,12 @@ public class ExportImportReportEntryLocalServiceWrapper
 			long groupId, long companyId, String classExternalReferenceCode,
 			long classNameId, long classPK, long exportImportConfigurationId,
 			int type, String message, String errorStacktrace,
-			String modelNameLanguageKey) {
+			String modelNameLanguageKey, String scopeExternalReferenceCode) {
 
 		return _exportImportReportEntryLocalService.addExportImportReportEntry(
 			groupId, companyId, classExternalReferenceCode, classNameId,
 			classPK, exportImportConfigurationId, type, message,
-			errorStacktrace, modelNameLanguageKey);
+			errorStacktrace, modelNameLanguageKey, scopeExternalReferenceCode);
 	}
 
 	/**
@@ -352,6 +352,20 @@ public class ExportImportReportEntryLocalServiceWrapper
 				errorStacktrace, modelNameLanguageKey);
 	}
 
+	@Override
+	public com.liferay.exportimport.report.model.ExportImportReportEntry
+		getOrAddMissingReferenceExportImportReportEntry(
+			long groupId, long companyId, String classExternalReferenceCode,
+			long classNameId, long exportImportConfigurationId, String message,
+			String modelNameLanguageKey, String scopeExternalReferenceCode) {
+
+		return _exportImportReportEntryLocalService.
+			getOrAddMissingReferenceExportImportReportEntry(
+				groupId, companyId, classExternalReferenceCode, classNameId,
+				exportImportConfigurationId, message, modelNameLanguageKey,
+				scopeExternalReferenceCode);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -439,4 +453,4 @@ public class ExportImportReportEntryLocalServiceWrapper
 		_exportImportReportEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-71450682
+// LIFERAY-SERVICE-BUILDER-HASH:2005909816

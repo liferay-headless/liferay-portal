@@ -148,6 +148,9 @@ public class ExportImportReportEntryPersistenceTest {
 
 		newExportImportReportEntry.setOrigin(RandomTestUtil.nextInt());
 
+		newExportImportReportEntry.setScopeExternalReferenceCode(
+			RandomTestUtil.randomString());
+
 		newExportImportReportEntry.setType(RandomTestUtil.nextInt());
 
 		newExportImportReportEntry.setStatus(RandomTestUtil.nextInt());
@@ -207,6 +210,9 @@ public class ExportImportReportEntryPersistenceTest {
 			existingExportImportReportEntry.getOrigin(),
 			newExportImportReportEntry.getOrigin());
 		Assert.assertEquals(
+			existingExportImportReportEntry.getScopeExternalReferenceCode(),
+			newExportImportReportEntry.getScopeExternalReferenceCode());
+		Assert.assertEquals(
 			existingExportImportReportEntry.getType(),
 			newExportImportReportEntry.getType());
 		Assert.assertEquals(
@@ -223,15 +229,16 @@ public class ExportImportReportEntryPersistenceTest {
 	}
 
 	@Test
-	public void testCountByG_C_C_C_E_T() throws Exception {
-		_persistence.countByG_C_C_C_E_T(
+	public void testCountByG_C_C_C_E_S_T() throws Exception {
+		_persistence.countByG_C_C_C_E_S_T(
 			RandomTestUtil.nextLong(), RandomTestUtil.nextLong(), "",
-			RandomTestUtil.nextLong(), RandomTestUtil.nextLong(),
+			RandomTestUtil.nextLong(), RandomTestUtil.nextLong(), "",
 			RandomTestUtil.nextInt());
 
-		_persistence.countByG_C_C_C_E_T(0L, 0L, "null", 0L, 0L, 0);
+		_persistence.countByG_C_C_C_E_S_T(0L, 0L, "null", 0L, 0L, "null", 0);
 
-		_persistence.countByG_C_C_C_E_T(0L, 0L, (String)null, 0L, 0L, 0);
+		_persistence.countByG_C_C_C_E_S_T(
+			0L, 0L, (String)null, 0L, 0L, (String)null, 0);
 	}
 
 	@Test
@@ -269,7 +276,8 @@ public class ExportImportReportEntryPersistenceTest {
 			true, "createDate", true, "modifiedDate", true,
 			"classExternalReferenceCode", true, "classNameId", true, "classPK",
 			true, "exportImportConfigurationId", true, "modelNameLanguageKey",
-			true, "origin", true, "type", true, "status", true);
+			true, "origin", true, "scopeExternalReferenceCode", true, "type",
+			true, "status", true);
 	}
 
 	@Test
@@ -592,6 +600,11 @@ public class ExportImportReportEntryPersistenceTest {
 				exportImportReportEntry, "getColumnOriginalValue",
 				new Class<?>[] {String.class}, "exportImportConfigurationId"));
 		Assert.assertEquals(
+			exportImportReportEntry.getScopeExternalReferenceCode(),
+			ReflectionTestUtil.invoke(
+				exportImportReportEntry, "getColumnOriginalValue",
+				new Class<?>[] {String.class}, "scopeExternalReferenceCode"));
+		Assert.assertEquals(
 			Integer.valueOf(exportImportReportEntry.getType()),
 			ReflectionTestUtil.<Integer>invoke(
 				exportImportReportEntry, "getColumnOriginalValue",
@@ -634,6 +647,9 @@ public class ExportImportReportEntryPersistenceTest {
 
 		exportImportReportEntry.setOrigin(RandomTestUtil.nextInt());
 
+		exportImportReportEntry.setScopeExternalReferenceCode(
+			RandomTestUtil.randomString());
+
 		exportImportReportEntry.setType(RandomTestUtil.nextInt());
 
 		exportImportReportEntry.setStatus(RandomTestUtil.nextInt());
@@ -650,4 +666,4 @@ public class ExportImportReportEntryPersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-458496306
+// LIFERAY-SERVICE-BUILDER-HASH:1408573008
