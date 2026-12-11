@@ -9,8 +9,21 @@ const DEFAULT_HEADERS = {
 	'Content-Type': 'application/json',
 };
 
-const LAUNCH_ENTRIES_BASE_URL = '/o/launch-entries';
 const LAUNCH_SETS_BASE_URL = '/o/launch-sets';
+
+function getLaunchEntriesURL(launchSetId: number) {
+	return `${LAUNCH_SETS_BASE_URL}/${launchSetId}/launchSetToLaunchEntries`;
+}
+
+function getLaunchEntryFilter({
+	className,
+	classPK,
+}: {
+	className: string;
+	classPK: number;
+}) {
+	return `launchSetToLaunchEntries/assetKey eq '${className}#${classPK}'`;
+}
 
 async function readJSON(response: Response, message: string) {
 	const text = await response.text();
@@ -73,7 +86,9 @@ export interface LaunchEntry {
 	className: string;
 	classPK: number;
 	draftId: number;
+	externalReferenceCode: string;
 	id: number;
+	r_launchSetToLaunchEntries_l_launchSetERC: string;
 	r_launchSetToLaunchEntries_l_launchSetId: number;
 	versionKey?: string;
 }
@@ -132,12 +147,11 @@ export async function createLaunchEntry({
 	classPK: number;
 	launchSetId: number;
 }): Promise<LaunchEntry> {
-	const response = await fetch(LAUNCH_ENTRIES_BASE_URL, {
+	const response = await fetch(getLaunchEntriesURL(launchSetId), {
 		body: JSON.stringify({
 			baseVersionKey,
 			className,
 			classPK,
-			r_launchSetToLaunchEntries_l_launchSetId: launchSetId,
 		}),
 		headers: DEFAULT_HEADERS,
 		method: 'POST',
@@ -167,23 +181,22 @@ export async function getLaunch(id: number): Promise<Launch> {
 	return response.json();
 }
 
-export async function listLaunchEntriesForAsset({
+export async function listLaunchesForAsset({
 	className,
 	classPK,
 }: {
 	className: string;
 	classPK: number;
-}): Promise<LaunchEntry[]> {
-	const filter = encodeURIComponent(
-		`className eq '${className}' and classPK eq ${classPK}`
-	);
+}): Promise<Launch[]> {
+	const url = new URL(LAUNCH_SETS_BASE_URL, window.location.origin);
 
-	const response = await fetch(
-		`${LAUNCH_ENTRIES_BASE_URL}?filter=${filter}&pageSize=-1`,
-		{
-			headers: DEFAULT_HEADERS,
-		}
-	);
+	url.searchParams.set('fields', 'id');
+	url.searchParams.set('filter', getLaunchEntryFilter({className, classPK}));
+	url.searchParams.set('pageSize', '-1');
+
+	const response = await fetch(url.toString(), {
+		headers: DEFAULT_HEADERS,
+	});
 
 	if (!response.ok) {
 		throw new Error(Liferay.Language.get('unable-to-list-launch-entries'));
@@ -198,40 +211,9 @@ export async function listLaunchIdsForAsset(asset: {
 	className: string;
 	classPK: number;
 }): Promise<number[]> {
-	const launchEntries = await listLaunchEntriesForAsset(asset);
+	const launches = await listLaunchesForAsset(asset);
 
-	return launchEntries.map(
-		(launchEntry) => launchEntry.r_launchSetToLaunchEntries_l_launchSetId
-	);
-}
-
-export async function listLaunchEntries({
-	className,
-	classPK,
-	launchSetId,
-}: {
-	className: string;
-	classPK: number;
-	launchSetId: number;
-}): Promise<LaunchEntry[]> {
-	const filter = encodeURIComponent(
-		`className eq '${className}' and classPK eq ${classPK} and r_launchSetToLaunchEntries_l_launchSetId eq '${launchSetId}'`
-	);
-
-	const response = await fetch(
-		`${LAUNCH_ENTRIES_BASE_URL}?filter=${filter}`,
-		{
-			headers: DEFAULT_HEADERS,
-		}
-	);
-
-	if (!response.ok) {
-		throw new Error(Liferay.Language.get('unable-to-list-launch-entries'));
-	}
-
-	const data = await response.json();
-
-	return data.items || [];
+	return launches.map((launch) => launch.id);
 }
 
 export async function listLaunches({
@@ -285,8 +267,18 @@ export async function getLaunchEntrySummary({
 	);
 }
 
-export async function deleteLaunchEntry(id: number): Promise<void> {
-	const response = await fetch(`${LAUNCH_ENTRIES_BASE_URL}/${id}`, {
+export async function deleteLaunchEntry({
+	externalReferenceCode,
+	launchSetExternalReferenceCode,
+}: {
+	externalReferenceCode: string;
+	launchSetExternalReferenceCode: string;
+}): Promise<void> {
+	const url = `${LAUNCH_SETS_BASE_URL}/by-external-reference-code/${encodeURIComponent(
+		launchSetExternalReferenceCode
+	)}/launchSetToLaunchEntries/${encodeURIComponent(externalReferenceCode)}`;
+
+	const response = await fetch(url, {
 		headers: DEFAULT_HEADERS,
 		method: 'DELETE',
 	});
@@ -380,13 +372,15 @@ export async function rebaseLaunchEntry({
 	className,
 	classPK,
 	id,
+	launchSetId,
 }: {
 	baseVersionKey: string;
 	className: string;
 	classPK: number;
 	id: number;
+	launchSetId: number;
 }): Promise<LaunchEntry> {
-	const response = await fetch(`${LAUNCH_ENTRIES_BASE_URL}/${id}`, {
+	const response = await fetch(`${getLaunchEntriesURL(launchSetId)}/${id}`, {
 		body: JSON.stringify({
 			baseVersionKey,
 			className,

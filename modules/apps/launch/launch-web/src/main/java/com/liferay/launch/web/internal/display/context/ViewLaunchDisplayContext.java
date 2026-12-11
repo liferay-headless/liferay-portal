@@ -22,6 +22,7 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
@@ -70,12 +71,7 @@ public class ViewLaunchDisplayContext {
 	}
 
 	public String getAPIURL() {
-		String filterString = URLCodec.encodeURL(
-			StringBundler.concat(
-				"r_launchSetToLaunchEntries_l_launchSetId eq '",
-				getLaunchSetId(), "'"));
-
-		return "/o/launch-entries?filter=" + filterString;
+		return _getAPIURL("launchSetToLaunchEntries");
 	}
 
 	public Map<String, Object> getAdditionalProps() {
@@ -142,12 +138,7 @@ public class ViewLaunchDisplayContext {
 	}
 
 	public String getLaunchSetErrorsAPIURL() {
-		String filterString = URLCodec.encodeURL(
-			StringBundler.concat(
-				"r_launchSetToLaunchSetErrors_l_launchSetId eq '",
-				getLaunchSetId(), "'"));
-
-		return "/o/launch-set-errors?filter=" + filterString;
+		return _getAPIURL("launchSetToLaunchSetErrors");
 	}
 
 	public String getLaunchSetErrorsFDSName() {
@@ -296,6 +287,20 @@ public class ViewLaunchDisplayContext {
 		).setParameter(
 			"launchSetId", getLaunchSetId()
 		).buildString();
+	}
+
+	private String _getAPIURL(String objectRelationshipName) {
+		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
+			getLaunchSetId());
+
+		if (objectEntry == null) {
+			return StringPool.BLANK;
+		}
+
+		return StringBundler.concat(
+			"/o/launch-sets/by-external-reference-code/",
+			URLCodec.encodeURL(objectEntry.getExternalReferenceCode()),
+			StringPool.SLASH, objectRelationshipName);
 	}
 
 	private String _getItemSelectedEventName() {

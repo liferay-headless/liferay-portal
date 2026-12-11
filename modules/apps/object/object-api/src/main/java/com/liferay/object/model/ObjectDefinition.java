@@ -103,6 +103,8 @@ public interface ObjectDefinition
 
 	public boolean isRootNode();
 
+	public boolean isSyncRootObjectEntryStatus();
+
 	public boolean isUnmodifiableSystemObject();
 
 	public boolean isVisible();
@@ -116,4 +118,4 @@ public interface ObjectDefinition
 	public void setObjectFolder(ObjectFolder objectFolder);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-442249019
+// LIFERAY-SERVICE-BUILDER-HASH:-1094398900

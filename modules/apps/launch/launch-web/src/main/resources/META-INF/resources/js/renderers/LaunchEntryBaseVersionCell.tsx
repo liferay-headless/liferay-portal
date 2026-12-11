@@ -58,6 +58,8 @@ export default function LaunchEntryBaseVersionCell({
 							className: itemData.className,
 							classPK: itemData.classPK,
 							id: itemData.id,
+							launchSetId:
+								itemData.r_launchSetToLaunchEntries_l_launchSetId,
 						})
 							.then(() => loadData())
 							.catch((exception: Error) =>

@@ -8,7 +8,7 @@ import {escapeHTML} from 'frontend-js-web';
 
 import {
 	createLaunchEntry,
-	listLaunchEntries,
+	listLaunchesForAsset,
 	resolveLaunchEntry,
 } from '../api/launches';
 import getSelectedItemData from './getSelectedItemData';
@@ -43,13 +43,12 @@ export default function addLaunchEntry({
 				selectedItemData: getSelectedItemData(selectedItem),
 			})
 				.then(async ({baseVersionKey, classPK}) => {
-					const launchEntries = await listLaunchEntries({
+					const launches = await listLaunchesForAsset({
 						className: launchEntryManager.className,
 						classPK,
-						launchSetId,
 					});
 
-					if (launchEntries.length) {
+					if (launches.some((launch) => launch.id === launchSetId)) {
 						throw new Error(
 							Liferay.Language.get(
 								'this-item-is-already-in-the-launch'

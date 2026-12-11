@@ -141,7 +141,11 @@ export default function LaunchEntriesFDSPropsTransformer({
 				return;
 			}
 
-			deleteLaunchEntry(itemData.id)
+			deleteLaunchEntry({
+				externalReferenceCode: itemData.externalReferenceCode,
+				launchSetExternalReferenceCode:
+					itemData.r_launchSetToLaunchEntries_l_launchSetERC,
+			})
 				.then(() => loadData())
 				.catch((exception: Error) =>
 					openToast({
