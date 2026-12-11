@@ -31,6 +31,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
+import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.audit.AuditRequestContext;
 import com.liferay.portal.kernel.audit.AuditRequestContextThreadLocal;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
@@ -829,6 +830,54 @@ public class BatchEngineImportTaskExecutorTest
 
 		Assert.assertEquals(
 			initialCount + (2 * ROWS_COUNT), getBlogEntriesCount());
+	}
+
+	@Test
+	public void testCreateBlogPostingsWithOversizedCSVRecordAndOnErrorContinue()
+		throws Exception {
+
+		StringBundler sb = new StringBundler();
+
+		_createCSVRow(sb, FIELD_NAMES);
+		_createCSVRow(
+			sb, "alternativeHeadline", "x".repeat(3000),
+			dateFormat.format(new Date(baseDate.getTime())), "headline",
+			String.valueOf(TestPropsValues.getGroupId()));
+		_createCSVRow(
+			sb, "alternativeHeadline", "articleBody",
+			dateFormat.format(new Date(baseDate.getTime())), "headline",
+			String.valueOf(TestPropsValues.getGroupId()));
+
+		String content = sb.toString();
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					"com.liferay.batch.engine.configuration." +
+						"BatchEngineTaskConfiguration",
+					HashMapDictionaryBuilder.<String, Object>put(
+						"maximumRecordSize", 1000
+					).build());
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_CLASS_NAME_BATCH_ENGINE_IMPORT_TASK_EXECUTOR_IMPL,
+				LoggerTestUtil.ERROR)) {
+
+			_importBlogPostings(
+				BatchEngineTaskOperation.CREATE,
+				_compressContent(
+					content.getBytes(StandardCharsets.UTF_8), "CSV"),
+				"CSV", null,
+				BatchEngineImportTaskConstants.
+					IMPORT_STRATEGY_ON_ERROR_CONTINUE);
+		}
+
+		Assert.assertEquals(
+			"A record exceeds the maximum size of 1000 characters",
+			_batchEngineImportTask.getErrorMessage());
+		Assert.assertEquals(
+			BatchEngineTaskExecuteStatus.FAILED.toString(),
+			_batchEngineImportTask.getExecuteStatus());
+		Assert.assertEquals(2, _batchEngineImportTask.getTotalItemsCount());
+		Assert.assertEquals(initialCount, getBlogEntriesCount());
 	}
 
 	@Test
