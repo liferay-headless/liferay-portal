@@ -191,7 +191,7 @@ public class PriceListSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(priceList.getCreator()));
+			sb.append(priceList.getCreator());
 		}
 
 		if (priceList.getCurrencyCode() != null) {
@@ -1396,4 +1396,4 @@ public class PriceListSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-17191812
+// LIFERAY-REST-BUILDER-HASH:-794217012

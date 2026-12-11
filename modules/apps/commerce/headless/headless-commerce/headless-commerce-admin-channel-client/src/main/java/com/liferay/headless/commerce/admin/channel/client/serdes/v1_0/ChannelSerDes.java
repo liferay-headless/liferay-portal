@@ -82,7 +82,7 @@ public class ChannelSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(channel.getCreator()));
+			sb.append(channel.getCreator());
 		}
 
 		if (channel.getCurrencyCode() != null) {
@@ -624,4 +624,4 @@ public class ChannelSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1293681184
+// LIFERAY-REST-BUILDER-HASH:1662416104
