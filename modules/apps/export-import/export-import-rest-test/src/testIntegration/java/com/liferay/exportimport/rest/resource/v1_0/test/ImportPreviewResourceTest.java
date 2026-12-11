@@ -6,9 +6,13 @@
 package com.liferay.exportimport.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.blogs.constants.BlogsPortletKeys;
+import com.liferay.blogs.test.util.BlogsTestUtil;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.document.library.constants.DLPortletKeys;
+import com.liferay.document.library.test.util.DLAppTestUtil;
 import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSettingsMapFactoryUtil;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
@@ -40,13 +44,21 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -122,6 +134,7 @@ public class ImportPreviewResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118550")
 	public void testPostAssetLibraryImportPreview() throws Exception {
 		String externalReferenceCode =
 			testDepotEntryGroup.getExternalReferenceCode();
@@ -173,6 +186,8 @@ public class ImportPreviewResourceTest
 			_objectDefinitionLocalService.deleteObjectDefinition(
 				objectDefinition);
 		}
+
+		_testPostAssetLibraryImportPreviewWithSiteFile();
 	}
 
 	@FeatureFlags(
@@ -236,6 +251,7 @@ public class ImportPreviewResourceTest
 
 	@Override
 	@Test
+	@TestInfo({"LPD-118551", "LPD-118555"})
 	public void testPostSiteImportPreview() throws Exception {
 		String externalReferenceCode = testGroup.getExternalReferenceCode();
 
@@ -284,12 +300,15 @@ public class ImportPreviewResourceTest
 					HashMapBuilder.put(
 						"file", file
 					).build()));
+			_testPostSiteImportPreviewWithPortletImportPermission(
+				layout, portletId);
 		}
 		finally {
 			_objectDefinitionLocalService.deleteObjectDefinition(
 				objectDefinition);
 		}
 
+		_testPostSiteImportPreviewWithDeletedLayout();
 		_testPostSiteImportPreviewWithLayoutSet();
 		_testPostSiteImportPreviewWithLayoutSetPrototypeGroup();
 	}
@@ -329,11 +348,20 @@ public class ImportPreviewResourceTest
 			long groupId, long[] layoutIds, Group... groups)
 		throws Exception {
 
+		return _exportLayoutAsFile(
+			_getExportLayoutParameterMap(groups), groupId, layoutIds);
+	}
+
+	private File _exportLayoutAsFile(
+			Map<String, String[]> exportLayoutParameterMap, long groupId,
+			long[] layoutIds)
+		throws Exception {
+
 		Map<String, Serializable> parameterMap =
 			ExportImportConfigurationSettingsMapFactoryUtil.
 				buildExportLayoutSettingsMap(
 					TestPropsValues.getUser(), groupId, false, layoutIds,
-					_getExportLayoutParameterMap(groups));
+					exportLayoutParameterMap);
 
 		ExportImportConfiguration exportImportConfiguration =
 			ExportImportConfigurationLocalServiceUtil.
@@ -509,6 +537,53 @@ public class ImportPreviewResourceTest
 		return objectDefinition;
 	}
 
+	private void _testPostAssetLibraryImportPreviewWithSiteFile()
+		throws Exception {
+
+		BlogsTestUtil.addEntryWithWorkflow(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(), true,
+			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
+		DLAppTestUtil.addFileEntry(testGroup.getGroupId());
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(testGroup);
+
+		File file = _exportLayoutAsFile(
+			testGroup.getGroupId(), new long[] {layout.getLayoutId()});
+
+		ImportPreview siteImportPreview =
+			importPreviewResource.postSiteImportPreview(
+				testGroup.getExternalReferenceCode(), null, null, null,
+				HashMapBuilder.put(
+					"file", file
+				).build());
+
+		Assert.assertNotNull(
+			_getPortletDataHandler(
+				siteImportPreview, BlogsPortletKeys.BLOGS_ADMIN));
+		Assert.assertNotNull(
+			_getPortletDataHandler(
+				siteImportPreview, LayoutAdminPortletKeys.LAYOUT_SET_LAYOUTS));
+
+		ImportPreview assetLibraryImportPreview =
+			importPreviewResource.postAssetLibraryImportPreview(
+				testDepotEntryGroup.getExternalReferenceCode(), null, null,
+				HashMapBuilder.put(
+					"file", file
+				).build());
+
+		Assert.assertNull(
+			_getPortletDataHandler(
+				assetLibraryImportPreview, BlogsPortletKeys.BLOGS_ADMIN));
+		Assert.assertNotNull(
+			_getPortletDataHandler(
+				assetLibraryImportPreview,
+				DLPortletKeys.DOCUMENT_LIBRARY_ADMIN));
+		Assert.assertNull(
+			_getPortletDataHandler(
+				assetLibraryImportPreview,
+				LayoutAdminPortletKeys.LAYOUT_SET_LAYOUTS));
+	}
+
 	private void _testPostImportPreviewWithAssetLibraries() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
 			HashMapBuilder.put(
@@ -673,6 +748,40 @@ public class ImportPreviewResourceTest
 		Assert.assertTrue(additionCount > 0);
 	}
 
+	private void _testPostSiteImportPreviewWithDeletedLayout()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(testGroup);
+
+		_layoutLocalService.deleteLayout(
+			testGroup.getGroupId(), false, layout.getLayoutId(),
+			new ServiceContext());
+
+		Map<String, String[]> parameterMap = _getExportLayoutParameterMap();
+
+		parameterMap.put(
+			PortletDataHandlerKeys.DELETE_LAYOUTS,
+			new String[] {Boolean.TRUE.toString()});
+		parameterMap.put(
+			PortletDataHandlerKeys.DELETIONS,
+			new String[] {Boolean.TRUE.toString()});
+
+		ImportPreview importPreview =
+			importPreviewResource.postSiteImportPreview(
+				testGroup.getExternalReferenceCode(), null, null, null,
+				HashMapBuilder.put(
+					"file",
+					_exportLayoutAsFile(
+						parameterMap, testGroup.getGroupId(), null)
+				).build());
+
+		PortletDataHandler portletDataHandler = _getPortletDataHandler(
+			importPreview, LayoutAdminPortletKeys.LAYOUT_SET_LAYOUTS);
+
+		Assert.assertEquals(
+			Long.valueOf(1), portletDataHandler.getDeletionCount());
+	}
+
 	private void _testPostSiteImportPreviewWithLayoutSet() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentLayout(testGroup);
 
@@ -726,6 +835,42 @@ public class ImportPreviewResourceTest
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
+	private void _testPostSiteImportPreviewWithPortletImportPermission(
+			Layout layout, String portletId)
+		throws Exception {
+
+		Role role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE,
+			Group.class.getName(), ResourceConstants.SCOPE_GROUP_TEMPLATE,
+			String.valueOf(GroupConstants.DEFAULT_PARENT_GROUP_ID),
+			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
+
+		_userLocalService.addGroupUser(
+			testGroup.getGroupId(), _user.getUserId());
+
+		_userGroupRoleLocalService.addUserGroupRoles(
+			_user.getUserId(), testGroup.getGroupId(),
+			new long[] {role.getRoleId()});
+
+		assertHttpResponseStatusCode(
+			200,
+			_importPreviewResource.postSiteImportPreviewHttpResponse(
+				testGroup.getExternalReferenceCode(), portletId,
+				layout.getExternalReferenceCode(), null,
+				HashMapBuilder.put(
+					"file",
+					_exportPortletAsFile(
+						testGroup.getGroupId(), layout.getPlid(), portletId)
+				).build()));
+		assertHttpResponseStatusCode(
+			403,
+			_importPreviewResource.postSiteImportPreviewHttpResponse(
+				testGroup.getExternalReferenceCode(), null, null, null,
+				HashMapBuilder.put(
+					"file", _exportLayoutAsFile(testGroup.getGroupId())
+				).build()));
+	}
+
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
 
@@ -736,6 +881,9 @@ public class ImportPreviewResourceTest
 	private GroupLocalService _groupLocalService;
 
 	private ImportPreviewResource _importPreviewResource;
+
+	@Inject
+	private LayoutLocalService _layoutLocalService;
 
 	@DeleteAfterTestRun
 	private LayoutSetPrototype _layoutSetPrototype;
@@ -754,6 +902,9 @@ public class ImportPreviewResourceTest
 	private StagingGroupHelper _stagingGroupHelper;
 
 	private User _user;
+
+	@Inject
+	private UserGroupRoleLocalService _userGroupRoleLocalService;
 
 	@Inject
 	private UserLocalService _userLocalService;
