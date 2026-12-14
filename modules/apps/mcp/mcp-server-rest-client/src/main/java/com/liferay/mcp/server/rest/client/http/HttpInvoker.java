@@ -15,6 +15,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
+import java.io.UnsupportedEncodingException;
 
 import java.lang.reflect.Field;
 
@@ -129,9 +130,25 @@ public class HttpInvoker {
 	}
 
 	public HttpInvoker path(String name, Object value) {
+		String valueString = String.valueOf(value);
+
+		if (valueString.equals(".") || valueString.equals("..")) {
+			throw new IllegalArgumentException(
+				"Invalid path parameter value " + valueString);
+		}
+
+		String encodedValue = null;
+
+		try {
+			encodedValue = URLEncoder.encode(valueString, "UTF-8");
+		}
+		catch (UnsupportedEncodingException unsupportedEncodingException) {
+			throw new RuntimeException(unsupportedEncodingException);
+		}
+
 		_path = _path.replaceFirst(
 			"\\{" + name + "\\}",
-			Matcher.quoteReplacement(String.valueOf(value)));
+			Matcher.quoteReplacement(encodedValue.replace("+", "%20")));
 
 		return this;
 	}
@@ -483,4 +500,4 @@ public class HttpInvoker {
 	private int _timeout;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-28942015
+// LIFERAY-REST-BUILDER-HASH:-854266692
