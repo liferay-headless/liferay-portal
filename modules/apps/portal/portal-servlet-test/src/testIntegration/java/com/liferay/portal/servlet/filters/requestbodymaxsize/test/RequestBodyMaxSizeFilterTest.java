@@ -325,11 +325,39 @@ public class RequestBodyMaxSizeFilterTest {
 			HTTPTestUtil.invokeToHttpCode(
 				_getBody(1000), "headless-admin-user/v1.0/accounts",
 				Http.Method.POST));
-		Assert.assertEquals(
+		Assert.assertNotEquals(
 			HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE,
 			HTTPTestUtil.invokeToHttpCode(
 				_getBody(2000), "headless-admin-user/v1.0/accounts",
 				Http.Method.POST));
+		Assert.assertEquals(
+			HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE,
+			HTTPTestUtil.invokeToHttpCode(
+				_getBody(4000), "headless-admin-user/v1.0/accounts",
+				Http.Method.POST));
+
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"REQUEST_BODY_JSON_MAX_TOKEN_COUNT", 5L)) {
+
+			String endpoint =
+				"headless-admin-user/v1.0/accounts/" +
+					RandomTestUtil.randomLong();
+
+			Assert.assertEquals(
+				HttpServletResponse.SC_BAD_REQUEST,
+				HTTPTestUtil.invokeToHttpCode(
+					JSONUtil.put(
+						"description", RandomTestUtil.randomString()
+					).put(
+						"name", RandomTestUtil.randomString()
+					).toString(),
+					endpoint, Http.Method.PATCH));
+			Assert.assertEquals(
+				HttpServletResponse.SC_NOT_FOUND,
+				HTTPTestUtil.invokeToHttpCode(
+					_getBody(2000), endpoint, Http.Method.PATCH));
+		}
 	}
 
 	private void _testProcessFilterWithJSONWebService() throws Exception {
