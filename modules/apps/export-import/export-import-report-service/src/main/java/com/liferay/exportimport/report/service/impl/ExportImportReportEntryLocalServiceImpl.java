@@ -161,17 +161,9 @@ public class ExportImportReportEntryLocalServiceImpl
 		}
 
 		if (type == ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE) {
-			return _language.format(
-				LocaleUtil.US,
-				"missing-reference-entity-x-with-external-reference-code-x-" +
-					"in-scope-x-was-not-found-please-ensure-the-referenced-" +
-						"entity-is-imported",
-				new String[] {
-					GetterUtil.getString(modelNameLanguageKey, "<unknown>"),
-					GetterUtil.getString(
-						classExternalReferenceCode, "<unknown>"),
-					String.valueOf(groupId)
-				});
+			return ExportImportReportEntryUtil.getMissingReferenceMessage(
+				classExternalReferenceCode, _language, modelNameLanguageKey,
+				String.valueOf(groupId));
 		}
 
 		return message;
