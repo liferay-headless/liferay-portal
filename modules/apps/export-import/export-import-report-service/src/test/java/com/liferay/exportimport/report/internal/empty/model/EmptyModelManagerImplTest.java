@@ -583,7 +583,7 @@ public class EmptyModelManagerImplTest {
 			String externalReferenceCode = RandomTestUtil.randomString();
 
 			_emptyModelManager.reportMissingReference(
-				User.class.getName(), externalReferenceCode, groupId);
+				User.class.getName(), externalReferenceCode, groupId, null);
 
 			Mockito.verify(
 				_group
@@ -683,7 +683,7 @@ public class EmptyModelManagerImplTest {
 
 			_emptyModelManager.reportMissingReference(
 				User.class.getName(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomLong());
+				RandomTestUtil.randomLong(), null);
 		}
 	}
 
@@ -709,7 +709,7 @@ public class EmptyModelManagerImplTest {
 			try {
 				_emptyModelManager.reportMissingReference(
 					User.class.getName(), RandomTestUtil.randomString(),
-					groupId);
+					groupId, null);
 
 				Assert.fail();
 			}
@@ -751,7 +751,8 @@ public class EmptyModelManagerImplTest {
 			);
 
 			_emptyModelManager.reportMissingReference(
-				User.class.getName(), RandomTestUtil.randomString(), groupId);
+				User.class.getName(), RandomTestUtil.randomString(), groupId,
+				null);
 
 			Mockito.verify(
 				_groupLocalService
