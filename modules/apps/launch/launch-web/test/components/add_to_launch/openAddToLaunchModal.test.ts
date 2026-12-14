@@ -4,6 +4,7 @@
  */
 
 import {act, screen, waitFor} from '@testing-library/react';
+import {navigate} from 'frontend-js-web';
 import fetchMock from 'jest-fetch-mock';
 
 import '@testing-library/jest-dom';
@@ -12,6 +13,11 @@ import openAddToLaunchModal from '../../../src/main/resources/META-INF/resources
 import {Launch} from '../../../src/main/resources/META-INF/resources/js/types/Launch';
 
 const mockOpenItemSelectorModal = jest.fn();
+
+jest.mock('frontend-js-web', () => ({
+	...jest.requireActual('frontend-js-web'),
+	navigate: jest.fn(),
+}));
 
 jest.mock('@liferay/frontend-js-item-selector-web', () => ({
 	openItemSelectorModal: (props: unknown) => mockOpenItemSelectorModal(props),
@@ -27,6 +33,15 @@ const LAUNCH: Launch = {
 	id: 42,
 	name: 'Halloween Campaign',
 	status: {code: 2},
+};
+
+const LAUNCH_ENTRY = {
+	baseVersionKey: ASSET.classVersion,
+	className: ASSET.className,
+	classPK: ASSET.classPK,
+	draftId: 123,
+	id: 1,
+	r_launchSetToLaunchEntries_l_launchSetId: LAUNCH.id,
 };
 
 function getLaunchItemSelectorProps() {
@@ -94,18 +109,19 @@ describe('openAddToLaunchModal', () => {
 		);
 	});
 
-	it('adds the asset to the selected launch and resolves with the launch and its entry', async () => {
+	it('adds the asset to the selected launch and redirects to its draft', async () => {
 		mockLaunchEntries([]);
 
 		const {result} = await openLaunchItemSelector();
 
-		fetchMock.mockResponseOnce(JSON.stringify({id: 1}));
+		fetchMock.mockResponseOnce(JSON.stringify(LAUNCH_ENTRY));
+		fetchMock.mockResponseOnce(JSON.stringify({editURL: '/edit'}));
 
 		await confirmLaunch(LAUNCH);
 
 		await expect(result).resolves.toEqual({
 			launch: LAUNCH,
-			launchEntry: {id: 1},
+			launchEntry: LAUNCH_ENTRY,
 		});
 
 		const [url, init] = fetchMock.mock.calls[1];
@@ -121,6 +137,24 @@ describe('openAddToLaunchModal', () => {
 		expect(
 			await screen.findByText('the-item-was-added-to-x')
 		).toBeInTheDocument();
+		expect(navigate).toHaveBeenCalledWith('/edit');
+	});
+
+	it('does not redirect when the draft of the asset cannot be edited', async () => {
+		mockLaunchEntries([]);
+
+		const {result} = await openLaunchItemSelector();
+
+		fetchMock.mockResponseOnce(JSON.stringify(LAUNCH_ENTRY));
+		fetchMock.mockResponseOnce('', {status: 404});
+
+		await confirmLaunch(LAUNCH);
+
+		await expect(result).resolves.toEqual({
+			launch: LAUNCH,
+			launchEntry: LAUNCH_ENTRY,
+		});
+		expect(navigate).not.toHaveBeenCalled();
 	});
 
 	it('resolves null when the Launch selector is closed without a selection', async () => {

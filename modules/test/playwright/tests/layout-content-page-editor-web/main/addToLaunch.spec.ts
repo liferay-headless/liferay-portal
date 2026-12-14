@@ -74,6 +74,10 @@ test(
 
 		await launchItemSelectorPage.addToLaunch(launchName);
 
+		await expect(page).toHaveURL(
+			new RegExp(`p_launch_set_id=${launchSet.id}`)
+		);
+
 		expect(
 			await apiHelpers.launch.getLaunchEntries(launchSet.id)
 		).toHaveLength(1);
