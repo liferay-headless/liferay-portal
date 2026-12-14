@@ -5,8 +5,6 @@
 
 import {Locator, Page, expect} from '@playwright/test';
 
-import {waitForAlert} from '../../utils/waitForAlert';
-
 export class LaunchItemSelectorPage {
 	readonly page: Page;
 
@@ -30,10 +28,7 @@ export class LaunchItemSelectorPage {
 
 		await this.addToLaunchButton.click();
 
-		await waitForAlert(
-			this.page,
-			`Success:The item was added to ${launchName}.`
-		);
+		await this.page.waitForURL(/p_launch_set_id=\d+/);
 	}
 
 	async expectLaunchHidden(launchName: string) {
