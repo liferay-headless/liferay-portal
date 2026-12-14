@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {addParams} from 'frontend-js-web';
+
 import {
 	LaunchEntry,
 	LaunchEntrySummary,
@@ -74,6 +76,31 @@ async function getLaunchEntriesForAsset({
 	}
 
 	return {data: result.data?.items ?? [], error: null};
+}
+
+function getLaunchEntryEditURL({
+	className,
+	classPK,
+	draftId,
+	launchSetId,
+}: {
+	className: string;
+	classPK: number;
+	draftId: number;
+	launchSetId: number;
+}) {
+	return ApiHelper.get<{editURL?: string}>(
+		addParams(
+			{
+				className,
+				classPK,
+				draftId,
+				launchSetId,
+				redirect: window.location.href,
+			},
+			`${Liferay.ThemeDisplay.getPathMain()}/launch/get_launch_entry_edit_url`
+		)
+	);
 }
 
 function getLaunchEntrySummary({
@@ -252,6 +279,7 @@ async function resolveLaunchEntry({
 export default {
 	deleteLaunchEntry,
 	getLaunchEntries,
+	getLaunchEntryEditURL,
 	getLaunchEntrySummary,
 	getLaunchEntryVersions,
 	getLaunchIdsForAsset,
