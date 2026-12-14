@@ -110,8 +110,27 @@ public class HttpInvokerTest {
 
 	@Test
 	public void testPathReplacement() {
-		_testPathReplacement("$");
-		_testPathReplacement("\\\\");
+		_testPathReplacement("$", "%24");
+		_testPathReplacement("\\\\", "%5C%5C");
+		_testPathReplacement(
+			"../1/users/2?a#b c%", "..%2F1%2Fusers%2F2%3Fa%23b%20c%25");
+
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
+
+		for (String value : new String[] {".", ".."}) {
+			try {
+				httpInvoker.path("/api/users/{name}");
+
+				httpInvoker.path("name", value);
+
+				Assert.fail();
+			}
+			catch (IllegalArgumentException illegalArgumentException) {
+				Assert.assertEquals(
+					"Invalid path parameter value " + value,
+					illegalArgumentException.getMessage());
+			}
+		}
 	}
 
 	@Test
@@ -237,14 +256,14 @@ public class HttpInvokerTest {
 		}
 	}
 
-	private void _testPathReplacement(String specialCharacter) {
+	private void _testPathReplacement(String value, String encodedValue) {
 		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
 
 		httpInvoker.path("/api/users/{name}");
-		httpInvoker.path("name", "value" + specialCharacter);
+		httpInvoker.path("name", "value" + value);
 
 		Assert.assertEquals(
-			"/api/users/value" + specialCharacter,
+			"/api/users/value" + encodedValue,
 			ReflectionTestUtil.getFieldValue(httpInvoker, "_path"));
 	}
 
