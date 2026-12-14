@@ -74,7 +74,7 @@ public abstract class BaseMessageBodyReader
 
 		ObjectMapper objectMapper = _getObjectMapper(clazz);
 
-		ObjectReader objectReader = objectMapper.readerFor(clazz);
+		ObjectReader objectReader = getObjectReader(clazz, objectMapper);
 
 		EntityExtensionHandler entityExtensionHandler =
 			_getEntityExtensionHandler(clazz, mediaType);
@@ -116,6 +116,12 @@ public abstract class BaseMessageBodyReader
 		}
 
 		return object;
+	}
+
+	protected ObjectReader getObjectReader(
+		Class<?> clazz, ObjectMapper objectMapper) {
+
+		return objectMapper.readerFor(clazz);
 	}
 
 	private EntityExtensionHandler _getEntityExtensionHandler(

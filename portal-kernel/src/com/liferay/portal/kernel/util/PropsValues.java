@@ -1925,6 +1925,9 @@ public class PropsValues {
 	public static long REQUEST_BODY_GUEST_MAX_SIZE = GetterUtil.getLong(
 		PropsUtil.get(PropsKeys.REQUEST_BODY_GUEST_MAX_SIZE));
 
+	public static long REQUEST_BODY_JSON_MAX_TOKEN_COUNT = GetterUtil.getLong(
+		PropsUtil.get(PropsKeys.REQUEST_BODY_JSON_MAX_TOKEN_COUNT));
+
 	public static long REQUEST_BODY_SIGNED_IN_MAX_SIZE = GetterUtil.getLong(
 		PropsUtil.get(PropsKeys.REQUEST_BODY_SIGNED_IN_MAX_SIZE));
 

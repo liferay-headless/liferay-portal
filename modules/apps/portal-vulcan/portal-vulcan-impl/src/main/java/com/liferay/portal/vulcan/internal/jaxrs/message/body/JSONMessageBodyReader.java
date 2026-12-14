@@ -8,9 +8,14 @@ package com.liferay.portal.vulcan.internal.jaxrs.message.body;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import com.fasterxml.jackson.core.exc.StreamConstraintsException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
 
 import com.liferay.portal.kernel.servlet.RequestBodyMaxSizeUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -55,14 +60,21 @@ public class JSONMessageBodyReader extends BaseMessageBodyReader {
 			InputStream inputStream)
 		throws IOException {
 
-		if ((clazz != Object.class) || !_isBatch()) {
-			return super.readFrom(
-				clazz, type, annotations, mediaType, multivaluedMap,
-				inputStream);
-		}
-
 		_httpServletRequest.setAttribute(
 			WebKeys.REQUEST_BODY_BATCH, Boolean.TRUE);
+
+		if ((clazz != Object.class) || !_isBatch()) {
+			try {
+				return super.readFrom(
+					clazz, type, annotations, mediaType, multivaluedMap,
+					inputStream);
+			}
+			catch (StreamConstraintsException streamConstraintsException) {
+				throw JsonMappingException.from(
+					(JsonParser)null, streamConstraintsException.getMessage(),
+					streamConstraintsException);
+			}
+		}
 
 		byte[] bytes = RequestBodyMaxSizeUtil.read(
 			_httpServletRequest, inputStream);
@@ -77,6 +89,50 @@ public class JSONMessageBodyReader extends BaseMessageBodyReader {
 		}
 
 		return bytes;
+	}
+
+	@Override
+	protected ObjectReader getObjectReader(
+		Class<?> clazz, ObjectMapper objectMapper) {
+
+		ObjectReader objectReader = objectMapper.readerFor(clazz);
+
+		return objectReader.with(_getTokenLimitedJsonFactory(objectMapper));
+	}
+
+	private JsonFactory _getTokenLimitedJsonFactory(ObjectMapper objectMapper) {
+		JsonFactory tokenLimitedJsonFactory = _tokenLimitedJsonFactory;
+
+		if (tokenLimitedJsonFactory != null) {
+			StreamReadConstraints streamReadConstraints =
+				tokenLimitedJsonFactory.streamReadConstraints();
+
+			if ((tokenLimitedJsonFactory.getCodec() == objectMapper) &&
+				(streamReadConstraints.getMaxTokenCount() ==
+					PropsValues.REQUEST_BODY_JSON_MAX_TOKEN_COUNT)) {
+
+				return tokenLimitedJsonFactory;
+			}
+		}
+
+		JsonFactory jsonFactory = objectMapper.getFactory();
+
+		StreamReadConstraints streamReadConstraints =
+			jsonFactory.streamReadConstraints();
+
+		tokenLimitedJsonFactory = jsonFactory.rebuild(
+		).streamReadConstraints(
+			streamReadConstraints.rebuild(
+			).maxTokenCount(
+				PropsValues.REQUEST_BODY_JSON_MAX_TOKEN_COUNT
+			).build()
+		).build();
+
+		tokenLimitedJsonFactory.setCodec(objectMapper);
+
+		_tokenLimitedJsonFactory = tokenLimitedJsonFactory;
+
+		return tokenLimitedJsonFactory;
 	}
 
 	private boolean _isBatch() {
@@ -120,5 +176,7 @@ public class JSONMessageBodyReader extends BaseMessageBodyReader {
 
 	@Context
 	private HttpServletRequest _httpServletRequest;
+
+	private volatile JsonFactory _tokenLimitedJsonFactory;
 
 }

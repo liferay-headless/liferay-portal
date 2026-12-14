@@ -2213,6 +2213,9 @@ public interface PropsKeys {
 	public static final String REQUEST_BODY_GUEST_MAX_SIZE =
 		"request.body.guest.max.size";
 
+	public static final String REQUEST_BODY_JSON_MAX_TOKEN_COUNT =
+		"request.body.json.max.token.count";
+
 	public static final String REQUEST_BODY_SIGNED_IN_MAX_SIZE =
 		"request.body.signed.in.max.size";
 
