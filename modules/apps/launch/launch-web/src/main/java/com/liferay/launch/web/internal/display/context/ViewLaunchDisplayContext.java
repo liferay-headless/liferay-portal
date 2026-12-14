@@ -299,7 +299,7 @@ public class ViewLaunchDisplayContext {
 
 		return StringBundler.concat(
 			"/o/launch-sets/by-external-reference-code/",
-			URLCodec.encodeURL(objectEntry.getExternalReferenceCode()),
+			URLCodec.encodeURL(objectEntry.getExternalReferenceCode(), true),
 			StringPool.SLASH, objectRelationshipName);
 	}
 
