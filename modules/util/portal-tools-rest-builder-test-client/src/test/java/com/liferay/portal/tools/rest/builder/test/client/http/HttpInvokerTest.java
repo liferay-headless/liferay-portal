@@ -84,9 +84,9 @@ public class HttpInvokerTest {
 
 	@Test
 	public void testPath() throws Exception {
-		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
-
 		InetSocketAddress inetSocketAddress = _httpServer.getAddress();
+
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
 
 		httpInvoker.path(
 			"http://localhost:" + inetSocketAddress.getPort() +
@@ -103,19 +103,23 @@ public class HttpInvokerTest {
 			"/accounts/..%2F1%2Fusers%2F2%3Fa%23b%20c%25/roles/3",
 			_rawPath.get());
 
-		for (String value : new String[] {".", ".."}) {
-			try {
-				httpInvoker.path("http://localhost/{name}");
+		_assertInvalidPathValue(".");
+		_assertInvalidPathValue("..");
+	}
 
-				httpInvoker.path("name", value);
+	private void _assertInvalidPathValue(String value) {
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
 
-				Assert.fail();
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				Assert.assertEquals(
-					"Invalid path parameter value " + value,
-					illegalArgumentException.getMessage());
-			}
+		try {
+			httpInvoker.path("http://localhost/{name}");
+			httpInvoker.path("name", value);
+
+			Assert.fail();
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			Assert.assertEquals(
+				"Invalid path parameter value " + value,
+				illegalArgumentException.getMessage());
 		}
 	}
 

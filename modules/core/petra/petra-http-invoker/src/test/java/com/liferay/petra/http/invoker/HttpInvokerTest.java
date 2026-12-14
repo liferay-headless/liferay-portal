@@ -111,26 +111,12 @@ public class HttpInvokerTest {
 	@Test
 	public void testPathReplacement() {
 		_testPathReplacement("$", "%24");
-		_testPathReplacement("\\\\", "%5C%5C");
 		_testPathReplacement(
 			"../1/users/2?a#b c%", "..%2F1%2Fusers%2F2%3Fa%23b%20c%25");
+		_testPathReplacement("\\\\", "%5C%5C");
 
-		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
-
-		for (String value : new String[] {".", ".."}) {
-			try {
-				httpInvoker.path("/api/users/{name}");
-
-				httpInvoker.path("name", value);
-
-				Assert.fail();
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				Assert.assertEquals(
-					"Invalid path parameter value " + value,
-					illegalArgumentException.getMessage());
-			}
-		}
+		_testPathReplacementWithInvalidValue(".");
+		_testPathReplacementWithInvalidValue("..");
 	}
 
 	@Test
@@ -265,6 +251,22 @@ public class HttpInvokerTest {
 		Assert.assertEquals(
 			"/api/users/value" + encodedValue,
 			ReflectionTestUtil.getFieldValue(httpInvoker, "_path"));
+	}
+
+	private void _testPathReplacementWithInvalidValue(String value) {
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
+
+		try {
+			httpInvoker.path("/api/users/{name}");
+			httpInvoker.path("name", value);
+
+			Assert.fail();
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			Assert.assertEquals(
+				"Invalid path parameter value " + value,
+				illegalArgumentException.getMessage());
+		}
 	}
 
 	private static final Field _httpMethodField;
