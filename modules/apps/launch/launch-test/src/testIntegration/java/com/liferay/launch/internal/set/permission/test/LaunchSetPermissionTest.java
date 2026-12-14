@@ -121,7 +121,7 @@ public class LaunchSetPermissionTest extends BaseLaunchTestCase {
 		// Update permission
 
 		_setResourcePermissions(
-			launchSetObjectEntry, objectDefinition, ActionKeys.UPDATE);
+			ActionKeys.UPDATE, launchSetObjectEntry, objectDefinition);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
@@ -147,7 +147,7 @@ public class LaunchSetPermissionTest extends BaseLaunchTestCase {
 		// View permission
 
 		_setResourcePermissions(
-			launchSetObjectEntry, objectDefinition, ActionKeys.VIEW);
+			ActionKeys.VIEW, launchSetObjectEntry, objectDefinition);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
@@ -222,8 +222,8 @@ public class LaunchSetPermissionTest extends BaseLaunchTestCase {
 	}
 
 	private void _setResourcePermissions(
-			ObjectEntry launchSetObjectEntry, ObjectDefinition objectDefinition,
-			String actionId)
+			String actionId, ObjectEntry launchSetObjectEntry,
+			ObjectDefinition objectDefinition)
 		throws Exception {
 
 		_resourcePermissionLocalService.setResourcePermissions(
