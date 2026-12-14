@@ -121,28 +121,25 @@ public class PortletPreferencesPortletConfigurationImporterImpl
 					getExportImportPortletPreferencesProcessor(
 						PortletIdCodec.decodePortletName(portletId));
 
-		if (exportImportPortletPreferencesProcessor == null) {
+		if ((exportImportPortletPreferencesProcessor == null) ||
+			(!ExportImportThreadLocal.isStagingInProcess() &&
+			 exportImportPortletPreferencesProcessor.isStagingOnly())) {
+
 			return;
 		}
 
 		try {
-			boolean staging = ExportImportThreadLocal.isStagingInProcess();
+			List<Capability> importCapabilities =
+				exportImportPortletPreferencesProcessor.getImportCapabilities();
 
-			if (staging) {
-				List<Capability> importCapabilities =
-					exportImportPortletPreferencesProcessor.
-						getImportCapabilities();
-
-				if (ListUtil.isNotEmpty(importCapabilities)) {
-					for (Capability importCapability : importCapabilities) {
-						importCapability.process(companyId, portletPreferences);
-					}
+			if (ListUtil.isNotEmpty(importCapabilities)) {
+				for (Capability importCapability : importCapabilities) {
+					importCapability.process(companyId, portletPreferences);
 				}
 			}
 
 			exportImportPortletPreferencesProcessor.
-				processImportPortletPreferences(
-					companyId, portletPreferences, staging);
+				processImportPortletPreferences(companyId, portletPreferences);
 		}
 		catch (PortletDataException portletDataException) {
 			ReflectionUtil.throwException(portletDataException);

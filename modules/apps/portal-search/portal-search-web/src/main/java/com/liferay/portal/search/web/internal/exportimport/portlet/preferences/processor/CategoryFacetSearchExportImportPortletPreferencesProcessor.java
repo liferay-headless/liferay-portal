@@ -46,6 +46,11 @@ public class CategoryFacetSearchExportImportPortletPreferencesProcessor
 	extends BaseSearchExportImportPortletPreferencesProcessor {
 
 	@Override
+	public boolean isStagingOnly() {
+		return false;
+	}
+
+	@Override
 	public void processExportPortletPreferences(
 			long companyId, PortletPreferences portletPreferences)
 		throws PortletDataException {
@@ -87,8 +92,7 @@ public class CategoryFacetSearchExportImportPortletPreferencesProcessor
 
 	@Override
 	public void processImportPortletPreferences(
-			long companyId, PortletPreferences portletPreferences,
-			boolean staging)
+			long companyId, PortletPreferences portletPreferences)
 		throws PortletDataException {
 
 		try {

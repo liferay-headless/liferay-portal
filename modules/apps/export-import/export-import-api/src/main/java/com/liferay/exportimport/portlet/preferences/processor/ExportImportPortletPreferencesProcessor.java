@@ -25,6 +25,10 @@ public interface ExportImportPortletPreferencesProcessor {
 		return true;
 	}
 
+	public default boolean isStagingOnly() {
+		return true;
+	}
+
 	public default void processExportPortletPreferences(
 			long companyId, PortletPreferences portletPreferences)
 		throws PortletDataException {
@@ -38,16 +42,6 @@ public interface ExportImportPortletPreferencesProcessor {
 	public default void processImportPortletPreferences(
 			long companyId, PortletPreferences portletPreferences)
 		throws PortletDataException {
-	}
-
-	public default void processImportPortletPreferences(
-			long companyId, PortletPreferences portletPreferences,
-			boolean staging)
-		throws PortletDataException {
-
-		if (staging) {
-			processImportPortletPreferences(companyId, portletPreferences);
-		}
 	}
 
 	public PortletPreferences processImportPortletPreferences(
