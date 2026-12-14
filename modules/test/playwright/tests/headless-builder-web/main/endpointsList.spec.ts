@@ -64,10 +64,6 @@ test(
 			paths.push(`${path}/`);
 		}
 
-		await page
-			.context()
-			.grantPermissions(['clipboard-read', 'clipboard-write']);
-
 		await headlessBuilderPage.goto();
 		await headlessBuilderPage.goToEditApplication(application.title);
 		await applicationPage.goToEndpointsTab();
