@@ -7336,16 +7336,27 @@ public class ObjectEntryLocalServiceImpl
 	}
 
 	private boolean _isSyncRootObjectEntryStatus(ObjectEntry objectEntry) {
+		ObjectDefinition rootObjectDefinition = null;
+
 		ObjectEntry rootObjectEntry = objectEntryPersistence.fetchByPrimaryKey(
 			objectEntry.getRootObjectEntryId());
 
-		if (rootObjectEntry == null) {
-			return true;
+		if (rootObjectEntry != null) {
+			rootObjectDefinition =
+				_objectDefinitionPersistence.fetchByPrimaryKey(
+					rootObjectEntry.getObjectDefinitionId());
 		}
+		else {
+			ObjectDefinition objectDefinition =
+				_objectDefinitionPersistence.fetchByPrimaryKey(
+					objectEntry.getObjectDefinitionId());
 
-		ObjectDefinition rootObjectDefinition =
-			_objectDefinitionPersistence.fetchByPrimaryKey(
-				rootObjectEntry.getObjectDefinitionId());
+			if (objectDefinition != null) {
+				rootObjectDefinition =
+					_objectDefinitionPersistence.fetchByPrimaryKey(
+						objectDefinition.getRootObjectDefinitionId());
+			}
+		}
 
 		if (rootObjectDefinition == null) {
 			return true;

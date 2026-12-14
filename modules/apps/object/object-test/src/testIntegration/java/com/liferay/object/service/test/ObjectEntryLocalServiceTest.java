@@ -3153,6 +3153,31 @@ public class ObjectEntryLocalServiceTest {
 		_assertWorkflowInstanceLink(
 			workflowInstanceLink, objectDefinitionA, objectEntryA);
 
+		// Delete a root node
+
+		ObjectEntry objectEntryAA2 = _addObjectEntry(
+			0, objectDefinitionAA, values, serviceContext);
+
+		Assert.assertNotNull(
+			_workflowInstanceLinkLocalService.fetchWorkflowInstanceLink(
+				TestPropsValues.getCompanyId(),
+				objectEntryAA2.getNonzeroGroupId(),
+				objectDefinitionAA.getClassName(),
+				objectEntryAA2.getObjectEntryId()));
+
+		_objectEntryLocalService.deleteObjectEntry(
+			objectEntryA.getObjectEntryId());
+
+		Assert.assertNull(
+			_objectEntryLocalService.fetchObjectEntry(
+				objectEntryAA2.getObjectEntryId()));
+		Assert.assertNull(
+			_workflowInstanceLinkLocalService.fetchWorkflowInstanceLink(
+				TestPropsValues.getCompanyId(),
+				objectEntryAA2.getNonzeroGroupId(),
+				objectDefinitionAA.getClassName(),
+				objectEntryAA2.getObjectEntryId()));
+
 		TreeTestUtil.deleteObjectDefinitionHierarchy(
 			_objectDefinitionLocalService,
 			new String[] {
