@@ -3086,6 +3086,8 @@ public class ObjectEntryLocalServiceTest {
 			_updateWorkflowDefinitionLink(
 				objectDefinitionAA, "Single Approver");
 
+		// Add a root node
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext();
 
@@ -15623,6 +15625,8 @@ public class ObjectEntryLocalServiceTest {
 			objectDefinitionA.getObjectDefinitionId(),
 			ObjectDefinitionSettingConstants.NAME_SYNC_ROOT_OBJECT_ENTRY_STATUS,
 			String.valueOf(syncRootObjectEntryStatus));
+
+		// Add a root node
 
 		ObjectEntry objectEntryA = _addObjectEntry(
 			0, objectDefinitionA.getObjectDefinitionId(),

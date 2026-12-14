@@ -1489,6 +1489,8 @@ public class ObjectDefinitionLocalServiceTest {
 		String objectDefinitionName = ObjectDefinitionTestUtil.getRandomName();
 		String objectDefinitionSettingValue = RandomTestUtil.randomString();
 
+		// Invalid setting value
+
 		AssertUtils.assertFailure(
 			ObjectDefinitionSettingValueException.InvalidValue.class,
 			StringBundler.concat(
@@ -1507,6 +1509,8 @@ public class ObjectDefinitionLocalServiceTest {
 					).value(
 						objectDefinitionSettingValue
 					).build())));
+
+		// Object definitions outside of a hierarchy
 
 		ObjectDefinition objectDefinitionA = _publishCustomObjectDefinition(
 			ObjectDefinitionTestUtil.getRandomName(),
@@ -1530,8 +1534,6 @@ public class ObjectDefinitionLocalServiceTest {
 				).value(
 					StringPool.FALSE
 				).build()));
-
-		// Object definitions outside of a hierarchy
 
 		Assert.assertTrue(objectDefinitionA.isSyncRootObjectEntryStatus());
 		Assert.assertTrue(objectDefinitionAA.isSyncRootObjectEntryStatus());
