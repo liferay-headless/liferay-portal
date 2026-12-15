@@ -419,4 +419,4 @@ public interface DataDefinitionFieldLinkResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1215244313
+// LIFERAY-REST-BUILDER-HASH:-1923761399

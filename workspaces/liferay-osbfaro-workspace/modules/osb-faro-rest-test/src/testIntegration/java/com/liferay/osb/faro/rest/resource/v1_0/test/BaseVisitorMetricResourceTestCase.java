@@ -859,4 +859,4 @@ public abstract class BaseVisitorMetricResourceTestCase {
 		_visitorMetricResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:425652199
+// LIFERAY-REST-BUILDER-HASH:-57301863

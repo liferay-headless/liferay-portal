@@ -610,4 +610,4 @@ public interface BillingAddressResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1449387869
+// LIFERAY-REST-BUILDER-HASH:2095941141

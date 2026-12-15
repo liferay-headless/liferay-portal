@@ -1593,4 +1593,4 @@ public abstract class BasePageMetricResourceTestCase {
 		_pageMetricResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-580271824
+// LIFERAY-REST-BUILDER-HASH:1725167970

@@ -429,4 +429,4 @@ public interface AttachmentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1711404260
+// LIFERAY-REST-BUILDER-HASH:138832932

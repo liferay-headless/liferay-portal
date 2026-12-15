@@ -1438,4 +1438,4 @@ public interface FragmentSetResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-573525560
+// LIFERAY-REST-BUILDER-HASH:703551433

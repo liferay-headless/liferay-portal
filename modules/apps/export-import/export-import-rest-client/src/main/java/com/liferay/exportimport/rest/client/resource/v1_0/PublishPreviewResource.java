@@ -477,4 +477,4 @@ public interface PublishPreviewResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1850734904
+// LIFERAY-REST-BUILDER-HASH:269899918

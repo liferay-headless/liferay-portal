@@ -618,4 +618,4 @@ public interface ChannelResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-42752312
+// LIFERAY-REST-BUILDER-HASH:-1197868954

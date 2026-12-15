@@ -634,4 +634,4 @@ public interface CartTransitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-118676617
+// LIFERAY-REST-BUILDER-HASH:1554238113

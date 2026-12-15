@@ -912,4 +912,4 @@ public abstract class BaseWorkspaceResourceTestCase {
 		_workspaceResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-937285870
+// LIFERAY-REST-BUILDER-HASH:-2133775968

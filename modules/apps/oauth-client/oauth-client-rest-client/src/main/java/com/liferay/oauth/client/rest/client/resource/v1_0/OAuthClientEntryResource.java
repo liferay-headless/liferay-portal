@@ -976,4 +976,4 @@ public interface OAuthClientEntryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1813056601
+// LIFERAY-REST-BUILDER-HASH:1118877882

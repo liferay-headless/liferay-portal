@@ -1824,4 +1824,4 @@ public interface ObjectDefinitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1355267277
+// LIFERAY-REST-BUILDER-HASH:1034193111

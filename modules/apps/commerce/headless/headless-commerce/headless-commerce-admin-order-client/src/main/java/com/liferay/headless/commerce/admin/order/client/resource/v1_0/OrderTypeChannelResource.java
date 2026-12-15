@@ -1008,4 +1008,4 @@ public interface OrderTypeChannelResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1399862318
+// LIFERAY-REST-BUILDER-HASH:1667941293

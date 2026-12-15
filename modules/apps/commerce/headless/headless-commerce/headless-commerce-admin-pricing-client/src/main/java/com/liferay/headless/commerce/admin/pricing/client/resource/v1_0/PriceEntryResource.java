@@ -1518,4 +1518,4 @@ public interface PriceEntryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-12411048
+// LIFERAY-REST-BUILDER-HASH:-554936622

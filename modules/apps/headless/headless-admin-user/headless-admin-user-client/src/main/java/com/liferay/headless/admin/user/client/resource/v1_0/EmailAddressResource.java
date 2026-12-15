@@ -2064,4 +2064,4 @@ public interface EmailAddressResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:912365729
+// LIFERAY-REST-BUILDER-HASH:373000284

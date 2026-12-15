@@ -899,4 +899,4 @@ public abstract class
 			_individualSegmentMembershipChangeMetricResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:12098824
+// LIFERAY-REST-BUILDER-HASH:1006085178

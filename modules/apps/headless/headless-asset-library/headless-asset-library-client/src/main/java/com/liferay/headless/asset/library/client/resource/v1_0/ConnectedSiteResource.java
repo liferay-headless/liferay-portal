@@ -812,4 +812,4 @@ public interface ConnectedSiteResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1978341096
+// LIFERAY-REST-BUILDER-HASH:-1457614004

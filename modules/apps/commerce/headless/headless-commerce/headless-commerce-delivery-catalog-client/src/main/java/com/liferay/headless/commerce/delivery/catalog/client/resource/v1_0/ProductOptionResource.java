@@ -425,4 +425,4 @@ public interface ProductOptionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1627937594
+// LIFERAY-REST-BUILDER-HASH:-1600563482

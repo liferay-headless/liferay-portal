@@ -1255,4 +1255,4 @@ public interface AccountChannelShippingOptionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2128682374
+// LIFERAY-REST-BUILDER-HASH:-122159957

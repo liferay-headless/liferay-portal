@@ -989,4 +989,4 @@ public interface InstanceConfigurationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1453528303
+// LIFERAY-REST-BUILDER-HASH:1678978523

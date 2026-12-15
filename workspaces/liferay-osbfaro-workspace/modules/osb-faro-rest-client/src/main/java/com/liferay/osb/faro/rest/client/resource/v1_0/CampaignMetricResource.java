@@ -249,6 +249,8 @@ public interface CampaignMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -256,8 +258,6 @@ public interface CampaignMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (rangeEnd != null) {
 				httpInvoker.parameter("rangeEnd", String.valueOf(rangeEnd));
@@ -306,4 +306,4 @@ public interface CampaignMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1211150299
+// LIFERAY-REST-BUILDER-HASH:-442658869

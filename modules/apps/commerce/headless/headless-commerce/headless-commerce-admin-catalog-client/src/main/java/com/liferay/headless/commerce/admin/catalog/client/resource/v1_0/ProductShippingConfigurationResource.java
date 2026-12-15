@@ -629,4 +629,4 @@ public interface ProductShippingConfigurationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-738926009
+// LIFERAY-REST-BUILDER-HASH:-971057059

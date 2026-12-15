@@ -1045,4 +1045,4 @@ public interface ProductConfigurationListChannelResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:63535837
+// LIFERAY-REST-BUILDER-HASH:-1883111108

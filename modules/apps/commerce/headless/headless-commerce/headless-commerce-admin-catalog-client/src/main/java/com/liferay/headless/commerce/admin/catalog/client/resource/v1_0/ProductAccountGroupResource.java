@@ -750,4 +750,4 @@ public interface ProductAccountGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1366528179
+// LIFERAY-REST-BUILDER-HASH:279604967

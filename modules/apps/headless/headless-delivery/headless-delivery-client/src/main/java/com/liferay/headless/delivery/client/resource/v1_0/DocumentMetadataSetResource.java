@@ -2226,4 +2226,4 @@ public interface DocumentMetadataSetResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1679336839
+// LIFERAY-REST-BUILDER-HASH:1780386813

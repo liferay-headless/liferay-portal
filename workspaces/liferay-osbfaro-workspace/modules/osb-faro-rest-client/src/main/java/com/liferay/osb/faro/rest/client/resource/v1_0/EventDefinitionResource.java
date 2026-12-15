@@ -250,6 +250,8 @@ public interface EventDefinitionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -257,8 +259,6 @@ public interface EventDefinitionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (blocked != null) {
 				httpInvoker.parameter("blocked", String.valueOf(blocked));
@@ -314,4 +314,4 @@ public interface EventDefinitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:936691485
+// LIFERAY-REST-BUILDER-HASH:-1541234818

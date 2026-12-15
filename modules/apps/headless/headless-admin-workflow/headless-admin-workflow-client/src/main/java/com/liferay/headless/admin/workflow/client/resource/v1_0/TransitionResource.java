@@ -413,4 +413,4 @@ public interface TransitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1780436720
+// LIFERAY-REST-BUILDER-HASH:1887752120

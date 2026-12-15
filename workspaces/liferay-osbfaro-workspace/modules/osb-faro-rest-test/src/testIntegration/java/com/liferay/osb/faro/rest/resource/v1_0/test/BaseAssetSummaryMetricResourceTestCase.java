@@ -1631,4 +1631,4 @@ public abstract class BaseAssetSummaryMetricResourceTestCase {
 		_assetSummaryMetricResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2018230618
+// LIFERAY-REST-BUILDER-HASH:-74308632

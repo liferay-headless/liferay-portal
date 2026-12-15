@@ -997,4 +997,4 @@ public interface OAuthClientPRLocalMetadataResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:908804549
+// LIFERAY-REST-BUILDER-HASH:-1832659950

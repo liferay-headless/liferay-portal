@@ -1655,4 +1655,4 @@ public interface ObjectRelationshipResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:812145378
+// LIFERAY-REST-BUILDER-HASH:40081176

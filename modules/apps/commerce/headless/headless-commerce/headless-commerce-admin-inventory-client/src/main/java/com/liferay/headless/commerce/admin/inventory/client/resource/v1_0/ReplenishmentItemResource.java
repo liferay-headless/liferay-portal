@@ -1718,4 +1718,4 @@ public interface ReplenishmentItemResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:473297656
+// LIFERAY-REST-BUILDER-HASH:-1588994728

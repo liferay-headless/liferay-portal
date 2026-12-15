@@ -4431,4 +4431,4 @@ public interface OrganizationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1951514618
+// LIFERAY-REST-BUILDER-HASH:465124970

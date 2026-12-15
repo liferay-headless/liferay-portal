@@ -480,7 +480,7 @@ public interface SiteResource {
 					_builder._port + _builder._contextPath +
 						"/o/headless-admin-user/v1.0/sites/by-friendly-url-path/{friendlyUrlPath}");
 
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
 				httpInvoker.userNameAndPassword(
@@ -502,4 +502,4 @@ public interface SiteResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:131737803
+// LIFERAY-REST-BUILDER-HASH:-378112447

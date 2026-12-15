@@ -2185,4 +2185,4 @@ public interface DocumentShortcutResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1653593332
+// LIFERAY-REST-BUILDER-HASH:-1081436014

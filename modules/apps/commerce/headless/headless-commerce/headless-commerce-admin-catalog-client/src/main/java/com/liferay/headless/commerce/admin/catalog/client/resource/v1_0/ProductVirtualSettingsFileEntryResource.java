@@ -918,4 +918,4 @@ public interface ProductVirtualSettingsFileEntryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-970177562
+// LIFERAY-REST-BUILDER-HASH:-1267758113

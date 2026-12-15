@@ -1281,4 +1281,4 @@ public interface BlogPostingImageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-445298978
+// LIFERAY-REST-BUILDER-HASH:-142892018

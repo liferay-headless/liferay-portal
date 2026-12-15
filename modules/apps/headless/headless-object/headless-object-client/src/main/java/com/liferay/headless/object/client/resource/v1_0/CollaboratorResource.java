@@ -1568,4 +1568,4 @@ public interface CollaboratorResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:520914568
+// LIFERAY-REST-BUILDER-HASH:-83125652

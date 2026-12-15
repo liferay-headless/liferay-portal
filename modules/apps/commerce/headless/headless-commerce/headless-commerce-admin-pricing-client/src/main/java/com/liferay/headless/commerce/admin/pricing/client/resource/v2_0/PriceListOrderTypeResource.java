@@ -1005,4 +1005,4 @@ public interface PriceListOrderTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1900209732
+// LIFERAY-REST-BUILDER-HASH:168838077

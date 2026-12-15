@@ -1140,4 +1140,4 @@ public interface WorkflowInstanceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:731786402
+// LIFERAY-REST-BUILDER-HASH:-826067156

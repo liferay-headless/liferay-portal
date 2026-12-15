@@ -2473,4 +2473,4 @@ public interface KnowledgeBaseFolderResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1868909963
+// LIFERAY-REST-BUILDER-HASH:-738357771

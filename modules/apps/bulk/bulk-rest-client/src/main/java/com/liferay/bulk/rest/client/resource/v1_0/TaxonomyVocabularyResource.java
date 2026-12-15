@@ -328,4 +328,4 @@ public interface TaxonomyVocabularyResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:70819893
+// LIFERAY-REST-BUILDER-HASH:1403413224

@@ -297,4 +297,4 @@ public interface AssetDeviceMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:251622731
+// LIFERAY-REST-BUILDER-HASH:1199087713

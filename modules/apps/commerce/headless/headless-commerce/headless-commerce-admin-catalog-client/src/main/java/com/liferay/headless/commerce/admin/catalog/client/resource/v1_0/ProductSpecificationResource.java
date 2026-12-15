@@ -1601,4 +1601,4 @@ public interface ProductSpecificationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1364356112
+// LIFERAY-REST-BUILDER-HASH:72874416

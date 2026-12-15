@@ -641,4 +641,4 @@ public interface OrderTransitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1475577861
+// LIFERAY-REST-BUILDER-HASH:-1813521295

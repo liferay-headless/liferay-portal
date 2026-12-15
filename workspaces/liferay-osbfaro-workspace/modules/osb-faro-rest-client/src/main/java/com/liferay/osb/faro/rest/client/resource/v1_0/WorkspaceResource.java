@@ -232,6 +232,8 @@ public interface WorkspaceResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -239,8 +241,6 @@ public interface WorkspaceResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -267,4 +267,4 @@ public interface WorkspaceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-643383222
+// LIFERAY-REST-BUILDER-HASH:202542512

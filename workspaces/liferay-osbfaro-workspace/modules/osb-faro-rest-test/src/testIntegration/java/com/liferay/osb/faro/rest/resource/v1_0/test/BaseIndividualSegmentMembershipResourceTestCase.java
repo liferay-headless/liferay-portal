@@ -1502,4 +1502,4 @@ public abstract class BaseIndividualSegmentMembershipResourceTestCase {
 				_individualSegmentMembershipResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:993158
+// LIFERAY-REST-BUILDER-HASH:1006711736

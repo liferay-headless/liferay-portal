@@ -1056,4 +1056,4 @@ public interface ProductConfigurationListAccountGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1246671514
+// LIFERAY-REST-BUILDER-HASH:-935128813

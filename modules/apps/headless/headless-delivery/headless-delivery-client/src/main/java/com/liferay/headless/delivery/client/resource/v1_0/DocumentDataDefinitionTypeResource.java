@@ -1583,4 +1583,4 @@ public interface DocumentDataDefinitionTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2094589726
+// LIFERAY-REST-BUILDER-HASH:-828029080

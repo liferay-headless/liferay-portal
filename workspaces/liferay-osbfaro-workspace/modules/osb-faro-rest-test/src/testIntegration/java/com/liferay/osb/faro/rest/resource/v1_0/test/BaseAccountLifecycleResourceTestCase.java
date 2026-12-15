@@ -1464,4 +1464,4 @@ public abstract class BaseAccountLifecycleResourceTestCase {
 		_accountLifecycleResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-619061104
+// LIFERAY-REST-BUILDER-HASH:-2142576446

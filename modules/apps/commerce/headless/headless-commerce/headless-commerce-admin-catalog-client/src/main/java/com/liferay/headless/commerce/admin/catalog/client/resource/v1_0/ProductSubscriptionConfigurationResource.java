@@ -639,4 +639,4 @@ public interface ProductSubscriptionConfigurationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:185788685
+// LIFERAY-REST-BUILDER-HASH:-381737889

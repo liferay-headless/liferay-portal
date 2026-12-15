@@ -1941,4 +1941,4 @@ public abstract class BaseIndividualResourceTestCase {
 		_individualResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1838870162
+// LIFERAY-REST-BUILDER-HASH:-1525009540

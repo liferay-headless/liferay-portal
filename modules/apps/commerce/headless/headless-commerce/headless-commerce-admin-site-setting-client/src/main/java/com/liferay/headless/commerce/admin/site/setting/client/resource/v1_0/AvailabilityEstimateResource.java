@@ -1982,4 +1982,4 @@ public interface AvailabilityEstimateResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-582241841
+// LIFERAY-REST-BUILDER-HASH:1797997072

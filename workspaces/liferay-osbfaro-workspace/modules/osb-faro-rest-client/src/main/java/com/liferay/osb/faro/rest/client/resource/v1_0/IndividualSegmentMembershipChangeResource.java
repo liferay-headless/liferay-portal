@@ -256,6 +256,8 @@ public interface IndividualSegmentMembershipChangeResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -263,8 +265,6 @@ public interface IndividualSegmentMembershipChangeResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (rangeEnd != null) {
 				httpInvoker.parameter("rangeEnd", String.valueOf(rangeEnd));
@@ -321,4 +321,4 @@ public interface IndividualSegmentMembershipChangeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-742061030
+// LIFERAY-REST-BUILDER-HASH:-2084837802

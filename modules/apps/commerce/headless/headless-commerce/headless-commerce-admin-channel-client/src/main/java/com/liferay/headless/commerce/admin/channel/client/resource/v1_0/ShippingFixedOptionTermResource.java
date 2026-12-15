@@ -661,4 +661,4 @@ public interface ShippingFixedOptionTermResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1262106890
+// LIFERAY-REST-BUILDER-HASH:-1582070819

@@ -1917,4 +1917,4 @@ public interface PublishProcessResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1297441144
+// LIFERAY-REST-BUILDER-HASH:-1423660122

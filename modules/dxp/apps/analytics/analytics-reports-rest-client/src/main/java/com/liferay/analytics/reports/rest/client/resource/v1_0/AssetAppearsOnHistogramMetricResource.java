@@ -299,4 +299,4 @@ public interface AssetAppearsOnHistogramMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1120363423
+// LIFERAY-REST-BUILDER-HASH:-2138150793

@@ -1259,4 +1259,4 @@ public interface WikiPageAttachmentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1914861369
+// LIFERAY-REST-BUILDER-HASH:-1629717469

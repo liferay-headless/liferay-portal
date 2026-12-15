@@ -278,4 +278,4 @@ public interface ToolSummaryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1728802401
+// LIFERAY-REST-BUILDER-HASH:905077968

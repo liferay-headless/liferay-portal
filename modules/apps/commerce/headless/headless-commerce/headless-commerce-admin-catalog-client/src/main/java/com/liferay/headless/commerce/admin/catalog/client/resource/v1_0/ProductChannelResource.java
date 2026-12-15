@@ -741,4 +741,4 @@ public interface ProductChannelResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-159625307
+// LIFERAY-REST-BUILDER-HASH:-1407107727

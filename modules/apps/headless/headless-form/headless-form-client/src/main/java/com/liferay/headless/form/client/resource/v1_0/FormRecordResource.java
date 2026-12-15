@@ -1090,4 +1090,4 @@ public interface FormRecordResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-383759554
+// LIFERAY-REST-BUILDER-HASH:-1545401677

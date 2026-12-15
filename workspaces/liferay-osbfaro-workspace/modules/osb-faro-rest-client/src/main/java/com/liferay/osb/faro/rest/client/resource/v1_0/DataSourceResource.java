@@ -251,6 +251,8 @@ public interface DataSourceResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -258,8 +260,6 @@ public interface DataSourceResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -365,6 +365,8 @@ public interface DataSourceResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -372,8 +374,6 @@ public interface DataSourceResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (providerType != null) {
 				httpInvoker.parameter(
@@ -426,4 +426,4 @@ public interface DataSourceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2094902878
+// LIFERAY-REST-BUILDER-HASH:1404482453

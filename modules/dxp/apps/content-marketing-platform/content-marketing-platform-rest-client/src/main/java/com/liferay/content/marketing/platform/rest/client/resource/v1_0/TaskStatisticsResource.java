@@ -382,4 +382,4 @@ public interface TaskStatisticsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-509516098
+// LIFERAY-REST-BUILDER-HASH:1235933077

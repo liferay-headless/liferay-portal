@@ -519,4 +519,4 @@ public interface SubscriptionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:705972830
+// LIFERAY-REST-BUILDER-HASH:997178482

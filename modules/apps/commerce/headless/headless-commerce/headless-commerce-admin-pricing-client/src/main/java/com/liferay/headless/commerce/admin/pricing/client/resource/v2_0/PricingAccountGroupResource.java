@@ -400,4 +400,4 @@ public interface PricingAccountGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-472923066
+// LIFERAY-REST-BUILDER-HASH:5378494

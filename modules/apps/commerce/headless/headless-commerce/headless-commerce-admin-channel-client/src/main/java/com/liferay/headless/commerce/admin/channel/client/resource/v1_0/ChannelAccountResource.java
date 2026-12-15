@@ -891,4 +891,4 @@ public interface ChannelAccountResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2049703583
+// LIFERAY-REST-BUILDER-HASH:-2090908888

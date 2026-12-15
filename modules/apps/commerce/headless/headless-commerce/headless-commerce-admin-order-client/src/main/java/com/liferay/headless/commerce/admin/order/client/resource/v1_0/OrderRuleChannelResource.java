@@ -1013,4 +1013,4 @@ public interface OrderRuleChannelResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:759437392
+// LIFERAY-REST-BUILDER-HASH:782919803

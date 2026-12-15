@@ -1965,4 +1965,4 @@ public abstract class BaseIndividualSegmentResourceTestCase {
 		_individualSegmentResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:686698260
+// LIFERAY-REST-BUILDER-HASH:1088771398

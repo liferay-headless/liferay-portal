@@ -1859,4 +1859,4 @@ public interface DataRecordCollectionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-535847015
+// LIFERAY-REST-BUILDER-HASH:691461338

@@ -1539,4 +1539,4 @@ public interface OptionValueResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-303706954
+// LIFERAY-REST-BUILDER-HASH:1160020560

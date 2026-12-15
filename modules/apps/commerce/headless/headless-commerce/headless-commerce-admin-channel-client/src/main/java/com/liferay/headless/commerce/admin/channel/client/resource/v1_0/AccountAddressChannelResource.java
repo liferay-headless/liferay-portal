@@ -913,4 +913,4 @@ public interface AccountAddressChannelResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-791072687
+// LIFERAY-REST-BUILDER-HASH:1381717044

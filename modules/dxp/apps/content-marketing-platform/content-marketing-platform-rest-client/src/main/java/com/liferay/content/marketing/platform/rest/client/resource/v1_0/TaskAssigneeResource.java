@@ -407,4 +407,4 @@ public interface TaskAssigneeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-312871228
+// LIFERAY-REST-BUILDER-HASH:1740884651

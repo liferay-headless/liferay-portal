@@ -3975,4 +3975,4 @@ public interface StructuredContentFolderResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-80507188
+// LIFERAY-REST-BUILDER-HASH:-1814366542

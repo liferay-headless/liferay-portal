@@ -489,4 +489,4 @@ public interface ExperimentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1107766213
+// LIFERAY-REST-BUILDER-HASH:-1349429867
