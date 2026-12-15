@@ -32,6 +32,7 @@ import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortle
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskThreadLocal;
+import com.liferay.portal.kernel.exception.NoSuchLayoutSetBranchException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -39,10 +40,12 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutPrototype;
 import com.liferay.portal.kernel.model.LayoutSet;
+import com.liferay.portal.kernel.model.LayoutSetBranch;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.service.LayoutPrototypeLocalService;
+import com.liferay.portal.kernel.service.LayoutSetBranchLocalService;
 import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -161,6 +164,22 @@ public class LayoutExportController implements ExportController {
 			_log.debug("Export permissions " + permissions);
 		}
 
+		long layoutSetBranchId = MapUtil.getLong(
+			parameterMap, "layoutSetBranchId");
+
+		if (layoutSetBranchId > 0) {
+			LayoutSetBranch layoutSetBranch =
+				_layoutSetBranchLocalService.fetchLayoutSetBranch(
+					layoutSetBranchId);
+
+			if ((layoutSetBranch == null) ||
+				(layoutSetBranch.getGroupId() !=
+					portletDataContext.getGroupId())) {
+
+				throw new NoSuchLayoutSetBranchException();
+			}
+		}
+
 		long companyId = portletDataContext.getCompanyId();
 
 		long guestUserId = _userLocalService.getGuestUserId(companyId);
@@ -187,9 +206,6 @@ public class LayoutExportController implements ExportController {
 		}
 
 		serviceContext.setAttribute("exporting", Boolean.TRUE);
-
-		long layoutSetBranchId = MapUtil.getLong(
-			parameterMap, "layoutSetBranchId");
 
 		serviceContext.setAttribute("layoutSetBranchId", layoutSetBranchId);
 
@@ -480,6 +496,9 @@ public class LayoutExportController implements ExportController {
 
 	@Reference
 	private LayoutPrototypeLocalService _layoutPrototypeLocalService;
+
+	@Reference
+	private LayoutSetBranchLocalService _layoutSetBranchLocalService;
 
 	@Reference
 	private LayoutSetLocalService _layoutSetLocalService;
