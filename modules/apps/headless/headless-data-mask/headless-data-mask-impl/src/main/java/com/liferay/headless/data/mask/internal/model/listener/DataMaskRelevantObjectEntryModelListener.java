@@ -6,6 +6,7 @@
 package com.liferay.headless.data.mask.internal.model.listener;
 
 import com.liferay.batch.engine.unit.BatchEngineUnitThreadLocal;
+import com.liferay.headless.data.mask.internal.engine.RedactException;
 import com.liferay.headless.data.mask.internal.engine.RedactUtil;
 import com.liferay.object.exception.ObjectEntryValuesException;
 import com.liferay.object.model.ObjectEntry;
@@ -21,7 +22,6 @@ import java.io.Serializable;
 
 import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import org.osgi.service.component.annotations.Component;
@@ -150,15 +150,14 @@ public class DataMaskRelevantObjectEntryModelListener
 		}
 
 		try {
-			Pattern.compile(regex);
+			RedactUtil.compile(regex);
 		}
-		catch (PatternSyntaxException patternSyntaxException) {
+		catch (PatternSyntaxException | RedactException exception) {
 			throw new ModelListenerException(
 				new ObjectEntryValuesException.InvalidObjectField(
 					null,
 					StringBundler.concat(
-						"Invalid \"", name, "\": ",
-						patternSyntaxException.getMessage()),
+						"Invalid \"", name, "\": ", exception.getMessage()),
 					"patterns-must-be-valid-regular-expressions"));
 		}
 	}

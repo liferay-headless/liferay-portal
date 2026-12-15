@@ -30,6 +30,39 @@ public class RedactUtilTest {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Test
+	public void testCompile() {
+		Assert.assertNotNull(RedactUtil.compile("(?:^){10000}"));
+		Assert.assertNotNull(RedactUtil.compile("(?:[)]{100}){100}"));
+		Assert.assertNotNull(RedactUtil.compile("(?<name>(?:^){100}){100}"));
+		Assert.assertNotNull(RedactUtil.compile("[]a]{10000}"));
+		Assert.assertNotNull(RedactUtil.compile("\\Q(\\E{10000}"));
+		Assert.assertNotNull(RedactUtil.compile(_REGEX_BANK_ACCOUNT_NUMBER));
+		Assert.assertNotNull(RedactUtil.compile(_REGEX_EMAIL_ADDRESS));
+		Assert.assertNotNull(RedactUtil.compile(_REGEX_SSN));
+
+		_assertCompileExceedsRepetitions("(?:(?:){2147483647}){2147483647}");
+		_assertCompileExceedsRepetitions("(?:(?:^){101}){100}");
+		_assertCompileExceedsRepetitions("(?:[)]{101}){100}");
+		_assertCompileExceedsRepetitions("(?:[]]{101}){100}");
+		_assertCompileExceedsRepetitions("(?:\\Q)\\E{101}){100}");
+		_assertCompileExceedsRepetitions("(?:^){10001}");
+		_assertCompileExceedsRepetitions("(?:^){5001}(?:^){5000}");
+		_assertCompileExceedsRepetitions("(?:a|(?:\\b){101}){100}");
+		_assertCompileExceedsRepetitions("(?<name>(?:^){101}){100}");
+		_assertCompileExceedsRepetitions("^{10001}");
+
+		RedactException redactException = Assert.assertThrows(
+			RedactException.class, () -> RedactUtil.compile("(?x)a # b"));
+
+		Assert.assertEquals(
+			"Redaction does not support the comments flag",
+			redactException.getMessage());
+
+		Assert.assertThrows(
+			PatternSyntaxException.class, () -> RedactUtil.compile("["));
+	}
+
+	@Test
 	public void testEvict() {
 		String detectionRegex = "zzz\\d+zzz";
 
@@ -188,8 +221,23 @@ public class RedactUtilTest {
 		Assert.assertThrows(
 			RedactException.class,
 			() -> RedactUtil.redactWithoutCaching(
+				"(?:(?:){2147483647}){2147483647}", null,
+				RandomTestUtil.randomString(), "a"));
+		Assert.assertThrows(
+			RedactException.class,
+			() -> RedactUtil.redactWithoutCaching(
 				_REGEX_CATASTROPHIC, null, RandomTestUtil.randomString(),
 				_TEXT_CATASTROPHIC));
+	}
+
+	private void _assertCompileExceedsRepetitions(String regex) {
+		RedactException redactException = Assert.assertThrows(
+			RedactException.class, () -> RedactUtil.compile(regex));
+
+		Assert.assertEquals(
+			"Redaction regular expression exceeds the maximum of 10000 " +
+				"repetitions",
+			redactException.getMessage());
 	}
 
 	private static final String _MESSAGE_TIMEOUT =

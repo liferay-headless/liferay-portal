@@ -7,6 +7,8 @@ package com.liferay.headless.data.mask.internal.engine;
 
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.MatchResult;
@@ -18,6 +20,14 @@ import java.util.regex.Pattern;
  * @author Alejandro Tardín
  */
 public class RedactUtil {
+
+	public static Pattern compile(String regex) {
+		Pattern pattern = Pattern.compile(regex);
+
+		_validateRepetitions(regex);
+
+		return pattern;
+	}
 
 	public static void evict(String regex) {
 		_patterns.remove(regex);
@@ -60,10 +70,10 @@ public class RedactUtil {
 		}
 
 		if (!cache) {
-			return Pattern.compile(regex);
+			return compile(regex);
 		}
 
-		return _patterns.computeIfAbsent(regex, Pattern::compile);
+		return _patterns.computeIfAbsent(regex, RedactUtil::compile);
 	}
 
 	private static String _getReplacement(
@@ -119,10 +129,176 @@ public class RedactUtil {
 					replacementValue)));
 	}
 
+	private static int _skipCharacterClass(String regex, int index) {
+		int depth = 0;
+		boolean empty = true;
+
+		while (index < regex.length()) {
+			char c = regex.charAt(index);
+
+			if (c == '[') {
+				depth++;
+				empty = true;
+
+				if (((index + 1) < regex.length()) &&
+					(regex.charAt(index + 1) == '^')) {
+
+					index++;
+				}
+			}
+			else if (c == '\\') {
+				index = _skipEscape(regex, index);
+				empty = false;
+			}
+			else if ((c == ']') && !empty) {
+				depth--;
+
+				if (depth == 0) {
+					return index;
+				}
+			}
+			else {
+				empty = false;
+			}
+
+			index++;
+		}
+
+		return index;
+	}
+
+	private static int _skipEscape(String regex, int index) {
+		if (((index + 1) < regex.length()) &&
+			(regex.charAt(index + 1) == 'Q')) {
+
+			int end = regex.indexOf("\\E", index + 2);
+
+			if (end == -1) {
+				return regex.length();
+			}
+
+			return end + 1;
+		}
+
+		return index + 1;
+	}
+
+	private static int _skipGroupPrefix(String regex, int index) {
+		if (((index + 1) >= regex.length()) ||
+			(regex.charAt(index + 1) != '?')) {
+
+			return index;
+		}
+
+		index += 2;
+
+		while ((index < regex.length()) &&
+			   (":=!>)".indexOf(regex.charAt(index)) == -1)) {
+
+			index++;
+		}
+
+		if ((index < regex.length()) && (regex.charAt(index) == ')')) {
+			return index - 1;
+		}
+
+		return index;
+	}
+
+	private static void _validateRepetitions(String regex) {
+		Matcher commentsMatcher = _commentsPattern.matcher(regex);
+
+		if (commentsMatcher.find()) {
+			throw new RedactException(
+				"Redaction does not support the comments flag");
+		}
+
+		Deque<long[]> groups = new ArrayDeque<>();
+
+		long cost = 0;
+		long lastCost = 0;
+
+		for (int i = 0; i < regex.length(); i++) {
+			char c = regex.charAt(i);
+
+			if (c == '(') {
+				groups.push(new long[] {cost});
+
+				i = _skipGroupPrefix(regex, i);
+
+				cost = 0;
+				lastCost = 0;
+
+				continue;
+			}
+
+			if (c == ')') {
+				lastCost = Math.max(cost, 1);
+
+				long[] group = groups.pop();
+
+				cost = group[0] + lastCost;
+			}
+			else if (c == '{') {
+				long count = 0;
+
+				while (((i + 1) < regex.length()) &&
+					   Character.isDigit(regex.charAt(i + 1))) {
+
+					i++;
+
+					count = Math.min(
+						(count * 10) + Character.digit(regex.charAt(i), 10),
+						_MAX_REPETITIONS + 1);
+				}
+
+				if (count > 1) {
+					cost += lastCost * (count - 1);
+					lastCost = Math.min(lastCost * count, _MAX_REPETITIONS + 1);
+				}
+
+				int end = regex.indexOf('}', i);
+
+				if (end != -1) {
+					i = end;
+				}
+			}
+			else if ((c == '*') || (c == '+') || (c == '?')) {
+				continue;
+			}
+			else if (c == '|') {
+				lastCost = 0;
+
+				continue;
+			}
+			else {
+				if (c == '[') {
+					i = _skipCharacterClass(regex, i);
+				}
+				else if (c == '\\') {
+					i = _skipEscape(regex, i);
+				}
+
+				cost++;
+				lastCost = 1;
+			}
+
+			if (cost > _MAX_REPETITIONS) {
+				throw new RedactException(
+					"Redaction regular expression exceeds the maximum of " +
+						_MAX_REPETITIONS + " repetitions");
+			}
+		}
+	}
+
 	private static final int _DEADLINE_CHECK_INTERVAL = 1024;
+
+	private static final long _MAX_REPETITIONS = 10000;
 
 	private static final long _TIMEOUT = 1000;
 
+	private static final Pattern _commentsPattern = Pattern.compile(
+		"\\(\\?[\\p{Alpha}-]*x");
 	private static final Map<String, Pattern> _patterns =
 		new ConcurrentHashMap<>();
 
