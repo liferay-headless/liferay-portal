@@ -10,10 +10,14 @@ import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSe
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalServiceUtil;
+import com.liferay.exportimport.kernel.service.ExportImportLocalServiceUtil;
 import com.liferay.exportimport.kernel.service.ExportImportServiceUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
+import com.liferay.portal.kernel.exception.NoSuchLayoutSetBranchException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.LayoutSetBranch;
+import com.liferay.portal.kernel.model.LayoutSetBranchConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -21,6 +25,7 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.service.LayoutSetBranchLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
@@ -32,6 +37,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -72,6 +78,7 @@ public class ExportImportServiceTest {
 	public void testExportLayoutsAsFileInBackground() throws Exception {
 		_testExportLayoutsAsFileInBackgroundWithControlPanelPermission();
 		_testExportLayoutsAsFileInBackgroundWithOtherGroupConfiguration();
+		_testExportLayoutsAsFileInBackgroundWithOtherGroupLayoutSetBranch();
 		_testExportLayoutsAsFileInBackgroundWithoutPermission();
 	}
 
@@ -290,6 +297,49 @@ public class ExportImportServiceTest {
 				() -> ExportImportServiceUtil.exportLayoutsAsFileInBackground(
 					exportImportConfiguration));
 		}
+	}
+
+	private void _testExportLayoutsAsFileInBackgroundWithOtherGroupLayoutSetBranch()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+		Group otherGroup = GroupTestUtil.addGroup();
+
+		ExportImportConfiguration exportImportConfiguration =
+			_addExportImportConfiguration(
+				group,
+				ExportImportConfigurationSettingsMapFactoryUtil.
+					buildExportLayoutSettingsMap(
+						TestPropsValues.getUser(), group.getGroupId(), false,
+						new long[0],
+						HashMapBuilder.put(
+							"layoutSetBranchId",
+							() -> {
+								LayoutSetBranch layoutSetBranch =
+									LayoutSetBranchLocalServiceUtil.
+										addLayoutSetBranch(
+											TestPropsValues.getUserId(),
+											otherGroup.getGroupId(), false,
+											RandomTestUtil.randomString(),
+											RandomTestUtil.randomString(), true,
+											LayoutSetBranchConstants.
+												ALL_BRANCHES,
+											ServiceContextTestUtil.
+												getServiceContext(
+													otherGroup.getGroupId()));
+
+								return new String[] {
+									String.valueOf(
+										layoutSetBranch.getLayoutSetBranchId())
+								};
+							}
+						).build()),
+				ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT);
+
+		Assert.assertThrows(
+			NoSuchLayoutSetBranchException.class,
+			() -> ExportImportLocalServiceUtil.exportLayoutsAsFile(
+				exportImportConfiguration));
 	}
 
 	private void _testExportLayoutsAsFileInBackgroundWithoutPermission()
