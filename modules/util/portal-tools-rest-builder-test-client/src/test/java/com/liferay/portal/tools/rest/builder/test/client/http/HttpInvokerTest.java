@@ -83,6 +83,47 @@ public class HttpInvokerTest {
 	}
 
 	@Test
+	public void testMultiSegmentPath() throws Exception {
+		InetSocketAddress inetSocketAddress = _httpServer.getAddress();
+
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
+
+		httpInvoker.path(
+			"http://localhost:" + inetSocketAddress.getPort() +
+				"/sites/{siteId}/site-pages/{friendlyUrlPath}");
+
+		httpInvoker.multiSegmentPath("friendlyUrlPath", "/a b/c?d#e%");
+		httpInvoker.path("siteId", 1);
+
+		HttpInvoker.HttpResponse httpResponse = httpInvoker.invoke();
+
+		Assert.assertEquals(204, httpResponse.getStatusCode());
+
+		Assert.assertEquals(
+			"/sites/1/site-pages//a%20b/c%3Fd%23e%25", _rawPath.get());
+
+		httpInvoker = HttpInvoker.newHttpInvoker();
+
+		httpInvoker.path(
+			"http://localhost:" + inetSocketAddress.getPort() +
+				"/site-pages/{friendlyUrlPath}");
+
+		httpInvoker.multiSegmentPath("friendlyUrlPath", null);
+
+		httpResponse = httpInvoker.invoke();
+
+		Assert.assertEquals(204, httpResponse.getStatusCode());
+
+		Assert.assertEquals("/site-pages/null", _rawPath.get());
+
+		_assertInvalidMultiSegmentPathValue(".", "./x");
+		_assertInvalidMultiSegmentPathValue(".", "a/.");
+		_assertInvalidMultiSegmentPathValue("..", "../x");
+		_assertInvalidMultiSegmentPathValue("..", "a/..");
+		_assertInvalidMultiSegmentPathValue("..", "a/../b");
+	}
+
+	@Test
 	public void testPath() throws Exception {
 		InetSocketAddress inetSocketAddress = _httpServer.getAddress();
 
@@ -105,6 +146,24 @@ public class HttpInvokerTest {
 
 		_assertInvalidPathValue(".");
 		_assertInvalidPathValue("..");
+	}
+
+	private void _assertInvalidMultiSegmentPathValue(
+		String invalidSegment, String value) {
+
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
+
+		try {
+			httpInvoker.path("http://localhost/{name}");
+			httpInvoker.multiSegmentPath("name", value);
+
+			Assert.fail();
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			Assert.assertEquals(
+				"Invalid path parameter value " + invalidSegment,
+				illegalArgumentException.getMessage());
+		}
 	}
 
 	private void _assertInvalidPathValue(String value) {
