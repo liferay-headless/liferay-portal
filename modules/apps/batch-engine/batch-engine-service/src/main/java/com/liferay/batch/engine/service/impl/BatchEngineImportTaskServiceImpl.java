@@ -5,17 +5,24 @@
 
 package com.liferay.batch.engine.service.impl;
 
+import com.liferay.batch.engine.BatchEngineTaskExecuteStatus;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
+import com.liferay.batch.engine.configuration.BatchEngineTaskConfiguration;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
+import com.liferay.batch.engine.model.BatchEngineImportTaskTable;
 import com.liferay.batch.engine.service.base.BatchEngineImportTaskServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.vulcan.jaxrs.exception.TooManyRequestsException;
 
 import java.io.InputStream;
 import java.io.Serializable;
@@ -24,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Shuyang Zhou
@@ -51,6 +59,8 @@ public class BatchEngineImportTaskServiceImpl
 
 		_checkPermission(companyId, userId);
 
+		_checkPendingBatchEngineImportTasks(userId);
+
 		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
 			externalReferenceCode, companyId, userId, batchSize, callbackURL,
 			className, content, contentType, executeStatus, fieldNameMappingMap,
@@ -69,6 +79,8 @@ public class BatchEngineImportTaskServiceImpl
 		throws PortalException {
 
 		_checkPermission(companyId, userId);
+
+		_checkPendingBatchEngineImportTasks(userId);
 
 		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
 			externalReferenceCode, companyId, userId, batchSize, callbackURL,
@@ -159,6 +171,47 @@ public class BatchEngineImportTaskServiceImpl
 			batchEngineImportTaskId);
 	}
 
+	private void _checkPendingBatchEngineImportTasks(long userId)
+		throws PortalException {
+
+		BatchEngineTaskConfiguration batchEngineTaskConfiguration =
+			_configurationProvider.getSystemConfiguration(
+				BatchEngineTaskConfiguration.class);
+
+		int maxPendingImportTasks =
+			batchEngineTaskConfiguration.maxPendingImportTasks();
+
+		Predicate predicate =
+			BatchEngineImportTaskTable.INSTANCE.executeStatus.in(
+				new String[] {
+					BatchEngineTaskExecuteStatus.INITIAL.name(),
+					BatchEngineTaskExecuteStatus.STARTED.name()
+				});
+
+		if ((maxPendingImportTasks > 0) &&
+			(_getBatchEngineImportTasksCount(predicate) >=
+				maxPendingImportTasks)) {
+
+			throw new TooManyRequestsException("Import task limit was reached");
+		}
+
+		int maxPendingImportTasksPerUser =
+			batchEngineTaskConfiguration.maxPendingImportTasksPerUser();
+
+		if (maxPendingImportTasksPerUser <= 0) {
+			return;
+		}
+
+		int batchEngineImportTasksCount = _getBatchEngineImportTasksCount(
+			predicate.and(
+				BatchEngineImportTaskTable.INSTANCE.userId.eq(userId)));
+
+		if (batchEngineImportTasksCount >= maxPendingImportTasksPerUser) {
+			throw new TooManyRequestsException(
+				"Import task limit was reached for user " + userId);
+		}
+	}
+
 	private void _checkPermission(BatchEngineImportTask batchEngineImportTask)
 		throws PrincipalException {
 
@@ -206,6 +259,16 @@ public class BatchEngineImportTaskServiceImpl
 			});
 	}
 
+	private int _getBatchEngineImportTasksCount(Predicate predicate) {
+		return batchEngineImportTaskPersistence.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				BatchEngineImportTaskTable.INSTANCE
+			).where(
+				predicate
+			));
+	}
+
 	private boolean _hasPermission(
 		BatchEngineImportTask batchEngineImportTask,
 		PermissionChecker permissionChecker) {
@@ -220,5 +283,8 @@ public class BatchEngineImportTaskServiceImpl
 
 		return false;
 	}
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 }
