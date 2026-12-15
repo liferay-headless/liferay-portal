@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.test.rule.Inject;
 
 import java.util.Collections;
@@ -58,10 +57,9 @@ public class AssetLibraryScopeResourceTest
 		_testGetPlanInternalClassNameKeyAssetLibraryScopesPageNotFound(
 			true, internalClassNameKey);
 
-		internalClassNameKey = URLCodec.encodeURL(
-			TaskItemUtil.getInternalClassNameKey(
-				"com.liferay.object.rest.dto.v1_0.ObjectEntry",
-				RandomTestUtil.randomString()));
+		internalClassNameKey = TaskItemUtil.getInternalClassNameKey(
+			"com.liferay.object.rest.dto.v1_0.ObjectEntry",
+			RandomTestUtil.randomString());
 
 		_testGetPlanInternalClassNameKeyAssetLibraryScopesPageNotFound(
 			null, internalClassNameKey);
@@ -177,10 +175,9 @@ public class AssetLibraryScopeResourceTest
 	}
 
 	private String _getInternalClassNameKey(ObjectDefinition objectDefinition) {
-		return URLCodec.encodeURL(
-			TaskItemUtil.getInternalClassNameKey(
-				"com.liferay.object.rest.dto.v1_0.ObjectEntry",
-				objectDefinition.getName()));
+		return TaskItemUtil.getInternalClassNameKey(
+			"com.liferay.object.rest.dto.v1_0.ObjectEntry",
+			objectDefinition.getName());
 	}
 
 	private void _testGetPlanInternalClassNameKeyAssetLibraryScopesPage(

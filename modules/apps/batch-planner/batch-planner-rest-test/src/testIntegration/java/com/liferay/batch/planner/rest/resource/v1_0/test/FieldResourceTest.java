@@ -84,7 +84,7 @@ public class FieldResourceTest extends BaseFieldResourceTestCase {
 				ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
 
 		Page<Field> page = fieldResource.getPlanInternalClassNameKeyFieldsPage(
-			"com.liferay.object.rest.dto.v1_0.ObjectEntry%23" +
+			"com.liferay.object.rest.dto.v1_0.ObjectEntry#" +
 				objectDefinition1.getName(),
 			null);
 

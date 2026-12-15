@@ -14,7 +14,6 @@ import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.URLCodec;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -47,10 +46,9 @@ public class StrategyResourceTest extends BaseStrategyResourceTestCase {
 
 		_testGetPlanInternalClassNameKeyStrategiesPage(
 			Arrays.asList("INSERT", "UPSERT"),
-			URLCodec.encodeURL(
-				TaskItemUtil.getInternalClassNameKey(
-					"com.liferay.object.rest.dto.v1_0.ObjectEntry",
-					_objectDefinition.getName())),
+			TaskItemUtil.getInternalClassNameKey(
+				"com.liferay.object.rest.dto.v1_0.ObjectEntry",
+				_objectDefinition.getName()),
 			Arrays.asList("PARTIAL_UPDATE", "UPDATE"));
 	}
 
