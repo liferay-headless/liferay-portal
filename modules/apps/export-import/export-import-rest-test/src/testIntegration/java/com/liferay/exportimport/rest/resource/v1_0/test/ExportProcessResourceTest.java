@@ -7,6 +7,7 @@ package com.liferay.exportimport.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.blogs.constants.BlogsPortletKeys;
+import com.liferay.exportimport.constants.ExportImportPortletKeys;
 import com.liferay.exportimport.kernel.background.task.BackgroundTaskExecutorNames;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.lar.ExportImportGroup;
@@ -64,8 +65,12 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -74,6 +79,7 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -451,6 +457,7 @@ public class ExportProcessResourceTest
 	@FeatureFlag("LPD-38869")
 	@Override
 	@Test
+	@TestInfo("LPD-120175")
 	public void testPostSiteExportProcess() throws Exception {
 		String externalReferenceCode = testGroup.getExternalReferenceCode();
 
@@ -463,6 +470,9 @@ public class ExportProcessResourceTest
 						name = RandomTestUtil.randomString();
 					}
 				}));
+
+		_testPostSiteExportProcessWithExportPortletPermission(
+			externalReferenceCode);
 
 		_testPostExportProcessWithInvalidDateRange(
 			exportProcessRequest ->
@@ -1543,6 +1553,46 @@ public class ExportProcessResourceTest
 		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
 	}
 
+	private void _testPostSiteExportProcessWithExportPortletPermission(
+			String externalReferenceCode)
+		throws Exception {
+
+		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_userLocalService.addRoleUser(_role.getRoleId(), _user.getUserId());
+
+		RoleTestUtil.addResourcePermission(
+			_role, ExportImportPortletKeys.EXPORT,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()),
+			ActionKeys.ACCESS_IN_CONTROL_PANEL);
+
+		assertHttpResponseStatusCode(
+			403,
+			_exportProcessResource.postSiteExportProcessHttpResponse(
+				externalReferenceCode, null, null,
+				new ExportProcessRequest() {
+					{
+						name = RandomTestUtil.randomString();
+					}
+				}));
+
+		RoleTestUtil.addResourcePermission(
+			_role, Group.class.getName(), ResourceConstants.SCOPE_GROUP,
+			String.valueOf(testGroup.getGroupId()),
+			ActionKeys.EXPORT_IMPORT_LAYOUTS);
+
+		assertHttpResponseStatusCode(
+			200,
+			_exportProcessResource.postSiteExportProcessHttpResponse(
+				externalReferenceCode, null, null,
+				new ExportProcessRequest() {
+					{
+						name = RandomTestUtil.randomString();
+					}
+				}));
+	}
+
 	private void _testPostSiteExportProcessWithLayoutSetPrototypeGroup()
 		throws Exception {
 
@@ -1816,6 +1866,9 @@ public class ExportProcessResourceTest
 	@Inject
 	private ObjectDefinitionSettingLocalService
 		_objectDefinitionSettingLocalService;
+
+	@DeleteAfterTestRun
+	private Role _role;
 
 	@Inject
 	private StagingGroupHelper _stagingGroupHelper;
