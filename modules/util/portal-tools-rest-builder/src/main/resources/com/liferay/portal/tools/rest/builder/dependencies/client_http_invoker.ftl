@@ -81,6 +81,23 @@ public class HttpInvoker {
 		return this;
 	}
 
+	public HttpInvoker multiSegmentPath(String name, String value) {
+		StringBuilder sb = new StringBuilder();
+
+		String valueString = String.valueOf(value);
+
+		for (String segment : valueString.split("/", -1)) {
+			sb.append(_encode(segment));
+			sb.append("/");
+		}
+
+		sb.setLength(sb.length() - 1);
+
+		_path = _path.replaceFirst("\\{" + name + "\\}", Matcher.quoteReplacement(sb.toString()));
+
+		return this;
+	}
+
 	public HttpInvoker parameter(String name, String value) {
 		return parameter(name, new String[] {value});
 	}
@@ -122,22 +139,7 @@ public class HttpInvoker {
 	}
 
 	public HttpInvoker path(String name, Object value) {
-		String valueString = String.valueOf(value);
-
-		if (valueString.equals(".") || valueString.equals("..")) {
-			throw new IllegalArgumentException("Invalid path parameter value " + valueString);
-		}
-
-		String encodedValue = null;
-
-		try {
-			encodedValue = URLEncoder.encode(valueString, "UTF-8");
-		}
-		catch (UnsupportedEncodingException unsupportedEncodingException) {
-			throw new RuntimeException(unsupportedEncodingException);
-		}
-
-		_path = _path.replaceFirst("\\{" + name + "\\}", Matcher.quoteReplacement(encodedValue.replace("+", "%20")));
+		_path = _path.replaceFirst("\\{" + name + "\\}", Matcher.quoteReplacement(_encode(String.valueOf(value))));
 
 		return this;
 	}
@@ -253,6 +255,23 @@ public class HttpInvoker {
 		}
 
 		printWriter.append("\r\n");
+	}
+
+	private String _encode(String value) {
+		if (value.equals(".") || value.equals("..")) {
+			throw new IllegalArgumentException("Invalid path parameter value " + value);
+		}
+
+		String encodedValue = null;
+
+		try {
+			encodedValue = URLEncoder.encode(value, "UTF-8");
+		}
+		catch (UnsupportedEncodingException unsupportedEncodingException) {
+			throw new RuntimeException(unsupportedEncodingException);
+		}
+
+		return encodedValue.replace("+", "%20");
 	}
 
 	private String _filter(String fileName) {
