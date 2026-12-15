@@ -6,20 +6,17 @@
 package com.liferay.exportimport.web.internal.portlet.action;
 
 import com.liferay.exportimport.constants.ExportImportPortletKeys;
-import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.exception.NoSuchBackgroundTaskException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Daniel Kocsis
@@ -41,12 +38,7 @@ public class DeleteLayoutImportBackgroundTasksMVCActionCommand
 		throws Exception {
 
 		try {
-			long[] backgroundTaskIds = ParamUtil.getLongValues(
-				actionRequest, "deleteBackgroundTaskIds");
-
-			for (long backgroundTaskId : backgroundTaskIds) {
-				_backgroundTaskManager.deleteBackgroundTask(backgroundTaskId);
-			}
+			ActionUtil.deleteBackgroundTasks(actionRequest);
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchBackgroundTaskException ||
@@ -61,8 +53,5 @@ public class DeleteLayoutImportBackgroundTasksMVCActionCommand
 			}
 		}
 	}
-
-	@Reference
-	private BackgroundTaskManager _backgroundTaskManager;
 
 }

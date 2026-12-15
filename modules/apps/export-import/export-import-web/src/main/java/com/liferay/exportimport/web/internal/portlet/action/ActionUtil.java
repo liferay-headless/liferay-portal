@@ -5,6 +5,8 @@
 
 package com.liferay.exportimport.web.internal.portlet.action;
 
+import com.liferay.exportimport.kernel.background.task.BackgroundTaskExecutorNames;
+import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManagerUtil;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -15,8 +17,10 @@ import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
+import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
@@ -39,6 +43,8 @@ import jakarta.portlet.ResourceRequest;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Objects;
+
 /**
  * @author Daniel Kocsis
  */
@@ -47,11 +53,21 @@ public class ActionUtil {
 	public static void deleteBackgroundTask(ActionRequest actionRequest)
 		throws PortalException {
 
-		long backgroundTaskId = ParamUtil.getLong(
-			actionRequest,
-			BackgroundTaskConstants.MESSAGE_KEY_BACKGROUND_TASK_ID);
+		_deleteBackgroundTask(
+			ParamUtil.getLong(
+				actionRequest,
+				BackgroundTaskConstants.MESSAGE_KEY_BACKGROUND_TASK_ID));
+	}
 
-		BackgroundTaskManagerUtil.deleteBackgroundTask(backgroundTaskId);
+	public static void deleteBackgroundTasks(ActionRequest actionRequest)
+		throws PortalException {
+
+		for (long backgroundTaskId :
+				ParamUtil.getLongValues(
+					actionRequest, "deleteBackgroundTaskIds")) {
+
+			_deleteBackgroundTask(backgroundTaskId);
+		}
 	}
 
 	public static Group getGroup(HttpServletRequest httpServletRequest)
@@ -194,6 +210,35 @@ public class ActionUtil {
 
 		return new ConfigurationResourceRequest(
 			resourceRequest, portletPreferences);
+	}
+
+	private static void _deleteBackgroundTask(long backgroundTaskId)
+		throws PortalException {
+
+		BackgroundTask backgroundTask =
+			BackgroundTaskManagerUtil.getBackgroundTask(backgroundTaskId);
+
+		String groupActionId = ActionKeys.EXPORT_IMPORT_LAYOUTS;
+		String taskExecutorClassName =
+			backgroundTask.getTaskExecutorClassName();
+
+		if (Objects.equals(
+				taskExecutorClassName,
+				BackgroundTaskExecutorNames.
+					PORTLET_EXPORT_BACKGROUND_TASK_EXECUTOR) ||
+			Objects.equals(
+				taskExecutorClassName,
+				BackgroundTaskExecutorNames.
+					PORTLET_IMPORT_BACKGROUND_TASK_EXECUTOR)) {
+
+			groupActionId = ActionKeys.EXPORT_IMPORT_PORTLET_INFO;
+		}
+
+		GroupPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(),
+			backgroundTask.getGroupId(), groupActionId);
+
+		BackgroundTaskManagerUtil.deleteBackgroundTask(backgroundTaskId);
 	}
 
 	private static PortletPreferences _getPortletPreferences(
