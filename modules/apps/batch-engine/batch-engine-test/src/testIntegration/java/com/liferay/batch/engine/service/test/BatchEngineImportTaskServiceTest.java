@@ -12,12 +12,15 @@ import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.BatchEngineImportTaskLocalService;
 import com.liferay.batch.engine.service.BatchEngineImportTaskService;
+import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.Inject;
+import com.liferay.portal.vulcan.jaxrs.exception.TooManyRequestsException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -74,6 +77,15 @@ public class BatchEngineImportTaskServiceTest
 			"JSON", BatchEngineTaskExecuteStatus.INITIAL.name(), null,
 			BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
 			BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+
+		UserTestUtil.setUser(companyAdminUser);
+
+		_testAddBatchEngineImportTaskWithPendingBatchEngineImportTasks(
+			0, 1,
+			"Import task limit was reached for user " +
+				companyAdminUser.getUserId());
+		_testAddBatchEngineImportTaskWithPendingBatchEngineImportTasks(
+			1, 0, "Import task limit was reached");
 	}
 
 	@Test
@@ -276,6 +288,51 @@ public class BatchEngineImportTaskServiceTest
 			"JSON", BatchEngineTaskExecuteStatus.COMPLETED.name(), null,
 			BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
 			BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+	}
+
+	private void _testAddBatchEngineImportTaskWithPendingBatchEngineImportTasks(
+			int maxPendingImportTasks, int maxPendingImportTasksPerUser,
+			String message)
+		throws Exception {
+
+		BatchEngineImportTask batchEngineImportTask =
+			_batchEngineImportTaskLocalService.addBatchEngineImportTask(
+				null, companyAdminUser.getCompanyId(),
+				companyAdminUser.getUserId(), 10, null,
+				"com.liferay.headless.admin.user.dto.v1_0.UserAccount",
+				new byte[0], "JSON",
+				BatchEngineTaskExecuteStatus.INITIAL.name(), null,
+				BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
+				BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					"com.liferay.batch.engine.configuration." +
+						"BatchEngineTaskConfiguration",
+					HashMapDictionaryBuilder.<String, Object>put(
+						"maxPendingImportTasks", maxPendingImportTasks
+					).put(
+						"maxPendingImportTasksPerUser",
+						maxPendingImportTasksPerUser
+					).build())) {
+
+			AssertUtils.assertFailure(
+				TooManyRequestsException.class, message,
+				() -> _batchEngineImportTaskService.addBatchEngineImportTask(
+					null, companyAdminUser.getCompanyId(),
+					companyAdminUser.getUserId(), 10, null,
+					"com.liferay.headless.admin.user.dto.v1_0.UserAccount",
+					new byte[0], "JSON",
+					BatchEngineTaskExecuteStatus.INITIAL.name(), null,
+					BatchEngineImportTaskConstants.
+						IMPORT_STRATEGY_ON_ERROR_FAIL,
+					BatchEngineTaskOperation.CREATE.name(), new HashMap<>(),
+					null));
+		}
+		finally {
+			_batchEngineImportTaskLocalService.deleteBatchEngineImportTask(
+				batchEngineImportTask.getBatchEngineImportTaskId());
+		}
 	}
 
 	@Inject
