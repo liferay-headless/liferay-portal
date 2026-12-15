@@ -78,7 +78,7 @@ public class EmptyModelManagerUtil {
 
 	public static void reportMissingReference(
 		String className, String externalReferenceCode, long groupId,
-		String scopeExternalReferenceCode) {
+		String itemScopeExternalReferenceCode) {
 
 		EmptyModelManager emptyModelManager = _emptyModelManagerSnapshot.get();
 
@@ -88,7 +88,7 @@ public class EmptyModelManagerUtil {
 
 		emptyModelManager.reportMissingReference(
 			className, externalReferenceCode, groupId,
-			scopeExternalReferenceCode);
+			itemScopeExternalReferenceCode);
 	}
 
 	public static int solveEmptyModel(

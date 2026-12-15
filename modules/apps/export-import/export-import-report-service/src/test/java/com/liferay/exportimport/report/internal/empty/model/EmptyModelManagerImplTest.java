@@ -795,11 +795,12 @@ public class EmptyModelManagerImplTest {
 				exportImportConfigurationId);
 
 			String externalReferenceCode = RandomTestUtil.randomString();
-			String scopeExternalReferenceCode = RandomTestUtil.randomString();
+			String itemScopeExternalReferenceCode =
+				RandomTestUtil.randomString();
 
 			String[] arguments = {
 				User.class.getName(), externalReferenceCode,
-				scopeExternalReferenceCode
+				itemScopeExternalReferenceCode
 			};
 
 			String key =
@@ -816,7 +817,7 @@ public class EmptyModelManagerImplTest {
 
 			_emptyModelManager.reportMissingReference(
 				User.class.getName(), externalReferenceCode, groupId,
-				scopeExternalReferenceCode);
+				itemScopeExternalReferenceCode);
 
 			Mockito.verify(
 				_group
@@ -851,7 +852,7 @@ public class EmptyModelManagerImplTest {
 			).getOrAddMissingReferenceExportImportReportEntry(
 				groupId, companyId, externalReferenceCode, classNameId,
 				exportImportConfigurationId, message, User.class.getName(),
-				scopeExternalReferenceCode
+				itemScopeExternalReferenceCode
 			);
 		}
 	}

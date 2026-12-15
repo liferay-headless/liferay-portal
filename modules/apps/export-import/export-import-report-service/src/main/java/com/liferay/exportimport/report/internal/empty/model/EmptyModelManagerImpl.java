@@ -161,7 +161,7 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 	@Override
 	public void reportMissingReference(
 		String className, String externalReferenceCode, long groupId,
-		String scopeExternalReferenceCode) {
+		String itemScopeExternalReferenceCode) {
 
 		if (!ExportImportThreadLocal.isImportInProcess()) {
 			return;
@@ -178,10 +178,10 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 				"Group " + groupId + " is the export/import company group");
 		}
 
-		String entryScopeExternalReferenceCode = scopeExternalReferenceCode;
+		String scopeExternalReferenceCode = itemScopeExternalReferenceCode;
 
-		if (Validator.isNull(entryScopeExternalReferenceCode)) {
-			entryScopeExternalReferenceCode = group.getExternalReferenceCode();
+		if (Validator.isNull(scopeExternalReferenceCode)) {
+			scopeExternalReferenceCode = group.getExternalReferenceCode();
 		}
 
 		_exportImportReportEntryLocalService.
@@ -192,8 +192,8 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 					ExportImportThreadLocal.getExportImportConfigurationId()),
 				_getMessage(
 					className, externalReferenceCode,
-					scopeExternalReferenceCode),
-				className, entryScopeExternalReferenceCode);
+					itemScopeExternalReferenceCode),
+				className, scopeExternalReferenceCode);
 	}
 
 	@Override
@@ -253,15 +253,15 @@ public class EmptyModelManagerImpl implements EmptyModelManager {
 
 	private String _getMessage(
 		String className, String externalReferenceCode,
-		String scopeExternalReferenceCode) {
+		String itemScopeExternalReferenceCode) {
 
-		if (Validator.isNull(scopeExternalReferenceCode)) {
+		if (Validator.isNull(itemScopeExternalReferenceCode)) {
 			return null;
 		}
 
 		return ExportImportReportEntryUtil.getMissingReferenceMessage(
-			externalReferenceCode, _language, className,
-			scopeExternalReferenceCode);
+			externalReferenceCode, itemScopeExternalReferenceCode, _language,
+			className);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

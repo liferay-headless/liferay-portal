@@ -202,8 +202,8 @@ public class ExportImportReportEntryLocalServiceImpl
 
 		if (type == ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE) {
 			return ExportImportReportEntryUtil.getMissingReferenceMessage(
-				classExternalReferenceCode, _language, modelNameLanguageKey,
-				String.valueOf(groupId));
+				classExternalReferenceCode, String.valueOf(groupId), _language,
+				modelNameLanguageKey);
 		}
 
 		return message;

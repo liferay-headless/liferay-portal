@@ -21,8 +21,9 @@ import com.liferay.staging.StagingGroupHelperUtil;
 public class ExportImportReportEntryUtil {
 
 	public static String getMissingReferenceMessage(
-		String classExternalReferenceCode, Language language,
-		String modelNameLanguageKey, String scopeExternalReferenceCode) {
+		String classExternalReferenceCode,
+		String itemScopeExternalReferenceCode, Language language,
+		String modelNameLanguageKey) {
 
 		return language.format(
 			LocaleUtil.US,
@@ -32,7 +33,7 @@ public class ExportImportReportEntryUtil {
 			new String[] {
 				GetterUtil.getString(modelNameLanguageKey, "<unknown>"),
 				GetterUtil.getString(classExternalReferenceCode, "<unknown>"),
-				scopeExternalReferenceCode
+				itemScopeExternalReferenceCode
 			});
 	}
 

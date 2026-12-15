@@ -108,7 +108,7 @@ public class LogUtil {
 
 	private static void _reportMissingReference(
 		String className, String externalReferenceCode, long groupId,
-		String scopeExternalReferenceCode) {
+		String itemScopeExternalReferenceCode) {
 
 		long companyId = CompanyThreadLocal.getCompanyId();
 		StagingGroupHelper stagingGroupHelper =
@@ -121,7 +121,7 @@ public class LogUtil {
 		else {
 			EmptyModelManagerUtil.reportMissingReference(
 				className, externalReferenceCode, groupId,
-				scopeExternalReferenceCode);
+				itemScopeExternalReferenceCode);
 		}
 	}
 
