@@ -103,6 +103,21 @@ public class DispatchTriggerServiceTest {
 
 		UserTestUtil.setUser(user);
 
+		// Company administrator changes JAVA_OPTS
+
+		try {
+			_dispatchTriggerService.updateDispatchTrigger(
+				dispatchTrigger.getDispatchTriggerId(),
+				UnicodePropertiesBuilder.put(
+					"JAVA_OPTS", "-Xmx2g"
+				).build(),
+				dispatchTrigger.getName());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustBeOmniadmin principalException) {
+		}
+
 		// Company administrator keeps JAVA_OPTS
 
 		dispatchTrigger = _dispatchTriggerService.updateDispatchTrigger(
@@ -122,21 +137,6 @@ public class DispatchTriggerServiceTest {
 			dispatchTaskSettingsUnicodeProperties.getProperty("JAVA_OPTS"));
 		Assert.assertEquals(
 			"value", dispatchTaskSettingsUnicodeProperties.getProperty("key"));
-
-		// Company administrator changes JAVA_OPTS
-
-		try {
-			_dispatchTriggerService.updateDispatchTrigger(
-				dispatchTrigger.getDispatchTriggerId(),
-				UnicodePropertiesBuilder.put(
-					"JAVA_OPTS", "-Xmx2g"
-				).build(),
-				dispatchTrigger.getName());
-
-			Assert.fail();
-		}
-		catch (PrincipalException.MustBeOmniadmin principalException) {
-		}
 
 		// Omniadmin changes JAVA_OPTS
 
