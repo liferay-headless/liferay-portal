@@ -6,8 +6,10 @@
 package com.liferay.batch.engine.service.impl;
 
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
+import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.base.BatchEngineImportTaskServiceBaseImpl;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.change.tracking.CTAware;
@@ -15,7 +17,9 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.InputStream;
 import java.io.Serializable;
@@ -49,7 +53,7 @@ public class BatchEngineImportTaskServiceImpl
 			String taskItemDelegateName)
 		throws PortalException {
 
-		_checkPermission(companyId, userId);
+		_checkPermission(companyId, parameters, userId);
 
 		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
 			externalReferenceCode, companyId, userId, batchSize, callbackURL,
@@ -68,7 +72,7 @@ public class BatchEngineImportTaskServiceImpl
 			BatchEngineTaskItemDelegate<?> batchEngineTaskItemDelegate)
 		throws PortalException {
 
-		_checkPermission(companyId, userId);
+		_checkPermission(companyId, parameters, userId);
 
 		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
 			externalReferenceCode, companyId, userId, batchSize, callbackURL,
@@ -177,7 +181,8 @@ public class BatchEngineImportTaskServiceImpl
 		}
 	}
 
-	private void _checkPermission(long companyId, long userId)
+	private void _checkPermission(
+			long companyId, Map<String, Serializable> parameters, long userId)
 		throws PrincipalException {
 
 		_checkPermission(companyId);
@@ -186,6 +191,20 @@ public class BatchEngineImportTaskServiceImpl
 
 		if (userId != permissionChecker.getUserId()) {
 			throw new PrincipalException();
+		}
+
+		if ((parameters == null) ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			!StringUtil.equals(
+				MapUtil.getString(parameters, "importCreatorStrategy"),
+				BatchEngineImportTaskConstants.
+					IMPORT_CREATOR_STRATEGY_KEEP_CREATOR)) {
+
+			return;
+		}
+
+		if (!permissionChecker.isCompanyAdmin(companyId)) {
+			throw new PrincipalException.MustBeCompanyAdmin(permissionChecker);
 		}
 	}
 
