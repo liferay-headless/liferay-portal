@@ -41,21 +41,28 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.StagedModel;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.RepositoryLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.DateTestUtil;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
@@ -567,6 +574,26 @@ public class FileEntryStagedModelDataHandlerTest
 	}
 
 	@Test
+	public void testImportFileEntryWithPerformDirectBinaryImport()
+		throws Exception {
+
+		_company = CompanyTestUtil.addCompany();
+
+		User user = UserTestUtil.getAdminUser(_company.getCompanyId());
+
+		Assert.assertNull(
+			_importFileEntryWithPerformDirectBinaryImport(
+				GroupTestUtil.addGroup(
+					_company.getCompanyId(), user.getUserId(),
+					GroupConstants.DEFAULT_PARENT_GROUP_ID),
+				user.getUserId()));
+
+		Assert.assertNotNull(
+			_importFileEntryWithPerformDirectBinaryImport(
+				stagingGroup, TestPropsValues.getUserId()));
+	}
+
+	@Test
 	public void testsExportImportNondefaultRepository() throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -947,8 +974,59 @@ public class FileEntryStagedModelDataHandlerTest
 		return _dlAppLocalService.getFileEntry(fileEntry.getFileEntryId());
 	}
 
+	private DLFileEntry _importFileEntryWithPerformDirectBinaryImport(
+			Group group, long userId)
+		throws Exception {
+
+		FileEntry fileEntry = null;
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					group.getCompanyId())) {
+
+			fileEntry = _dlAppLocalService.addFileEntry(
+				null, userId, group.getGroupId(),
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+				TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+				ServiceContextTestUtil.getServiceContext(
+					group.getGroupId(), userId));
+
+			initExport(group);
+
+			_setPerformDirectBinaryImport();
+
+			StagedModelDataHandlerUtil.exportStagedModel(
+				portletDataContext, fileEntry);
+		}
+
+		try (SafeCloseable safeCloseable = initImportWithSafeCloseable(
+				group, liveGroup)) {
+
+			_setPerformDirectBinaryImport();
+
+			StagedModelDataHandlerUtil.importStagedModel(
+				portletDataContext, readExportedStagedModel(fileEntry));
+		}
+
+		return _dlFileEntryLocalService.fetchDLFileEntryByUuidAndGroupId(
+			fileEntry.getUuid(), liveGroup.getGroupId());
+	}
+
+	private void _setPerformDirectBinaryImport() {
+		Map<String, String[]> parameterMap =
+			portletDataContext.getParameterMap();
+
+		parameterMap.put(
+			PortletDataHandlerKeys.PERFORM_DIRECT_BINARY_IMPORT,
+			new String[] {Boolean.TRUE.toString()});
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		FileEntryStagedModelDataHandlerTest.class);
+
+	@DeleteAfterTestRun
+	private Company _company;
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
