@@ -8,7 +8,7 @@ package com.liferay.batch.engine.exception;
 import com.liferay.portal.kernel.exception.PortalException;
 
 /**
- * @author Shuyang Zhou
+ * @author Carlos Correa
  */
 public class BatchEngineImportTaskLimitException extends PortalException {
 
