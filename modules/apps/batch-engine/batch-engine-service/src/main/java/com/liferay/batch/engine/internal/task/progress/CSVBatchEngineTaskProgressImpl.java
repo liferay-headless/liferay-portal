@@ -5,14 +5,15 @@
 
 package com.liferay.batch.engine.internal.task.progress;
 
+import com.liferay.batch.engine.internal.util.ReaderUtil;
 import com.liferay.batch.engine.internal.util.ZipInputStreamUtil;
-import com.liferay.petra.io.unsync.UnsyncBufferedReader;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
 
 /**
  * @author Matija Petanjek
@@ -21,40 +22,16 @@ public class CSVBatchEngineTaskProgressImpl implements BatchEngineTaskProgress {
 
 	@Override
 	public int getTotalItemsCount(InputStream inputStream) {
-		int totalItemsCount = 0;
+		try (Reader reader = new InputStreamReader(
+				ZipInputStreamUtil.asZipInputStream(inputStream))) {
 
-		UnsyncBufferedReader unsyncBufferedReader = null;
-
-		try {
-			unsyncBufferedReader = new UnsyncBufferedReader(
-				new InputStreamReader(
-					ZipInputStreamUtil.asZipInputStream(inputStream)));
-
-			if (unsyncBufferedReader.readLine() == null) {
-				return totalItemsCount;
-			}
-
-			while (unsyncBufferedReader.readLine() != null) {
-				totalItemsCount++;
-			}
+			return Math.max(ReaderUtil.getLinesCount(reader) - 1, 0);
 		}
 		catch (IOException ioException) {
 			_log.error("Unable to get total items count", ioException);
 
-			totalItemsCount = 0;
+			return 0;
 		}
-		finally {
-			try {
-				if (unsyncBufferedReader != null) {
-					unsyncBufferedReader.close();
-				}
-			}
-			catch (IOException ioException) {
-				_log.error(ioException);
-			}
-		}
-
-		return totalItemsCount;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
