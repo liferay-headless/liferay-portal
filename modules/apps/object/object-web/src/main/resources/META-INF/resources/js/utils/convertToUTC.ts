@@ -14,17 +14,22 @@ export function convertToUTC(value: string | undefined) {
 
 	const date = new Date(value);
 
-	const dateInUTCFormat =
-		date.getFullYear() +
-		'-' +
-		`0${date.getMonth() + 1}`.slice(-2) +
-		'-' +
-		`0${date.getDate()}`.slice(-2) +
-		'T' +
-		`0${date.getHours()}`.slice(-2) +
-		':' +
-		`0${date.getMinutes()}`.slice(-2) +
-		'Z';
+	if (isNaN(date.getTime())) {
+		return value;
+	}
 
-	return dateInUTCFormat;
+	const offsetAt = (instant: Date) =>
+		toUserTimeZoneDate(instant).getTime() - instant.getTime();
+
+	const firstGuess = new Date(date.getTime() - offsetAt(date));
+
+	return new Date(date.getTime() - offsetAt(firstGuess)).toISOString();
+}
+
+function toUserTimeZoneDate(date: Date) {
+	return new Date(
+		date.toLocaleString('en-US', {
+			timeZone: Liferay.ThemeDisplay.getTimeZone(),
+		})
+	);
 }

@@ -94,19 +94,9 @@ export default function ScheduleContainer({
 		{
 			checkboxLabel: Liferay.Language.get('never-expire'),
 			customValidation: (date: string) => {
-				const inputDateTime = new Date(date);
+				const utcDate = convertToUTC(date);
 
-				const languageId = Liferay.ThemeDisplay.getBCP47LanguageId();
-
-				const timeZone = Liferay.ThemeDisplay.getTimeZone();
-
-				const timeZoneDateTime = new Date(
-					new Date().toLocaleString(languageId, {
-						timeZone,
-					})
-				);
-
-				if (timeZoneDateTime >= inputDateTime) {
+				if (utcDate && new Date() >= new Date(utcDate)) {
 					return Liferay.Language.get(
 						'the-date-entered-is-in-the-past'
 					);

@@ -163,7 +163,7 @@ public class ObjectEntryInfoItemFieldValuesUpdater
 
 				DateFormat dateFormat =
 					DateFormatFactoryUtil.getSimpleDateFormat(
-						"yyyy-MM-dd HH:mm");
+						"yyyy-MM-dd HH:mm", themeDisplay.getTimeZone());
 
 				dtoObjectEntry.setDisplayDate(
 					() -> {

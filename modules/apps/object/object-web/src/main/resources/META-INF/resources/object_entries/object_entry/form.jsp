@@ -159,18 +159,16 @@ if (ParamUtil.getBoolean(request, "showHeader", true)) {
 
 			const date = new Date(value);
 
-			return (
-				String(date.getFullYear()) +
-				'-' +
-				String(date.getMonth() + 1).padStart(2, '0') +
-				'-' +
-				String(date.getDate()).padStart(2, '0') +
-				'T' +
-				String(date.getHours()).padStart(2, '0') +
-				':' +
-				String(date.getMinutes()).padStart(2, '0') +
-				'Z'
-			);
+			if (isNaN(date.getTime())) {
+				return value;
+			}
+
+			const offsetAt = (instant) =>
+				toUserTimeZoneDate(instant).getTime() - instant.getTime();
+
+			const firstGuess = new Date(date.getTime() - offsetAt(date));
+
+			return new Date(date.getTime() - offsetAt(firstGuess)).toISOString();
 		}
 
 		function <portlet:namespace />getValues(fields) {
@@ -224,17 +222,15 @@ if (ParamUtil.getBoolean(request, "showHeader", true)) {
 				return false;
 			}
 
-			const inputDateTime = new Date(date.replace(/Z$/, ''));
+			return new Date() >= new Date(date);
+		}
 
-			const languageId = Liferay.ThemeDisplay.getBCP47LanguageId();
-
-			const timeZone = Liferay.ThemeDisplay.getTimeZone();
-
-			const timeZoneDateTime = new Date(
-				new Date().toLocaleString(languageId, {timeZone})
+		function toUserTimeZoneDate(date) {
+			return new Date(
+				date.toLocaleString('en-US', {
+					timeZone: Liferay.ThemeDisplay.getTimeZone(),
+				})
 			);
-
-			return timeZoneDateTime >= inputDateTime;
 		}
 
 		Liferay.provide(window, '<portlet:namespace />submitObjectEntry', () => {

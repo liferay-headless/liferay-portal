@@ -74,9 +74,6 @@ public class ObjectEntryInfoItemCreator
 				_objectDefinitionLocalService.getObjectDefinition(
 					_objectDefinitionId);
 
-			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-				"yyyy-MM-dd HH:mm");
-
 			ObjectEntryManager objectEntryManager =
 				_objectEntryManagerRegistry.getObjectEntryManager(
 					objectDefinition.getCompanyId(),
@@ -89,6 +86,9 @@ public class ObjectEntryInfoItemCreator
 
 			Map<String, Object> curProperties = _getProperties(
 				infoItemFieldValues, objectDefinition, themeDisplay);
+
+			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
+				"yyyy-MM-dd HH:mm", themeDisplay.getTimeZone());
 
 			DTOConverterContext dtoConverterContext =
 				new DefaultDTOConverterContext(
