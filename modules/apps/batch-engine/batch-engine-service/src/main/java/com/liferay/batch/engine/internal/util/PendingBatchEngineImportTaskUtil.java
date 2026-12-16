@@ -10,8 +10,8 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Carlos Correa
@@ -48,9 +48,7 @@ public class PendingBatchEngineImportTaskUtil {
 	}
 
 	public static void add(long batchEngineImportTaskId, long userId) {
-		synchronized (_userIds) {
-			_userIds.put(String.valueOf(batchEngineImportTaskId), userId);
-		}
+		_userIds.put(String.valueOf(batchEngineImportTaskId), userId);
 	}
 
 	public static void remove(long batchEngineImportTaskId) {
@@ -58,21 +56,21 @@ public class PendingBatchEngineImportTaskUtil {
 	}
 
 	public static void remove(String tempKey) {
-		synchronized (_userIds) {
-			_userIds.remove(tempKey);
-		}
+		_userIds.remove(tempKey);
 	}
 
 	public static void replace(long batchEngineImportTaskId, String tempKey) {
-		synchronized (_userIds) {
-			Long userId = _userIds.remove(tempKey);
+		Long userId = _userIds.get(tempKey);
 
-			if (userId != null) {
-				_userIds.put(String.valueOf(batchEngineImportTaskId), userId);
-			}
+		if (userId == null) {
+			return;
 		}
+
+		_userIds.put(String.valueOf(batchEngineImportTaskId), userId);
+
+		_userIds.remove(tempKey);
 	}
 
-	private static final Map<String, Long> _userIds = new HashMap<>();
+	private static final Map<String, Long> _userIds = new ConcurrentHashMap<>();
 
 }
