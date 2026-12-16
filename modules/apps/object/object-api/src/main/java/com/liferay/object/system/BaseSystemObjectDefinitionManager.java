@@ -5,14 +5,19 @@
 
 package com.liferay.object.system;
 
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -47,6 +52,11 @@ public abstract class BaseSystemObjectDefinitionManager
 
 		ModelResourcePermission<ObjectEntry> modelResourcePermission =
 			objectEntryService.getModelResourcePermission(objectDefinitionId);
+
+		if (modelResourcePermission == null) {
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, getModelClassName(), primaryKey, actionId);
+		}
 
 		modelResourcePermission.check(permissionChecker, primaryKey, actionId);
 	}
@@ -115,6 +125,15 @@ public abstract class BaseSystemObjectDefinitionManager
 
 		if (baseModel != null) {
 			long primaryKey = (long)baseModel.getPrimaryKeyObj();
+
+			ObjectDefinition objectDefinition =
+				ObjectDefinitionLocalServiceUtil.getObjectDefinitionByClassName(
+					companyId, getModelClassName());
+
+			checkModelResourcePermission(
+				objectDefinition.getObjectDefinitionId(),
+				PermissionThreadLocal.getPermissionChecker(), primaryKey,
+				ActionKeys.UPDATE);
 
 			updateBaseModel(primaryKey, user, values);
 

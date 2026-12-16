@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -63,6 +64,21 @@ public class CommerceOrderNoteSystemObjectDefinitionManager
 			OrderNote.class.getName(), orderNote, user, values);
 
 		return orderNote.getId();
+	}
+
+	@Override
+	public void checkModelResourcePermission(
+			long objectDefinitionId, PermissionChecker permissionChecker,
+			long primaryKey, String actionId)
+		throws PortalException {
+
+		if (!hasModelResourcePermission(
+				objectDefinitionId, permissionChecker, primaryKey, actionId)) {
+
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, CommerceOrderNote.class.getName(),
+				primaryKey, actionId);
+		}
 	}
 
 	@Override

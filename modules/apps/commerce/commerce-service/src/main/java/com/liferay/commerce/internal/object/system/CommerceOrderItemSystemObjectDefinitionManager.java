@@ -69,6 +69,20 @@ public class CommerceOrderItemSystemObjectDefinitionManager
 	}
 
 	@Override
+	public void checkModelResourcePermission(
+			long objectDefinitionId, PermissionChecker permissionChecker,
+			long primaryKey, String actionId)
+		throws PortalException {
+
+		CommerceOrderItem commerceOrderItem =
+			_commerceOrderItemLocalService.getCommerceOrderItem(primaryKey);
+
+		_commerceOrderModelResourcePermission.check(
+			permissionChecker, commerceOrderItem.getCommerceOrderId(),
+			actionId);
+	}
+
+	@Override
 	public BaseModel<?> deleteBaseModel(BaseModel<?> baseModel)
 		throws PortalException {
 
