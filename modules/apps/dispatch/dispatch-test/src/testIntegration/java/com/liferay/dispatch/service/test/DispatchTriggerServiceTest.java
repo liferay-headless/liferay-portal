@@ -52,19 +52,7 @@ public class DispatchTriggerServiceTest {
 
 		UserTestUtil.setUser(user);
 
-		try {
-			_dispatchTriggerService.addDispatchTrigger(
-				null, user.getUserId(),
-				TestDispatchTaskExecutor.DISPATCH_TASK_EXECUTOR_TYPE_TEST,
-				UnicodePropertiesBuilder.put(
-					"JAVA_OPTS", RandomTestUtil.randomString()
-				).build(),
-				RandomTestUtil.randomString());
-
-			Assert.fail();
-		}
-		catch (PrincipalException.MustBeOmniadmin principalException) {
-		}
+		// Company administrator does not set JAVA_OPTS
 
 		DispatchTrigger dispatchTrigger =
 			_dispatchTriggerService.addDispatchTrigger(
@@ -80,6 +68,22 @@ public class DispatchTriggerServiceTest {
 
 		Assert.assertEquals(
 			"value", dispatchTaskSettingsUnicodeProperties.getProperty("key"));
+
+		// Company administrator sets JAVA_OPTS
+
+		try {
+			_dispatchTriggerService.addDispatchTrigger(
+				null, user.getUserId(),
+				TestDispatchTaskExecutor.DISPATCH_TASK_EXECUTOR_TYPE_TEST,
+				UnicodePropertiesBuilder.put(
+					"JAVA_OPTS", RandomTestUtil.randomString()
+				).build(),
+				RandomTestUtil.randomString());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustBeOmniadmin principalException) {
+		}
 	}
 
 	@Test
