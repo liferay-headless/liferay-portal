@@ -6,13 +6,18 @@
 package com.liferay.object.internal.system.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
+import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.test.util.BaseSystemObjectDefinitionManagerTestCase;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -20,6 +25,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.List;
@@ -56,6 +62,27 @@ public class AddressSystemObjectDefinitionManagerTest
 	@Override
 	public void tearDown() throws Exception {
 		super.tearDown();
+	}
+
+	@Test
+	public void testCheckModelResourcePermission() throws Exception {
+		User user = TestPropsValues.getUser();
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.getObjectDefinitionByClassName(
+				user.getCompanyId(), Address.class.getName());
+
+		long addressId = RandomTestUtil.randomLong();
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", user.getUserId(), " must have UPDATE permission for ",
+				Address.class.getName(), " ", addressId),
+			() -> systemObjectDefinitionManager.checkModelResourcePermission(
+				objectDefinition.getObjectDefinitionId(),
+				_permissionCheckerFactory.create(user), addressId,
+				ActionKeys.UPDATE));
 	}
 
 	@Test
@@ -192,5 +219,11 @@ public class AddressSystemObjectDefinitionManagerTest
 	protected String getSystemObjectDefinitionResourceName() {
 		return Address.class.getName();
 	}
+
+	@Inject
+	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Inject
+	private PermissionCheckerFactory _permissionCheckerFactory;
 
 }
