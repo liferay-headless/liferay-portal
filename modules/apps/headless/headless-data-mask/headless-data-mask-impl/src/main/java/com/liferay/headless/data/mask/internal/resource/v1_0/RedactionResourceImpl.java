@@ -8,8 +8,15 @@ package com.liferay.headless.data.mask.internal.resource.v1_0;
 import com.liferay.headless.data.mask.dto.v1_0.Redaction;
 import com.liferay.headless.data.mask.internal.engine.RedactUtil;
 import com.liferay.headless.data.mask.resource.v1_0.RedactionResource;
+import com.liferay.object.constants.ObjectActionKeys;
+import com.liferay.object.definition.security.permission.resource.ObjectDefinitionPortletResourcePermissionRegistryUtil;
+import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ServiceScope;
 
 /**
@@ -23,10 +30,24 @@ public class RedactionResourceImpl extends BaseRedactionResourceImpl {
 
 	@Override
 	public Redaction getRedaction(
-		String detectionRegex, String replacementRegex, String replacementValue,
-		String text) {
+			String detectionRegex, String replacementRegex,
+			String replacementValue, String text)
+		throws Exception {
 
 		Redaction redaction = new Redaction();
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.
+				getObjectDefinitionByExternalReferenceCode(
+					"L_DATA_MASK", contextCompany.getCompanyId());
+
+		PortletResourcePermission portletResourcePermission =
+			ObjectDefinitionPortletResourcePermissionRegistryUtil.getService(
+				objectDefinition.getResourceName());
+
+		portletResourcePermission.check(
+			PermissionThreadLocal.getPermissionChecker(), 0,
+			ObjectActionKeys.ADD_OBJECT_ENTRY);
 
 		try {
 			String output = RedactUtil.redactWithoutCaching(
@@ -41,5 +62,8 @@ public class RedactionResourceImpl extends BaseRedactionResourceImpl {
 
 		return redaction;
 	}
+
+	@Reference
+	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 }
