@@ -105,6 +105,10 @@ describe('ScheduleContainer component', () => {
 	});
 
 	it('displays error for past expiration date', async () => {
+		jest.mocked(Liferay.ThemeDisplay.getBCP47LanguageId).mockReturnValue(
+			'pt-BR'
+		);
+
 		const {container} = renderScheduleContainer({
 			displayDate: {
 				value: '',

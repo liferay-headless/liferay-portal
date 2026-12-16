@@ -259,6 +259,7 @@ import java.sql.Timestamp;
 
 import java.text.DateFormat;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -3505,8 +3506,6 @@ public class DefaultObjectEntryManagerImplTest
 			ChronoUnit.MINUTES
 		);
 
-		Timestamp timestamp = Timestamp.valueOf(localDateTime);
-
 		User user = UserTestUtil.addOmniadminUser();
 
 		user.setTimeZoneId("America/Sao_Paulo");
@@ -3532,29 +3531,15 @@ public class DefaultObjectEntryManagerImplTest
 			},
 			ObjectDefinitionConstants.SCOPE_COMPANY);
 
-		assertEquals(
-			objectEntry2,
-			new ObjectEntry() {
-				{
-					setDisplayDate(timestamp);
-					setExpirationDate(timestamp);
-					setReviewDate(timestamp);
-				}
-			});
-
-		Assert.assertNotEquals(
-			objectEntry2,
-			new ObjectEntry() {
-				{
-					setDisplayDate(zonedTimestamp);
-					setExpirationDate(zonedTimestamp);
-					setReviewDate(zonedTimestamp);
-				}
-			});
+		Assert.assertEquals(zonedTimestamp, objectEntry2.getDisplayDate());
+		Assert.assertEquals(zonedTimestamp, objectEntry2.getExpirationDate());
+		Assert.assertEquals(zonedTimestamp, objectEntry2.getReviewDate());
 
 		_userLocalService.deleteUser(user);
 
 		// User UTC Timezone
+
+		Timestamp timestamp = Timestamp.valueOf(localDateTime);
 
 		ObjectEntry objectEntry1 = _defaultObjectEntryManager.addObjectEntry(
 			_simpleDTOConverterContext, objectDefinition,
@@ -9760,6 +9745,53 @@ public class DefaultObjectEntryManagerImplTest
 				_defaultObjectEntryManager.restoreObjectEntryByVersion(
 					dtoConverterContext, objectEntryExternalReferenceCode,
 					_objectDefinition4, _group.getGroupKey(), 1));
+
+		// User time zone other than UTC
+
+		User user = UserTestUtil.addOmniadminUser();
+
+		user.setTimeZoneId("America/Sao_Paulo");
+
+		user = _userLocalService.updateUser(user);
+
+		Instant instant = Instant.now(
+		).minus(
+			1, ChronoUnit.DAYS
+		).truncatedTo(
+			ChronoUnit.SECONDS
+		);
+		DTOConverterContext userDTOConverterContext =
+			_createDTOConverterContext(user);
+
+		ObjectEntry objectEntry4 = _defaultObjectEntryManager.addObjectEntry(
+			userDTOConverterContext, _objectDefinition1,
+			new ObjectEntry() {
+				{
+					setDisplayDate(Date.from(instant));
+				}
+			},
+			ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		_defaultObjectEntryManager.updateObjectEntry(
+			userDTOConverterContext, _objectDefinition1, objectEntry4.getId(),
+			new ObjectEntry() {
+				{
+					setDisplayDate(new Date());
+				}
+			});
+
+		_defaultObjectEntryManager.restoreObjectEntryByVersion(
+			userDTOConverterContext, objectEntry4.getExternalReferenceCode(),
+			_objectDefinition1, null, 1);
+
+		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry =
+			_objectEntryLocalService.getObjectEntry(objectEntry4.getId());
+
+		Date displayDate = serviceBuilderObjectEntry.getDisplayDate();
+
+		Assert.assertEquals(instant, displayDate.toInstant());
+
+		_userLocalService.deleteUser(user);
 	}
 
 	@FeatureFlag("LPD-116183")

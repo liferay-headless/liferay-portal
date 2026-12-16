@@ -7,11 +7,22 @@ import '@testing-library/jest-dom';
 
 import {convertToUTC} from '../../utils/convertToUTC';
 
-const localDate = '2025-05-14 17:37';
-const utcDate = '2025-05-14T17:37Z';
-
 describe('convertToUTC', () => {
-	it('receives a Local date and returns it in UTC format', () => {
-		expect(convertToUTC(localDate)).toStrictEqual(utcDate);
+	const originalGetTimeZone = Liferay.ThemeDisplay.getTimeZone;
+
+	afterEach(() => {
+		Liferay.ThemeDisplay.getTimeZone = originalGetTimeZone;
+	});
+
+	it('receives a date and returns it in UTC', () => {
+		Liferay.ThemeDisplay.getTimeZone = () => 'America/Sao_Paulo';
+
+		expect(convertToUTC('2025-05-14 17:37')).toStrictEqual(
+			'2025-05-14T20:37:00.000Z'
+		);
+	});
+
+	it('returns an incomplete date as it is', () => {
+		expect(convertToUTC('2025-05-14 1')).toStrictEqual('2025-05-14 1');
 	});
 });

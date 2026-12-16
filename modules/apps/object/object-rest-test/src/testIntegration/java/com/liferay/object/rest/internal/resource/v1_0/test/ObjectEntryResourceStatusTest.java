@@ -96,11 +96,14 @@ public class ObjectEntryResourceStatusTest
 			endpoint, Http.Method.PATCH);
 
 		Assert.assertEquals(
-			_toDateString(displayDate), jsonObject.get("displayDate"));
+			_toInstant(displayDate),
+			Instant.parse(jsonObject.getString("displayDate")));
 		Assert.assertEquals(
-			_toDateString(expirationDate), jsonObject.get("expirationDate"));
+			_toInstant(expirationDate),
+			Instant.parse(jsonObject.getString("expirationDate")));
 		Assert.assertEquals(
-			_toDateString(reviewDate), jsonObject.get("reviewDate"));
+			_toInstant(reviewDate),
+			Instant.parse(jsonObject.getString("reviewDate")));
 
 		jsonObject = HTTPTestUtil.invokeToJSONObject(
 			JSONUtil.put(
@@ -232,10 +235,10 @@ public class ObjectEntryResourceStatusTest
 			));
 	}
 
-	private String _toDateString(Date date) {
+	private Instant _toInstant(Date date) {
 		Instant instant = date.toInstant();
 
-		return String.valueOf(instant.truncatedTo(ChronoUnit.MINUTES));
+		return instant.truncatedTo(ChronoUnit.SECONDS);
 	}
 
 }

@@ -1489,7 +1489,7 @@ cmsTest.describe('Manage object entries schedule properties', () => {
 				'reviewDate',
 			]) {
 				expect(objectEntryRequestPayload[fieldName]).toMatch(
-					/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/
+					/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{3})?)?Z$/
 				);
 			}
 
@@ -1637,6 +1637,68 @@ cmsTest.describe('Manage object entries schedule properties', () => {
 			).not.toBeVisible();
 		}
 	);
+
+	cmsTest.describe('with a time zone other than UTC', () => {
+		cmsTest.use({timezoneId: 'UTC'});
+
+		cmsTest.beforeEach(async ({accountSettingsPage}) => {
+			await accountSettingsPage.goToDisplaySettings();
+
+			await accountSettingsPage.setTimeZone('America/Sao_Paulo');
+		});
+
+		cmsTest(
+			'can publish an object entry without changing its expirationDate and reviewDate',
+			{tag: '@LPD-122519'},
+			async ({apiHelpers, page, viewObjectEntriesPage}) => {
+				const applicationName =
+					'c/' + _objectDefinition.name.toLowerCase() + 's';
+
+				// Create object entry with expiration and review dates
+
+				const date = new Date();
+
+				date.setDate(date.getDate() + 1);
+				date.setSeconds(0, 0);
+
+				const scheduleDate = date.toISOString();
+
+				const objectEntry =
+					await apiHelpers.objectEntry.postObjectEntry(
+						{
+							expirationDate: scheduleDate,
+							reviewDate: scheduleDate,
+						},
+						applicationName
+					);
+
+				// Publish object entry without changing its dates
+
+				await viewObjectEntriesPage.goto(_objectDefinition.className);
+
+				await page
+					.getByRole('link', {name: String(objectEntry.id)})
+					.click();
+
+				await viewObjectEntriesPage.choosePublicationOption('publish');
+
+				await waitForAlert(page);
+
+				// Verify that the expiration and review dates are unchanged
+
+				const {expirationDate, reviewDate} =
+					await apiHelpers.objectEntry.getObjectEntryById(
+						applicationName,
+						String(objectEntry.id)
+					);
+
+				expect(new Date(expirationDate).toISOString()).toBe(
+					scheduleDate
+				);
+				expect(new Date(reviewDate).toISOString()).toBe(scheduleDate);
+			}
+		);
+	});
 });
 
 test.describe('can use bulk on object entries', () => {

@@ -10,6 +10,7 @@ import com.liferay.info.exception.InfoFormValidationException;
 import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.field.RelatedInfoFieldValue;
+import com.liferay.info.field.type.DateTimeInfoFieldType;
 import com.liferay.info.field.type.RelationshipInfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.info.item.InfoItemFieldValues;
@@ -46,6 +47,7 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -54,6 +56,7 @@ import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -62,7 +65,13 @@ import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
 import java.io.Serializable;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.Assert;
@@ -90,6 +99,8 @@ public class ObjectEntryInfoItemCreatorTest
 			WorkflowConstants.STATUS_APPROVED);
 
 		assertObjectEntryValues(name1, name2);
+
+		_testCreateFromInfoItemFieldValuesWithDisplayDate();
 	}
 
 	@Test
@@ -441,6 +452,59 @@ public class ObjectEntryInfoItemCreatorTest
 			false);
 	}
 
+	private void _testCreateFromInfoItemFieldValuesWithDisplayDate()
+		throws Exception {
+
+		_user = UserTestUtil.addUser();
+
+		_user.setTimeZoneId("America/Sao_Paulo");
+
+		_user = _userLocalService.updateUser(_user);
+
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
+
+		themeDisplay.setTimeZone(_user.getTimeZone());
+		themeDisplay.setUser(_user);
+
+		InfoItemCreator<ObjectEntry> infoItemCreator =
+			infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemCreator.class, objectDefinition2.getClassName());
+		Instant instant = Instant.now(
+		).minus(
+			1, ChronoUnit.DAYS
+		).truncatedTo(
+			ChronoUnit.MINUTES
+		);
+
+		objectEntry2 = infoItemCreator.createFromInfoItemFieldValues(
+			0,
+			InfoItemFieldValues.builder(
+			).infoFieldValue(
+				new InfoFieldValue<>(
+					InfoField.builder(
+					).infoFieldType(
+						DateTimeInfoFieldType.INSTANCE
+					).namespace(
+						ObjectField.class.getSimpleName()
+					).name(
+						"displayDate"
+					).build(),
+					LocalDateTime.ofInstant(
+						instant, ZoneId.of(_user.getTimeZoneId())))
+			).build(),
+			WorkflowConstants.STATUS_APPROVED);
+
+		objectEntry2 = objectEntryLocalService.getObjectEntry(
+			objectEntry2.getObjectEntryId());
+
+		Date displayDate = objectEntry2.getDisplayDate();
+
+		Assert.assertEquals(instant, displayDate.toInstant());
+	}
+
 	@DeleteAfterTestRun
 	private Company _company;
 
@@ -471,5 +535,8 @@ public class ObjectEntryInfoItemCreatorTest
 
 	@DeleteAfterTestRun
 	private User _user;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
