@@ -14,6 +14,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import com.liferay.batch.engine.BatchEngineTaskContentType;
 import com.liferay.batch.engine.configuration.BatchEngineTaskCompanyConfiguration;
+import com.liferay.batch.engine.configuration.BatchEngineTaskConfiguration;
+import com.liferay.batch.engine.internal.io.LimitedReader;
 import com.liferay.batch.engine.internal.util.PasswordFieldUtil;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.petra.function.UnsafeFunction;
@@ -195,6 +197,14 @@ public class BatchEngineTaskContentSanitizer {
 		return name;
 	}
 
+	private int _getMaximumRecordSize() throws Exception {
+		BatchEngineTaskConfiguration batchEngineTaskConfiguration =
+			_configurationProvider.getSystemConfiguration(
+				BatchEngineTaskConfiguration.class);
+
+		return batchEngineTaskConfiguration.maximumRecordSize();
+	}
+
 	private Set<String> _getNestedPasswordFieldNames(String fieldName) {
 		Set<String> nestedPasswordFieldNames = new HashSet<>();
 
@@ -274,20 +284,22 @@ public class BatchEngineTaskContentSanitizer {
 			enclosingCharacter.charAt(0)
 		).build();
 
-		try (CSVParser csvParser = CSVParser.parse(
-				new InputStreamReader(
-					BOMInputStream.builder(
-					).setByteOrderMarks(
-						ByteOrderMark.UTF_8, ByteOrderMark.UTF_16LE,
-						ByteOrderMark.UTF_16BE, ByteOrderMark.UTF_32LE,
-						ByteOrderMark.UTF_32BE
-					).setInputStream(
-						inputStream
-					).setInclude(
-						false
-					).get(),
-					StandardCharsets.UTF_8),
-				csvFormat);
+		LimitedReader limitedReader = new LimitedReader(
+			_getMaximumRecordSize(),
+			new InputStreamReader(
+				BOMInputStream.builder(
+				).setByteOrderMarks(
+					ByteOrderMark.UTF_8, ByteOrderMark.UTF_16LE,
+					ByteOrderMark.UTF_16BE, ByteOrderMark.UTF_32LE,
+					ByteOrderMark.UTF_32BE
+				).setInputStream(
+					inputStream
+				).setInclude(
+					false
+				).get(),
+				StandardCharsets.UTF_8));
+
+		try (CSVParser csvParser = CSVParser.parse(limitedReader, csvFormat);
 			CSVPrinter csvPrinter = new CSVPrinter(
 				new OutputStreamWriter(outputStream, StandardCharsets.UTF_8),
 				csvFormat)) {
@@ -302,6 +314,8 @@ public class BatchEngineTaskContentSanitizer {
 
 				if (iterator.hasNext()) {
 					CSVRecord csvRecord = iterator.next();
+
+					limitedReader.resetLimit();
 
 					headers = csvRecord.toList();
 
@@ -328,6 +342,8 @@ public class BatchEngineTaskContentSanitizer {
 
 			while (iterator.hasNext()) {
 				CSVRecord csvRecord = iterator.next();
+
+				limitedReader.resetLimit();
 
 				List<String> values = csvRecord.toList();
 
@@ -373,14 +389,19 @@ public class BatchEngineTaskContentSanitizer {
 			InputStream inputStream, OutputStream outputStream)
 		throws Exception {
 
+		LimitedReader limitedReader = new LimitedReader(
+			_getMaximumRecordSize(), new InputStreamReader(inputStream));
+
 		try (UnsyncBufferedReader unsyncBufferedReader =
-				new UnsyncBufferedReader(new InputStreamReader(inputStream));
+				new UnsyncBufferedReader(limitedReader);
 			Writer writer = new OutputStreamWriter(
 				outputStream, StandardCharsets.UTF_8)) {
 
 			String line = null;
 
 			while ((line = unsyncBufferedReader.readLine()) != null) {
+				limitedReader.resetLimit();
+
 				if (!Validator.isBlank(line)) {
 					line = _objectMapper.writeValueAsString(
 						_sanitizeJsonNode(_objectMapper.readTree(line)));

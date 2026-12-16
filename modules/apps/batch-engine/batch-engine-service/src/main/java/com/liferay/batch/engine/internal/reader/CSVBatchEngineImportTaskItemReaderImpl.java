@@ -5,6 +5,7 @@
 
 package com.liferay.batch.engine.internal.reader;
 
+import com.liferay.batch.engine.internal.io.LimitedReader;
 import com.liferay.petra.io.unsync.UnsyncBufferedReader;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.CSVUtil;
@@ -36,7 +37,7 @@ public class CSVBatchEngineImportTaskItemReaderImpl
 	implements BatchEngineImportTaskItemReader {
 
 	public CSVBatchEngineImportTaskItemReaderImpl(
-			String delimiter, InputStream inputStream,
+			String delimiter, InputStream inputStream, int maximumRecordSize,
 			Map<String, Serializable> parameters)
 		throws IOException {
 
@@ -45,7 +46,8 @@ public class CSVBatchEngineImportTaskItemReaderImpl
 		_enclosingCharacter = (String)parameters.getOrDefault(
 			"enclosingCharacter", StringPool.QUOTE);
 
-		_csvParser = CSVParser.parse(
+		_limitedReader = new LimitedReader(
+			maximumRecordSize,
 			new UnsyncBufferedReader(
 				new InputStreamReader(
 					BOMInputStream.builder(
@@ -58,7 +60,10 @@ public class CSVBatchEngineImportTaskItemReaderImpl
 					).setInclude(
 						false
 					).get(),
-					StandardCharsets.UTF_8)),
+					StandardCharsets.UTF_8)));
+
+		_csvParser = CSVParser.parse(
+			_limitedReader,
 			CSVFormat.Builder.create(
 			).setDelimiter(
 				_delimiter
@@ -92,6 +97,8 @@ public class CSVBatchEngineImportTaskItemReaderImpl
 
 		CSVRecord csvRecord = _iterator.next();
 
+		_limitedReader.resetLimit();
+
 		List<String> values = csvRecord.toList();
 
 		for (int i = 0; i < values.size(); i++) {
@@ -120,6 +127,8 @@ public class CSVBatchEngineImportTaskItemReaderImpl
 		if (containsHeaders) {
 			CSVRecord csvRecord = csvRecordIterator.next();
 
+			_limitedReader.resetLimit();
+
 			List<String> fieldNames = csvRecord.toList();
 
 			return fieldNames.toArray(new String[0]);
@@ -139,5 +148,6 @@ public class CSVBatchEngineImportTaskItemReaderImpl
 	private final String _enclosingCharacter;
 	private final String[] _fieldNames;
 	private final Iterator<CSVRecord> _iterator;
+	private final LimitedReader _limitedReader;
 
 }

@@ -36,7 +36,8 @@ public class BatchEngineImportTaskItemReaderBuilder {
 
 		if (_batchEngineTaskContentType == BatchEngineTaskContentType.CSV) {
 			return new CSVBatchEngineImportTaskItemReaderImpl(
-				_csvFileColumnDelimiter, _inputStream, _parameters);
+				_csvFileColumnDelimiter, _inputStream, _maximumRecordSize,
+				_parameters);
 		}
 
 		if ((_batchEngineTaskContentType == BatchEngineTaskContentType.JSON) ||
@@ -48,7 +49,7 @@ public class BatchEngineImportTaskItemReaderBuilder {
 
 		if (_batchEngineTaskContentType == BatchEngineTaskContentType.JSONL) {
 			return new JSONLBatchEngineImportTaskItemReaderImpl(
-				_fieldNames, _inputStream);
+				_fieldNames, _inputStream, _maximumRecordSize);
 		}
 
 		if ((_batchEngineTaskContentType == BatchEngineTaskContentType.XLS) ||
@@ -87,6 +88,14 @@ public class BatchEngineImportTaskItemReaderBuilder {
 		return this;
 	}
 
+	public BatchEngineImportTaskItemReaderBuilder maximumRecordSize(
+		int maximumRecordSize) {
+
+		_maximumRecordSize = maximumRecordSize;
+
+		return this;
+	}
+
 	public BatchEngineImportTaskItemReaderBuilder parameters(
 		Map<String, Serializable> parameters) {
 
@@ -99,6 +108,7 @@ public class BatchEngineImportTaskItemReaderBuilder {
 	private String _csvFileColumnDelimiter;
 	private List<String> _fieldNames;
 	private InputStream _inputStream;
+	private int _maximumRecordSize;
 	private Map<String, Serializable> _parameters;
 
 }

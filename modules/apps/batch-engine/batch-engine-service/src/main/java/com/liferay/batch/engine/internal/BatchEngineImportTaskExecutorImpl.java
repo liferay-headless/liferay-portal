@@ -18,11 +18,13 @@ import com.liferay.batch.engine.action.ImportTaskPostAction;
 import com.liferay.batch.engine.action.ImportTaskPreAction;
 import com.liferay.batch.engine.action.ItemReaderPostAction;
 import com.liferay.batch.engine.configuration.BatchEngineTaskCompanyConfiguration;
+import com.liferay.batch.engine.configuration.BatchEngineTaskConfiguration;
 import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
 import com.liferay.batch.engine.constants.DeleteStrategy;
 import com.liferay.batch.engine.context.ImportTaskContext;
 import com.liferay.batch.engine.exception.BatchEngineImportTaskExecutorException;
 import com.liferay.batch.engine.exception.handler.BatchEngineImportTaskExceptionHandler;
+import com.liferay.batch.engine.internal.exception.SizeLimitExceededException;
 import com.liferay.batch.engine.internal.reader.BatchEngineImportTaskItemReader;
 import com.liferay.batch.engine.internal.reader.BatchEngineImportTaskItemReaderBuilder;
 import com.liferay.batch.engine.internal.reader.BatchEngineImportTaskItemReaderUtil;
@@ -367,6 +369,8 @@ public class BatchEngineImportTaskExecutorImpl
 				ListUtil.fromCollection(fieldNameMapping.keySet())
 			).inputStream(
 				ZipInputStreamUtil.asZipInputStream(inputStream)
+			).maximumRecordSize(
+				_getMaximumRecordSize()
 			).parameters(
 				parameters
 			).build();
@@ -421,6 +425,14 @@ public class BatchEngineImportTaskExecutorImpl
 		}
 
 		return modelClassName + StringPool.POUND + key;
+	}
+
+	private int _getMaximumRecordSize() throws Exception {
+		BatchEngineTaskConfiguration batchEngineTaskConfiguration =
+			_configurationProvider.getSystemConfiguration(
+				BatchEngineTaskConfiguration.class);
+
+		return batchEngineTaskConfiguration.maximumRecordSize();
 	}
 
 	private Map<String, Serializable> _getParameters(
@@ -544,6 +556,9 @@ public class BatchEngineImportTaskExecutorImpl
 					processedItemsCount++;
 
 					ItemIndexThreadLocal.add(processedItemsCount);
+				}
+				catch (SizeLimitExceededException sizeLimitExceededException) {
+					throw sizeLimitExceededException;
 				}
 				catch (Exception exception) {
 					processedItemsCount++;

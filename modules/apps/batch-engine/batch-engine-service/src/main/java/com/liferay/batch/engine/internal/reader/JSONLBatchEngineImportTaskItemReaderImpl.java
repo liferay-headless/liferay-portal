@@ -8,6 +8,7 @@ package com.liferay.batch.engine.internal.reader;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import com.liferay.batch.engine.internal.io.LimitedReader;
 import com.liferay.petra.io.unsync.UnsyncBufferedReader;
 
 import java.io.IOException;
@@ -25,7 +26,8 @@ public class JSONLBatchEngineImportTaskItemReaderImpl
 	implements BatchEngineImportTaskItemReader {
 
 	public JSONLBatchEngineImportTaskItemReaderImpl(
-		List<String> includeFieldNames, InputStream inputStream) {
+		List<String> includeFieldNames, InputStream inputStream,
+		int maximumRecordSize) {
 
 		if (!includeFieldNames.isEmpty()) {
 			_fieldNameFilter = new FieldNameFilterFunction(includeFieldNames);
@@ -33,8 +35,10 @@ public class JSONLBatchEngineImportTaskItemReaderImpl
 
 		_inputStream = inputStream;
 
-		_unsyncBufferedReader = new UnsyncBufferedReader(
-			new InputStreamReader(_inputStream));
+		_limitedReader = new LimitedReader(
+			maximumRecordSize, new InputStreamReader(_inputStream));
+
+		_unsyncBufferedReader = new UnsyncBufferedReader(_limitedReader);
 	}
 
 	@Override
@@ -50,6 +54,8 @@ public class JSONLBatchEngineImportTaskItemReaderImpl
 			return null;
 		}
 
+		_limitedReader.resetLimit();
+
 		return _fieldNameFilter.apply(
 			_objectMapper.readValue(
 				line,
@@ -62,6 +68,7 @@ public class JSONLBatchEngineImportTaskItemReaderImpl
 	private Function<Map<String, Object>, Map<String, Object>>
 		_fieldNameFilter = m -> m;
 	private final InputStream _inputStream;
+	private final LimitedReader _limitedReader;
 	private final UnsyncBufferedReader _unsyncBufferedReader;
 
 }
