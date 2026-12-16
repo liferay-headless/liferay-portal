@@ -6,15 +6,20 @@
 package com.liferay.batch.engine.service.impl;
 
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
+import com.liferay.batch.engine.configuration.BatchEngineTaskConfiguration;
+import com.liferay.batch.engine.internal.util.PendingBatchEngineImportTaskUtil;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.base.BatchEngineImportTaskServiceBaseImpl;
+import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
 import java.io.InputStream;
@@ -24,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Shuyang Zhou
@@ -51,10 +57,13 @@ public class BatchEngineImportTaskServiceImpl
 
 		_checkPermission(companyId, userId);
 
-		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
-			externalReferenceCode, companyId, userId, batchSize, callbackURL,
-			className, content, contentType, executeStatus, fieldNameMappingMap,
-			importStrategy, operation, parameters, taskItemDelegateName);
+		return _addBatchEngineImportTask(
+			() -> batchEngineImportTaskLocalService.addBatchEngineImportTask(
+				externalReferenceCode, companyId, userId, batchSize,
+				callbackURL, className, content, contentType, executeStatus,
+				fieldNameMappingMap, importStrategy, operation, parameters,
+				taskItemDelegateName),
+			userId);
 	}
 
 	@Override
@@ -70,11 +79,13 @@ public class BatchEngineImportTaskServiceImpl
 
 		_checkPermission(companyId, userId);
 
-		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
-			externalReferenceCode, companyId, userId, batchSize, callbackURL,
-			className, content, contentType, executeStatus, fieldNameMappingMap,
-			importStrategy, operation, parameters, taskItemDelegateName,
-			batchEngineTaskItemDelegate);
+		return _addBatchEngineImportTask(
+			() -> batchEngineImportTaskLocalService.addBatchEngineImportTask(
+				externalReferenceCode, companyId, userId, batchSize,
+				callbackURL, className, content, contentType, executeStatus,
+				fieldNameMappingMap, importStrategy, operation, parameters,
+				taskItemDelegateName, batchEngineTaskItemDelegate),
+			userId);
 	}
 
 	@Override
@@ -159,6 +170,56 @@ public class BatchEngineImportTaskServiceImpl
 			batchEngineImportTaskId);
 	}
 
+	private BatchEngineImportTask _addBatchEngineImportTask(
+			UnsafeSupplier<BatchEngineImportTask, PortalException>
+				unsafeSupplier,
+			long userId)
+		throws PortalException {
+
+		BatchEngineTaskConfiguration batchEngineTaskConfiguration =
+			_configurationProvider.getSystemConfiguration(
+				BatchEngineTaskConfiguration.class);
+
+		int maxPendingImportTasks =
+			batchEngineTaskConfiguration.maxPendingImportTasks();
+		int maxPendingImportTasksPerUser =
+			batchEngineTaskConfiguration.maxPendingImportTasksPerUser();
+
+		if ((maxPendingImportTasks <= 0) &&
+			(maxPendingImportTasksPerUser <= 0)) {
+
+			return unsafeSupplier.get();
+		}
+
+		String tempKey = PendingBatchEngineImportTaskUtil.add(
+			maxPendingImportTasks, maxPendingImportTasksPerUser, userId);
+
+		try {
+			BatchEngineImportTask batchEngineImportTask = unsafeSupplier.get();
+
+			long batchEngineImportTaskId =
+				batchEngineImportTask.getBatchEngineImportTaskId();
+
+			PendingBatchEngineImportTaskUtil.replace(
+				batchEngineImportTaskId, tempKey);
+
+			TransactionCallbackUtil.registerRollbackCallback(
+				() -> {
+					PendingBatchEngineImportTaskUtil.remove(
+						batchEngineImportTaskId);
+
+					return null;
+				});
+
+			return batchEngineImportTask;
+		}
+		catch (Throwable throwable) {
+			PendingBatchEngineImportTaskUtil.remove(tempKey);
+
+			throw throwable;
+		}
+	}
+
 	private void _checkPermission(BatchEngineImportTask batchEngineImportTask)
 		throws PrincipalException {
 
@@ -220,5 +281,8 @@ public class BatchEngineImportTaskServiceImpl
 
 		return false;
 	}
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 }
