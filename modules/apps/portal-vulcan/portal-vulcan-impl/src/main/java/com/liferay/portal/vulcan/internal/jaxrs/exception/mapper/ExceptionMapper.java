@@ -110,6 +110,12 @@ public class ExceptionMapper extends BaseExceptionMapper<Exception> {
 			return Response.Status.NOT_FOUND;
 		}
 
+		if (com.liferay.portal.vulcan.problem.Problem.Status.TOO_MANY_REQUESTS.
+				equals(status)) {
+
+			return Response.Status.TOO_MANY_REQUESTS;
+		}
+
 		return Response.Status.INTERNAL_SERVER_ERROR;
 	}
 
