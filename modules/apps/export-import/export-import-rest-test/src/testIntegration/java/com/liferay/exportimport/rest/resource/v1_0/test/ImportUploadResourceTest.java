@@ -15,12 +15,14 @@ import com.liferay.exportimport.test.util.ExportImportTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.lock.LockManagerUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.upload.configuration.UploadServletRequestConfigurationProviderUtil;
@@ -489,7 +491,14 @@ public class ImportUploadResourceTest extends BaseImportUploadResourceTestCase {
 			externalReferenceCode, null, null,
 			_createImportUploadRequest(bytes.length));
 
-		Assert.assertEquals(200, _putChunk(bytes, 0, importUpload.getId()));
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"REQUEST_BODY_SIGNED_IN_MAX_SIZE",
+					(long)(bytes.length - 1))) {
+
+			Assert.assertEquals(200, _putChunk(bytes, 0, importUpload.getId()));
+		}
+
 		Assert.assertEquals(200, _putChunk(bytes, 0, importUpload.getId()));
 
 		try (LogCapture logCapture =

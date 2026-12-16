@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Time;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import jakarta.ws.rs.BadRequestException;
@@ -467,6 +468,9 @@ public class ImportUploadResourceImpl extends BaseImportUploadResourceImpl {
 
 		com.liferay.exportimport.upload.ImportUpload importUpload =
 			_getImportUploadWithPermission(group, importUploadId);
+
+		contextHttpServletRequest.setAttribute(
+			WebKeys.REQUEST_BODY_BATCH, Boolean.TRUE);
 
 		try {
 			importUpload = _importUploadManager.putChunk(

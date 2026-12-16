@@ -5,13 +5,20 @@
 
 package com.liferay.headless.batch.engine.internal.jaxrs.application;
 
+import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
+import com.liferay.portal.kernel.servlet.RequestBodyMaxSizeUtil;
+import com.liferay.portal.kernel.util.WebKeys;
+
+import jakarta.servlet.http.HttpServletRequest;
+
 import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.ext.MessageBodyReader;
 import jakarta.ws.rs.ext.Provider;
 
+import java.io.IOException;
 import java.io.InputStream;
 
 import java.lang.annotation.Annotation;
@@ -59,12 +66,18 @@ public class ObjectMessageBodyReader implements MessageBodyReader<Object> {
 			Class clazz, Type type, Annotation[] annotations,
 			MediaType mediaType, MultivaluedMap multivaluedMap,
 			InputStream inputStream)
-		throws WebApplicationException {
+		throws IOException {
+
+		_httpServletRequest.setAttribute(
+			WebKeys.REQUEST_BODY_BATCH, Boolean.TRUE);
 
 		String text = null;
 
 		try (Scanner scanner = new Scanner(
-				inputStream, StandardCharsets.UTF_8.name())) {
+				new UnsyncByteArrayInputStream(
+					RequestBodyMaxSizeUtil.read(
+						_httpServletRequest, inputStream)),
+				StandardCharsets.UTF_8.name())) {
 
 			scanner.useDelimiter("\\A");
 
@@ -73,5 +86,8 @@ public class ObjectMessageBodyReader implements MessageBodyReader<Object> {
 
 		return text;
 	}
+
+	@Context
+	private HttpServletRequest _httpServletRequest;
 
 }
