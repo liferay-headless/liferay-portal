@@ -12,15 +12,21 @@ import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.BatchEngineImportTaskLocalService;
 import com.liferay.batch.engine.service.BatchEngineImportTaskService;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.Inject;
+
+import java.io.Serializable;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.hamcrest.CoreMatchers;
 
@@ -74,6 +80,8 @@ public class BatchEngineImportTaskServiceTest
 			"JSON", BatchEngineTaskExecuteStatus.INITIAL.name(), null,
 			BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
 			BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+
+		_testAddBatchEngineImportTaskWithImportCreatorStrategy();
 	}
 
 	@Test
@@ -267,6 +275,18 @@ public class BatchEngineImportTaskServiceTest
 				QueryUtil.ALL_POS));
 	}
 
+	private BatchEngineImportTask _addBatchEngineImportTask(
+			Map<String, Serializable> parameters, User user)
+		throws Exception {
+
+		return _batchEngineImportTaskService.addBatchEngineImportTask(
+			null, user.getCompanyId(), user.getUserId(), 10, null,
+			"com.liferay.headless.admin.user.dto.v1_0.UserAccount", new byte[0],
+			"JSON", BatchEngineTaskExecuteStatus.INITIAL.name(), null,
+			BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
+			BatchEngineTaskOperation.CREATE.name(), parameters, null);
+	}
+
 	private BatchEngineImportTask _addBatchEngineImportTask(User user)
 		throws Exception {
 
@@ -276,6 +296,50 @@ public class BatchEngineImportTaskServiceTest
 			"JSON", BatchEngineTaskExecuteStatus.COMPLETED.name(), null,
 			BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
 			BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+	}
+
+	private void _testAddBatchEngineImportTaskWithImportCreatorStrategy()
+		throws Exception {
+
+		Map<String, Serializable> parameters =
+			HashMapBuilder.<String, Serializable>put(
+				"importCreatorStrategy",
+				BatchEngineImportTaskConstants.
+					IMPORT_CREATOR_STRATEGY_KEEP_CREATOR
+			).build();
+
+		// Company admin
+
+		UserTestUtil.setUser(companyAdminUser);
+
+		_addBatchEngineImportTask(parameters, companyAdminUser);
+
+		// User
+
+		UserTestUtil.setUser(user);
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustBeCompanyAdmin.class,
+			StringBundler.concat(
+				"User ", user.getUserId(),
+				" must be the company administrator to perform the action"),
+			() -> _addBatchEngineImportTask(parameters, user));
+
+		_addBatchEngineImportTask(
+			HashMapBuilder.<String, Serializable>put(
+				"importCreatorStrategy", "OVERWRITE_CREATOR"
+			).build(),
+			user);
+		_addBatchEngineImportTask(null, user);
+
+		ExportImportThreadLocal.setPortletImportInProcess(true);
+
+		try {
+			_addBatchEngineImportTask(parameters, user);
+		}
+		finally {
+			ExportImportThreadLocal.setPortletImportInProcess(false);
+		}
 	}
 
 	@Inject

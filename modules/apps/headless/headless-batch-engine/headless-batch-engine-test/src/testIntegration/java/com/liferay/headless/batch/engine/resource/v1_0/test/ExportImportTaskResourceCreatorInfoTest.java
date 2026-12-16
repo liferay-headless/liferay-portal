@@ -200,6 +200,46 @@ public class ExportImportTaskResourceCreatorInfoTest {
 	}
 
 	@Test
+	public void testImportWithInsertAndKeepCreatorWithoutCompanyAdmin()
+		throws Exception {
+
+		String password = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser(
+			CompanyLocalServiceUtil.getCompany(TestPropsValues.getCompanyId()),
+			password);
+
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
+
+		httpInvoker.body(_json, "application/json");
+		httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+		httpInvoker.path(
+			StringBundler.concat(
+				"http://localhost:", PortalUtil.getPortalServerPort(false),
+				"/o/headless-batch-engine/v1.0/import-task",
+				"/com.liferay.object.admin.rest.dto.v1_0.",
+				"ObjectDefinition?createStrategy=INSERT",
+				"&importCreatorStrategy=KEEP_CREATOR"));
+		httpInvoker.userNameAndPassword(
+			user.getEmailAddress() + ":" + password);
+
+		HttpInvoker.HttpResponse httpResponse = httpInvoker.invoke();
+
+		Assert.assertEquals(403, httpResponse.getStatusCode());
+
+		Assert.assertNull(
+			_objectDefinitionLocalService.
+				fetchObjectDefinitionByExternalReferenceCode(
+					_objectDefinition1.getExternalReferenceCode(),
+					TestPropsValues.getCompanyId()));
+		Assert.assertNull(
+			_objectDefinitionLocalService.
+				fetchObjectDefinitionByExternalReferenceCode(
+					_objectDefinition2.getExternalReferenceCode(),
+					TestPropsValues.getCompanyId()));
+	}
+
+	@Test
 	public void testImportWithInsertAndOverwriteCreator() throws Exception {
 		_executeImportTask("INSERT", "OVERWRITE_CREATOR");
 
