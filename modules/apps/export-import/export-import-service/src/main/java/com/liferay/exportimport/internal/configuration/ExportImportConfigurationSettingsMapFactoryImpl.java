@@ -9,6 +9,7 @@ import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationPa
 import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSettingsMapFactory;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
+import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -99,8 +100,9 @@ public class ExportImportConfigurationSettingsMapFactoryImpl
 
 		return buildSettingsMap(
 			userId, 0, 0, targetGroupId, 0, StringPool.BLANK, privateLayout,
-			null, layoutIds, parameterMap, StringPool.BLANK, 0,
-			StringPool.BLANK, null, null, locale, timeZone, StringPool.BLANK);
+			null, layoutIds, _getImportParameterMap(parameterMap),
+			StringPool.BLANK, 0, StringPool.BLANK, null, null, locale, timeZone,
+			StringPool.BLANK);
 	}
 
 	@Override
@@ -120,8 +122,8 @@ public class ExportImportConfigurationSettingsMapFactoryImpl
 
 		return buildSettingsMap(
 			userId, 0, 0, targetGroupId, targetPlid, portletId, null, null,
-			null, parameterMap, StringPool.BLANK, 0, StringPool.BLANK, null,
-			null, locale, timeZone, StringPool.BLANK);
+			null, _getImportParameterMap(parameterMap), StringPool.BLANK, 0,
+			StringPool.BLANK, null, null, locale, timeZone, StringPool.BLANK);
 	}
 
 	@Override
@@ -396,6 +398,21 @@ public class ExportImportConfigurationSettingsMapFactoryImpl
 		settingsMap.put("userId", userId);
 
 		return settingsMap;
+	}
+
+	private Map<String, String[]> _getImportParameterMap(
+		Map<String, String[]> parameterMap) {
+
+		if (parameterMap == null) {
+			return null;
+		}
+
+		Map<String, String[]> importParameterMap = new HashMap<>(parameterMap);
+
+		importParameterMap.remove(
+			PortletDataHandlerKeys.PERFORM_DIRECT_BINARY_IMPORT);
+
+		return importParameterMap;
 	}
 
 	@Reference

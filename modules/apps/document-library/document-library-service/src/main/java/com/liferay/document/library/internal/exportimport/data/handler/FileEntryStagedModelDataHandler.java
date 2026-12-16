@@ -425,6 +425,20 @@ public class FileEntryStagedModelDataHandler
 			if (Validator.isNull(binPath) &&
 				portletDataContext.isPerformDirectBinaryImport()) {
 
+				if (fileEntry.getCompanyId() !=
+						portletDataContext.getCompanyId()) {
+
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							StringBundler.concat(
+								"Unable to import file entry ",
+								fileEntry.getFileEntryId(), " from company ",
+								fileEntry.getCompanyId()));
+					}
+
+					return;
+				}
+
 				try {
 					inputStream = FileEntryUtil.getContentStream(fileEntry);
 				}
