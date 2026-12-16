@@ -17,6 +17,7 @@ import com.liferay.batch.engine.model.BatchEngineExportTask;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.BatchEngineExportTaskLocalService;
 import com.liferay.batch.engine.service.BatchEngineImportTaskService;
+import com.liferay.batch.engine.thread.local.BatchEngineThreadLocal;
 import com.liferay.changeset.service.ChangesetEntryLocalService;
 import com.liferay.exportimport.internal.lar.ExportImportDescriptorThreadLocal;
 import com.liferay.exportimport.internal.lar.PortletDataContextImpl;
@@ -502,25 +503,32 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 				continue;
 			}
 
-			BatchEngineImportTask batchEngineDeleteTask =
-				_batchEngineImportTaskService.addBatchEngineImportTask(
-					null, portletDataContext.getCompanyId(), _getUserId(), 100,
-					null, registration.getBatchEngineClassName(),
-					_getBytes(
-						_normalize(
-							registration.getFileName(),
-							portletDataContext.getSourceGroupId()),
-						inputStream),
-					"JSON", BatchEngineTaskExecuteStatus.INITIAL.name(),
-					Collections.emptyMap(),
-					BatchEngineImportTaskConstants.
-						IMPORT_STRATEGY_ON_ERROR_CONTINUE,
-					BatchEngineTaskOperation.DELETE.name(),
-					BatchEnginePortletDataHandlerUtil.buildDeleteParameters(
-						registration.getExportImportDescriptor(),
-						_groupLocalService, portletDataContext,
-						_stagingGroupHelper),
-					registration.getTaskItemDelegateName());
+			BatchEngineImportTask batchEngineDeleteTask = null;
+
+			try (SafeCloseable safeCloseable =
+					BatchEngineThreadLocal.
+						setImportTaskLimitEnabledWithSafeCloseable(false)) {
+
+				batchEngineDeleteTask =
+					_batchEngineImportTaskService.addBatchEngineImportTask(
+						null, portletDataContext.getCompanyId(), _getUserId(),
+						100, null, registration.getBatchEngineClassName(),
+						_getBytes(
+							_normalize(
+								registration.getFileName(),
+								portletDataContext.getSourceGroupId()),
+							inputStream),
+						"JSON", BatchEngineTaskExecuteStatus.INITIAL.name(),
+						Collections.emptyMap(),
+						BatchEngineImportTaskConstants.
+							IMPORT_STRATEGY_ON_ERROR_CONTINUE,
+						BatchEngineTaskOperation.DELETE.name(),
+						BatchEnginePortletDataHandlerUtil.buildDeleteParameters(
+							registration.getExportImportDescriptor(),
+							_groupLocalService, portletDataContext,
+							_stagingGroupHelper),
+						registration.getTaskItemDelegateName());
+			}
 
 			_batchEngineImportTaskExecutor.execute(batchEngineDeleteTask);
 		}
@@ -646,21 +654,28 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 				continue;
 			}
 
-			BatchEngineImportTask batchEngineImportTask =
-				_batchEngineImportTaskService.addBatchEngineImportTask(
-					null, portletDataContext.getCompanyId(), _getUserId(), 100,
-					null, registration.getBatchEngineClassName(),
-					_getBytes(normalizedFileName, inputStream), "JSON",
-					BatchEngineTaskExecuteStatus.INITIAL.name(),
-					Collections.emptyMap(),
-					BatchEngineImportTaskConstants.
-						IMPORT_STRATEGY_ON_ERROR_CONTINUE,
-					BatchEngineTaskOperation.CREATE.name(),
-					BatchEnginePortletDataHandlerUtil.buildImportParameters(
-						registration.getExportImportDescriptor(),
-						_groupLocalService, portletDataContext,
-						_stagingGroupHelper),
-					registration.getTaskItemDelegateName());
+			BatchEngineImportTask batchEngineImportTask = null;
+
+			try (SafeCloseable safeCloseable =
+					BatchEngineThreadLocal.
+						setImportTaskLimitEnabledWithSafeCloseable(false)) {
+
+				batchEngineImportTask =
+					_batchEngineImportTaskService.addBatchEngineImportTask(
+						null, portletDataContext.getCompanyId(), _getUserId(),
+						100, null, registration.getBatchEngineClassName(),
+						_getBytes(normalizedFileName, inputStream), "JSON",
+						BatchEngineTaskExecuteStatus.INITIAL.name(),
+						Collections.emptyMap(),
+						BatchEngineImportTaskConstants.
+							IMPORT_STRATEGY_ON_ERROR_CONTINUE,
+						BatchEngineTaskOperation.CREATE.name(),
+						BatchEnginePortletDataHandlerUtil.buildImportParameters(
+							registration.getExportImportDescriptor(),
+							_groupLocalService, portletDataContext,
+							_stagingGroupHelper),
+						registration.getTaskItemDelegateName());
+			}
 
 			try (SafeCloseable safeCloseable1 =
 					ExportImportDescriptorThreadLocal.

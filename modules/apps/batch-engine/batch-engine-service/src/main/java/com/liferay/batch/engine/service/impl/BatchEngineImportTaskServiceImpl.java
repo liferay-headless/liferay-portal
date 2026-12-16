@@ -10,6 +10,7 @@ import com.liferay.batch.engine.configuration.BatchEngineTaskConfiguration;
 import com.liferay.batch.engine.internal.util.PendingBatchEngineImportTaskUtil;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.base.BatchEngineImportTaskServiceBaseImpl;
+import com.liferay.batch.engine.thread.local.BatchEngineThreadLocal;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
@@ -185,8 +186,9 @@ public class BatchEngineImportTaskServiceImpl
 		int maxPendingImportTasksPerUser =
 			batchEngineTaskConfiguration.maxPendingImportTasksPerUser();
 
-		if ((maxPendingImportTasks <= 0) &&
-			(maxPendingImportTasksPerUser <= 0)) {
+		if (!BatchEngineThreadLocal.isImportTaskLimitEnabled() ||
+			((maxPendingImportTasks <= 0) &&
+			 (maxPendingImportTasksPerUser <= 0))) {
 
 			return unsafeSupplier.get();
 		}
