@@ -8,7 +8,6 @@ package com.liferay.launch.web.internal.struts;
 import com.liferay.launch.entry.manager.LaunchEntryManager;
 import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
 import com.liferay.launch.url.provider.LaunchSetEditURLProvider;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
@@ -59,16 +58,17 @@ public class GetLaunchEntryEditURLStrutsAction implements StrutsAction {
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
-		JSONObject jsonObject = JSONUtil.put(
-			"editURL",
-			_launchSetEditURLProvider.getEditURL(
-				ParamUtil.getLong(httpServletRequest, "launchSetId"),
-				draft.getEditURL(
-					ParamUtil.getString(httpServletRequest, "redirect"),
-					RequestBackedPortletURLFactoryUtil.create(
-						httpServletRequest))));
-
-		ServletResponseUtil.write(httpServletResponse, jsonObject.toString());
+		ServletResponseUtil.write(
+			httpServletResponse,
+			JSONUtil.put(
+				"editURL",
+				_launchSetEditURLProvider.getEditURL(
+					ParamUtil.getLong(httpServletRequest, "launchSetId"),
+					draft.getEditURL(
+						ParamUtil.getString(httpServletRequest, "redirect"),
+						RequestBackedPortletURLFactoryUtil.create(
+							httpServletRequest)))
+			).toString());
 
 		return null;
 	}

@@ -98,18 +98,16 @@ public class GetLaunchEntryEditURLStrutsActionTest {
 					values, "r_launchSetToLaunchEntries_l_launchSetId"),
 				HttpServletResponse.SC_OK));
 
-		Assert.assertTrue(
-			jsonObject.toString(),
-			Validator.isNotNull(jsonObject.getString("editURL")));
+		Assert.assertTrue(Validator.isNotNull(jsonObject.getString("editURL")));
 
-		_testExecute(
-			RandomTestUtil.randomString(), RandomTestUtil.randomLong(),
-			RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
-			HttpServletResponse.SC_NOT_FOUND);
 		_testExecute(
 			JournalArticle.class.getName(),
 			_journalArticle.getResourcePrimKey(), RandomTestUtil.randomLong(),
 			RandomTestUtil.randomLong(), HttpServletResponse.SC_NOT_FOUND);
+		_testExecute(
+			RandomTestUtil.randomString(), RandomTestUtil.randomLong(),
+			RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
+			HttpServletResponse.SC_NOT_FOUND);
 	}
 
 	private Map<String, Serializable> _addLaunchEntryObjectEntryValues()
@@ -188,7 +186,8 @@ public class GetLaunchEntryEditURLStrutsActionTest {
 		mockHttpServletRequest.setParameter("draftId", String.valueOf(draftId));
 		mockHttpServletRequest.setParameter(
 			"launchSetId", String.valueOf(launchSetId));
-		mockHttpServletRequest.setParameter("redirect", _REDIRECT);
+		mockHttpServletRequest.setParameter(
+			"redirect", RandomTestUtil.randomString());
 
 		return mockHttpServletRequest;
 	}
@@ -210,10 +209,6 @@ public class GetLaunchEntryEditURLStrutsActionTest {
 
 		return mockHttpServletResponse.getContentAsString();
 	}
-
-	private static final String _REDIRECT =
-		"/group/control_panel/manage?p_p_id=" +
-			"com_liferay_launch_web_portlet_LaunchPortlet";
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
