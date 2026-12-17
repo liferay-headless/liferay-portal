@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.security.auth.verifier.AuthVerifier;
 import com.liferay.portal.kernel.security.auth.verifier.AuthVerifierResult;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.vulcan.internal.http.VulcanRequestForwarderHttpServletRequestWrapper;
 
@@ -58,7 +59,9 @@ public class VulcanRequestForwarderHttpServletRequestWrapperAuthVerifier
 			GetterUtil.getLong(
 				httpServletRequest.getAttribute(WebKeys.USER_ID)));
 
-		if ((user == null) || user.isGuestUser()) {
+		if ((user == null) || user.isGuestUser() || !user.isActive() ||
+			(user.getCompanyId() != _portal.getCompanyId(httpServletRequest))) {
+
 			return authVerifierResult;
 		}
 
@@ -67,6 +70,9 @@ public class VulcanRequestForwarderHttpServletRequestWrapperAuthVerifier
 
 		return authVerifierResult;
 	}
+
+	@Reference
+	private Portal _portal;
 
 	@Reference
 	private UserLocalService _userLocalService;
