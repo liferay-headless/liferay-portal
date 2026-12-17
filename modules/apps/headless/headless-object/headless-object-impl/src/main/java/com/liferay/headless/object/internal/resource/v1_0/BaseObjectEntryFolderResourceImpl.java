@@ -258,9 +258,9 @@ public abstract class BaseObjectEntryFolderResourceImpl
 			objectEntryFolderId);
 
 		getObjectEntryFolder.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getObjectEntryFolderPermissionsPage(
 							getObjectEntryFolder.getId(), null);
@@ -1062,9 +1062,9 @@ public abstract class BaseObjectEntryFolderResourceImpl
 					putObjectEntryFolder.getId(), permissions);
 
 			putObjectEntryFolder.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2155,4 +2155,4 @@ public abstract class BaseObjectEntryFolderResourceImpl
 		LogFactoryUtil.getLog(BaseObjectEntryFolderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-929510475
+// LIFERAY-REST-BUILDER-HASH:944543893

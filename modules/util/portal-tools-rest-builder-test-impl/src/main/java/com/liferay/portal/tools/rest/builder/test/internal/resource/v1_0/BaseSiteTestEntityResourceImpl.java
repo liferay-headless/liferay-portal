@@ -168,9 +168,9 @@ public abstract class BaseSiteTestEntityResourceImpl
 
 		for (SiteTestEntity siteTestEntity : siteTestEntitiesPage.getItems()) {
 			siteTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getSiteTestEntityPermissionsPage(
 								siteTestEntity.getId(), null);
@@ -235,9 +235,9 @@ public abstract class BaseSiteTestEntityResourceImpl
 				siteId, externalReferenceCode);
 
 		getSiteTestEntity.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getSiteTestEntityPermissionsPage(
 							getSiteTestEntity.getId(), null);
@@ -288,9 +288,9 @@ public abstract class BaseSiteTestEntityResourceImpl
 			siteTestEntityId);
 
 		getSiteTestEntity.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getSiteTestEntityPermissionsPage(
 							getSiteTestEntity.getId(), null);
@@ -549,9 +549,9 @@ public abstract class BaseSiteTestEntityResourceImpl
 				postSiteTestEntity.getId(), permissions);
 
 			postSiteTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -675,9 +675,9 @@ public abstract class BaseSiteTestEntityResourceImpl
 				putSiteTestEntity.getId(), permissions);
 
 			putSiteTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -734,9 +734,9 @@ public abstract class BaseSiteTestEntityResourceImpl
 				putSiteTestEntity.getId(), permissions);
 
 			putSiteTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1894,4 +1894,4 @@ public abstract class BaseSiteTestEntityResourceImpl
 		LogFactoryUtil.getLog(BaseSiteTestEntityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1202959794
+// LIFERAY-REST-BUILDER-HASH:907101936

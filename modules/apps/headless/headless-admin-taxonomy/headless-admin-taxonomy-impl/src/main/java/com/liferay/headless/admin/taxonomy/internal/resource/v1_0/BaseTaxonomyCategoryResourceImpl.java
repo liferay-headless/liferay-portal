@@ -385,9 +385,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 				taxonomyCategoriesPage.getItems()) {
 
 			taxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getTaxonomyCategoryPermissionsPage(
 								taxonomyCategory.getId(), null);
@@ -464,9 +464,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 				assetLibraryId, externalReferenceCode);
 
 		getTaxonomyCategory.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxonomyCategoryPermissionsPage(
 							getTaxonomyCategory.getId(), null);
@@ -571,9 +571,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 				taxonomyCategoriesPage.getItems()) {
 
 			taxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getTaxonomyCategoryPermissionsPage(
 								taxonomyCategory.getId(), null);
@@ -650,9 +650,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 				siteId, externalReferenceCode);
 
 		getTaxonomyCategory.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxonomyCategoryPermissionsPage(
 							getTaxonomyCategory.getId(), null);
@@ -763,9 +763,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 			taxonomyCategoryId);
 
 		getTaxonomyCategory.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxonomyCategoryPermissionsPage(
 							getTaxonomyCategory.getId(), null);
@@ -1031,9 +1031,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 				taxonomyCategoriesPage.getItems()) {
 
 			taxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getTaxonomyCategoryPermissionsPage(
 								taxonomyCategory.getId(), null);
@@ -1110,9 +1110,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 				taxonomyVocabularyId, externalReferenceCode);
 
 		getTaxonomyCategory.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxonomyCategoryPermissionsPage(
 							getTaxonomyCategory.getId(), null);
@@ -1369,9 +1369,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 					postTaxonomyCategory.getId(), permissions);
 
 			postTaxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1578,9 +1578,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 					postTaxonomyCategory.getId(), permissions);
 
 			postTaxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1830,9 +1830,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 					postTaxonomyCategory.getId(), permissions);
 
 			postTaxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1963,9 +1963,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 					putTaxonomyCategory.getId(), permissions);
 
 			putTaxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2040,9 +2040,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 					putTaxonomyCategory.getId(), permissions);
 
 			putTaxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2103,9 +2103,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 					putTaxonomyCategory.getId(), permissions);
 
 			putTaxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2319,9 +2319,9 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 					putTaxonomyCategory.getId(), permissions);
 
 			putTaxonomyCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -3478,4 +3478,4 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 		LogFactoryUtil.getLog(BaseTaxonomyCategoryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1587214274
+// LIFERAY-REST-BUILDER-HASH:1465727968

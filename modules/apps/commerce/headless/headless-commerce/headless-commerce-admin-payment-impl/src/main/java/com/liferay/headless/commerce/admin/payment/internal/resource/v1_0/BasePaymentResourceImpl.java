@@ -242,9 +242,9 @@ public abstract class BasePaymentResourceImpl
 		Payment getPayment = doGetPayment(id);
 
 		getPayment.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getPaymentPermissionsPage(getPayment.getId(), null);
 
@@ -299,9 +299,9 @@ public abstract class BasePaymentResourceImpl
 			externalReferenceCode);
 
 		getPayment.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getPaymentPermissionsPage(getPayment.getId(), null);
 
@@ -450,9 +450,9 @@ public abstract class BasePaymentResourceImpl
 
 		for (Payment payment : paymentsPage.getItems()) {
 			payment.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getPaymentPermissionsPage(payment.getId(), null);
 
@@ -677,9 +677,9 @@ public abstract class BasePaymentResourceImpl
 				postPayment.getId(), permissions);
 
 			postPayment.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -936,9 +936,9 @@ public abstract class BasePaymentResourceImpl
 				putPayment.getId(), permissions);
 
 			putPayment.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2004,4 +2004,4 @@ public abstract class BasePaymentResourceImpl
 		LogFactoryUtil.getLog(BasePaymentResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1876110204
+// LIFERAY-REST-BUILDER-HASH:1962896011

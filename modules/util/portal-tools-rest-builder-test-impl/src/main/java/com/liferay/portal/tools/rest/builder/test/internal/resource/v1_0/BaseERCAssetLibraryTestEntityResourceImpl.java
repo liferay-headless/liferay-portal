@@ -178,9 +178,9 @@ public abstract class BaseERCAssetLibraryTestEntityResourceImpl
 				ercAssetLibraryTestEntitiesPage.getItems()) {
 
 			ercAssetLibraryTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getAssetLibraryERCAssetLibraryTestEntityPermissionsPage(
 								assetLibraryExternalReferenceCode,
@@ -256,9 +256,9 @@ public abstract class BaseERCAssetLibraryTestEntityResourceImpl
 				ercAssetLibraryTestEntityExternalReferenceCode);
 
 		getERCAssetLibraryTestEntity.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getAssetLibraryERCAssetLibraryTestEntityPermissionsPage(
 							assetLibraryExternalReferenceCode,
@@ -496,9 +496,9 @@ public abstract class BaseERCAssetLibraryTestEntityResourceImpl
 					permissions);
 
 			postERCAssetLibraryTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -639,9 +639,9 @@ public abstract class BaseERCAssetLibraryTestEntityResourceImpl
 					permissions);
 
 			putERCAssetLibraryTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1719,4 +1719,4 @@ public abstract class BaseERCAssetLibraryTestEntityResourceImpl
 		LogFactoryUtil.getLog(BaseERCAssetLibraryTestEntityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1061173086
+// LIFERAY-REST-BUILDER-HASH:-1106243354

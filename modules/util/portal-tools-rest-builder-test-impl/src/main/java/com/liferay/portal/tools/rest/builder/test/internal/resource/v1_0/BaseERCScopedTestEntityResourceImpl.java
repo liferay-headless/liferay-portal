@@ -302,9 +302,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 				ercScopedTestEntitiesPage.getItems()) {
 
 			ercScopedTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getERCScopedTestEntityPermissionsPage(
 								ercScopedTestEntity.getExternalReferenceCode(),
@@ -374,9 +374,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 				ercScopedTestEntityExternalReferenceCode);
 
 		getERCScopedTestEntity.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getERCScopedTestEntityPermissionsPage(
 							getERCScopedTestEntity.getExternalReferenceCode(),
@@ -527,9 +527,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 				ercScopedTestEntitiesPage.getItems()) {
 
 			ercScopedTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getERCScopedTestEntityPermissionsPage(
 								ercScopedTestEntity.getExternalReferenceCode(),
@@ -666,9 +666,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 				ercScopedTestEntitiesPage.getItems()) {
 
 			ercScopedTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getERCScopedTestEntityPermissionsPage(
 								ercScopedTestEntity.getExternalReferenceCode(),
@@ -738,9 +738,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 				ercScopedTestEntityExternalReferenceCode);
 
 		getERCScopedTestEntity.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getERCScopedTestEntityPermissionsPage(
 							getERCScopedTestEntity.getExternalReferenceCode(),
@@ -970,9 +970,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 					permissions);
 
 			postERCScopedTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1242,9 +1242,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 					permissions);
 
 			postERCScopedTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1378,9 +1378,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 					permissions);
 
 			putERCScopedTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1666,9 +1666,9 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 					permissions);
 
 			putERCScopedTestEntity.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2786,4 +2786,4 @@ public abstract class BaseERCScopedTestEntityResourceImpl
 		LogFactoryUtil.getLog(BaseERCScopedTestEntityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1496131380
+// LIFERAY-REST-BUILDER-HASH:-272928379

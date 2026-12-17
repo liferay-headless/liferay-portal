@@ -467,9 +467,9 @@ public abstract class BaseDisplayPageTemplateFolderResourceImpl
 				displayPageTemplateFolderExternalReferenceCode);
 
 		getDisplayPageTemplateFolder.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getSiteDisplayPageTemplateFolderPermissionsPage(
 							siteExternalReferenceCode,
@@ -676,9 +676,9 @@ public abstract class BaseDisplayPageTemplateFolderResourceImpl
 				displayPageTemplateFoldersPage.getItems()) {
 
 			displayPageTemplateFolder.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getSiteDisplayPageTemplateFolderPermissionsPage(
 								siteExternalReferenceCode,
@@ -880,9 +880,9 @@ public abstract class BaseDisplayPageTemplateFolderResourceImpl
 					permissions);
 
 			postDisplayPageTemplateFolder.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1182,9 +1182,9 @@ public abstract class BaseDisplayPageTemplateFolderResourceImpl
 					permissions);
 
 			putDisplayPageTemplateFolder.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2266,4 +2266,4 @@ public abstract class BaseDisplayPageTemplateFolderResourceImpl
 		LogFactoryUtil.getLog(BaseDisplayPageTemplateFolderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1664081933
+// LIFERAY-REST-BUILDER-HASH:1393222065
