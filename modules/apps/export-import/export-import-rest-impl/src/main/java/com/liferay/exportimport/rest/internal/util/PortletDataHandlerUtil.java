@@ -37,6 +37,8 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 
+import jakarta.ws.rs.BadRequestException;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -321,6 +323,20 @@ public class PortletDataHandlerUtil {
 			group, locale, portletDataHandlers, portletScoped);
 
 		return portletDataHandlers.toArray(new PortletDataHandler[0]);
+	}
+
+	public static void validatePortletDataLevel(Group group, Portlet portlet) {
+		com.liferay.exportimport.kernel.lar.PortletDataHandler
+			portletDataHandler = portlet.getPortletDataHandlerInstance();
+
+		if ((portletDataHandler != null) &&
+			portletDataHandler.isDataPortalLevel() &&
+			!ScopeUtil.isCompanyScoped(group)) {
+
+			throw new BadRequestException(
+				"Portlet " + portlet.getPortletId() +
+					" can only be used at the instance level");
+		}
 	}
 
 	private static void _addConfigurationPortletDataHandler(

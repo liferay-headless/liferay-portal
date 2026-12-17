@@ -14,6 +14,7 @@ import com.liferay.exportimport.rest.internal.util.ImportPreviewUtil;
 import com.liferay.exportimport.rest.internal.util.ImportUploadUtil;
 import com.liferay.exportimport.rest.internal.util.LayoutUtil;
 import com.liferay.exportimport.rest.internal.util.PermissionUtil;
+import com.liferay.exportimport.rest.internal.util.PortletDataHandlerUtil;
 import com.liferay.exportimport.rest.resource.v1_0.ImportUploadResource;
 import com.liferay.exportimport.upload.ImportUploadException;
 import com.liferay.exportimport.upload.ImportUploadManager;
@@ -28,11 +29,13 @@ import com.liferay.portal.kernel.lock.LockManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Time;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import jakarta.ws.rs.BadRequestException;
@@ -445,6 +448,13 @@ public class ImportUploadResourceImpl extends BaseImportUploadResourceImpl {
 			contextCompany.getCompanyId(), scopeGroup.getGroupId(),
 			PermissionUtil.getGroupActionId(portletId));
 
+		if (Validator.isNotNull(portletId)) {
+			PortletDataHandlerUtil.validatePortletDataLevel(
+				scopeGroup,
+				_portletLocalService.getPortletById(
+					contextCompany.getCompanyId(), portletId));
+		}
+
 		try {
 			return _toImportUpload(
 				null,
@@ -526,5 +536,8 @@ public class ImportUploadResourceImpl extends BaseImportUploadResourceImpl {
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
+
+	@Reference
+	private PortletLocalService _portletLocalService;
 
 }

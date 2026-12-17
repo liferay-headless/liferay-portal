@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
+import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.HttpPrincipal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -613,6 +614,11 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 					"portlet");
 		}
 
+		Portlet portlet = _portletLocalService.getPortletById(
+			contextCompany.getCompanyId(), portletId);
+
+		PortletDataHandlerUtil.validatePortletDataLevel(scopeGroup, portlet);
+
 		Map<String, String[]> parameterMap =
 			ParameterMapUtil.putDateRangeParameters(
 				publishProcessRequest.getDateFilter(),
@@ -621,10 +627,7 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 					PortletDataHandlerUtil.getExportPortletDataHandlers(
 						scopeGroup, contextAcceptLanguage.getPreferredLocale(),
 						layout.getPlid(), _portletDataHandlerProvider,
-						ListUtil.fromArray(
-							_portletLocalService.getPortletById(
-								contextCompany.getCompanyId(), portletId)),
-						true)),
+						ListUtil.fromArray(portlet), true)),
 				contextUser);
 
 		parameterMap =

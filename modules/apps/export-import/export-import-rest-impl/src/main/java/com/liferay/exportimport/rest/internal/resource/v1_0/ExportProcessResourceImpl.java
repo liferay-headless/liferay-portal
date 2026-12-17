@@ -518,6 +518,8 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 		Portlet portlet = _portletLocalService.getPortletById(
 			contextCompany.getCompanyId(), portletId);
 
+		PortletDataHandlerUtil.validatePortletDataLevel(group, portlet);
+
 		String fileName = exportProcessRequest.getName();
 
 		if (Validator.isBlank(fileName)) {

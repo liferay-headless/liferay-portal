@@ -11,12 +11,15 @@ import com.liferay.exportimport.rest.internal.util.ImportPreviewUtil;
 import com.liferay.exportimport.rest.internal.util.ImportTempFileEntryUtil;
 import com.liferay.exportimport.rest.internal.util.LayoutUtil;
 import com.liferay.exportimport.rest.internal.util.PermissionUtil;
+import com.liferay.exportimport.rest.internal.util.PortletDataHandlerUtil;
 import com.liferay.exportimport.rest.resource.v1_0.ImportPreviewResource;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.multipart.BinaryFile;
 import com.liferay.portal.vulcan.multipart.MultipartBody;
 
@@ -115,6 +118,13 @@ public class ImportPreviewResourceImpl extends BaseImportPreviewResourceImpl {
 			contextCompany.getCompanyId(), scopeGroup.getGroupId(),
 			PermissionUtil.getGroupActionId(portletId));
 
+		if (Validator.isNotNull(portletId)) {
+			PortletDataHandlerUtil.validatePortletDataLevel(
+				scopeGroup,
+				_portletLocalService.getPortletById(
+					contextCompany.getCompanyId(), portletId));
+		}
+
 		UploadServletRequest uploadServletRequest =
 			_portal.getUploadServletRequest(contextHttpServletRequest);
 
@@ -131,5 +141,8 @@ public class ImportPreviewResourceImpl extends BaseImportPreviewResourceImpl {
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private PortletLocalService _portletLocalService;
 
 }

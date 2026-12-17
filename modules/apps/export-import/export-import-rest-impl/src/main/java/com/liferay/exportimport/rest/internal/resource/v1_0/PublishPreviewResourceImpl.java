@@ -98,9 +98,13 @@ public class PublishPreviewResourceImpl extends BasePublishPreviewResourceImpl {
 		boolean portletScoped = !Validator.isBlank(portletId);
 
 		if (portletScoped) {
-			portlets = ListUtil.fromArray(
-				_portletLocalService.getPortletById(
-					contextCompany.getCompanyId(), portletId));
+			Portlet portlet = _portletLocalService.getPortletById(
+				contextCompany.getCompanyId(), portletId);
+
+			PortletDataHandlerUtil.validatePortletDataLevel(
+				scopeGroup, portlet);
+
+			portlets = ListUtil.fromArray(portlet);
 		}
 		else {
 			portlets = _exportImportHelper.getExportablePortlets(

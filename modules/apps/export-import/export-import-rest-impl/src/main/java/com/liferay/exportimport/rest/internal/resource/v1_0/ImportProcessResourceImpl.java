@@ -44,6 +44,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.search.Sort;
@@ -620,6 +621,11 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 			contextCompany.getCompanyId(), groupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 
+		Portlet portlet = _portletLocalService.getPortletById(
+			contextCompany.getCompanyId(), portletId);
+
+		PortletDataHandlerUtil.validatePortletDataLevel(group, portlet);
+
 		Map<String, Serializable> fileTaskContextMap = _getFileTaskContextMap(
 			groupId, importProcessRequest, importUploadGroupId,
 			layout.getPlid(), portletId);
@@ -635,10 +641,7 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 						_exportImportHelper.getManifestSummary(
 							contextUser.getUserId(), groupId, new HashMap<>(),
 							fileEntry),
-						ListUtil.fromArray(
-							_portletLocalService.getPortletById(
-								contextCompany.getCompanyId(), portletId)),
-						true)),
+						ListUtil.fromArray(portlet), true)),
 			true);
 
 		String name = importProcessRequest.getName();
