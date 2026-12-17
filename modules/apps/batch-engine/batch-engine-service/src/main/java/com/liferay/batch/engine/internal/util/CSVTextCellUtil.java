@@ -8,6 +8,7 @@ package com.liferay.batch.engine.internal.util;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -16,6 +17,16 @@ import java.util.regex.Pattern;
  * @author Adolfo Pérez
  */
 public class CSVTextCellUtil {
+
+	public static String decode(String s) {
+		if (Validator.isBlank(s) || (s.charAt(0) != CharPool.APOSTROPHE) ||
+			!_isPrefixRequired(s)) {
+
+			return s;
+		}
+
+		return s.substring(1);
+	}
 
 	public static Object encode(Object value) {
 		if (!(value instanceof String)) {
