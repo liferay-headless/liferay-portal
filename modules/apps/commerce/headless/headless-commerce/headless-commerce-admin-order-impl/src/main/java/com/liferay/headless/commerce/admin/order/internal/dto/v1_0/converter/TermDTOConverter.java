@@ -49,9 +49,9 @@ public class TermDTOConverter implements DTOConverter<CommerceTermEntry, Term> {
 				setActions(dtoConverterContext::getActions);
 				setActive(commerceTermEntry::isActive);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commerceTermEntry.getUserId()))));

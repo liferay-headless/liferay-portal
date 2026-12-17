@@ -95,9 +95,9 @@ public class AssetLibraryDTOConverter
 				setActions(dtoConverterContext::getActions);
 				setAssetLibraryKey(group::getGroupKey);
 				setConnectedSites(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"connectedSites",
-						nestedField -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_depotEntryGroupRelLocalService.
 								getDepotEntryGroupRels(depotEntry),
 							depotEntryGroupRel -> _toConnectedSite(
@@ -129,22 +129,21 @@ public class AssetLibraryDTOConverter
 						dtoConverterContext.isAcceptAllLanguages(),
 						group.getNameMap()));
 				setNumberOfConnectedSites(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"numberOfConnectedSites",
-						nestedField ->
+						() ->
 							_depotEntryGroupRelLocalService.
 								getDepotEntryGroupRelsCount(depotEntry)));
 				setNumberOfUserAccounts(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"numberOfUserAccounts",
-						nestedField -> _userLocalService.getGroupUsersCount(
+						() -> _userLocalService.getGroupUsersCount(
 							group.getGroupId())));
 				setNumberOfUserGroups(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"numberOfUserGroups",
-						nestedField ->
-							_userGroupLocalService.getGroupUserGroupsCount(
-								group.getGroupId())));
+						() -> _userGroupLocalService.getGroupUserGroupsCount(
+							group.getGroupId())));
 				setSettings(() -> _toSettings(depotEntry, group));
 				setSiteId(group::getGroupId);
 				setType(

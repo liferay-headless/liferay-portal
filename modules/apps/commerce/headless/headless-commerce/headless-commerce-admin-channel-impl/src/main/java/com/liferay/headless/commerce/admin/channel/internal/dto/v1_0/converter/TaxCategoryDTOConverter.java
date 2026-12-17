@@ -47,9 +47,9 @@ public class TaxCategoryDTOConverter
 		return new TaxCategory() {
 			{
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								cpTaxCategory.getUserId()))));

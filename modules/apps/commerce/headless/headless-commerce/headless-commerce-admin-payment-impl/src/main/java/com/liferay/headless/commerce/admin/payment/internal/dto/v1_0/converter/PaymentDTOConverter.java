@@ -103,9 +103,9 @@ public class PaymentDTOConverter
 				setComment(commercePaymentEntry::getNote);
 				setCreateDate(commercePaymentEntry::getCreateDate);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commercePaymentEntry.getUserId()))));

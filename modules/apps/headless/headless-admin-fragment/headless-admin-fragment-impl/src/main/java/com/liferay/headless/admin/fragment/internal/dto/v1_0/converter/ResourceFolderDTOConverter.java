@@ -56,9 +56,9 @@ public class ResourceFolderDTOConverter
 				setDateModified(dlFolder::getModifiedDate);
 				setExternalReferenceCode(dlFolder::getExternalReferenceCode);
 				setFragmentSet(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"fragmentSet",
-						fieldName -> _toFragmentSet(
+						() -> _toFragmentSet(
 							fragmentCollectionUnsafeSupplierValue.getValue())));
 				setFragmentSetExternalReferenceCode(
 					() -> {
@@ -73,9 +73,9 @@ public class ResourceFolderDTOConverter
 					});
 				setName(dlFolder::getName);
 				setParentResourceFolder(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"parentResourceFolder",
-						fieldName -> {
+						() -> {
 							DLFolder parentDLFolder =
 								parentDLFolderUnsafeSupplierValue.getValue();
 

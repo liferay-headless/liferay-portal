@@ -269,12 +269,21 @@ public class ObjectEntryDTOConverter
 		}
 
 		TrashEntry finalTrashEntry = trashEntry;
+		UnsafeSupplier<SystemProperties, Exception>
+			systemPropertiesUnsafeSupplier = _toSystemPropertiesUnsafeSupplier(
+				serviceBuilderObjectEntry.getGroupId(),
+				dtoConverterContext.getLocale(), objectDefinition,
+				serviceBuilderObjectEntry.getObjectEntryId(),
+				objectEntryVersion, serviceBuilderObjectEntry,
+				dtoConverterContext.getUserId());
 
 		objectEntry.setActions(dtoConverterContext::getActions);
 		objectEntry.setAuditEvents(
-			() -> _toAuditEvents(
-				dtoConverterContext, objectDefinition,
-				serviceBuilderObjectEntry));
+			NestedFieldsSupplier.supplyUnsafeSupplier(
+				"auditEvents",
+				() -> _toAuditEvents(
+					dtoConverterContext, objectDefinition,
+					serviceBuilderObjectEntry)));
 		objectEntry.setCreator(
 			() -> {
 				ObjectEntryVersion creatorObjectEntryVersion =
@@ -359,9 +368,9 @@ public class ObjectEntryDTOConverter
 					AssetTag.NAME_ACCESSOR);
 			});
 		objectEntry.setModifiedBy(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"modifiedBy",
-				nestedFieldNames -> {
+				() -> {
 					if (objectEntryVersion != null) {
 						return CreatorUtil.toCreator(
 							_portal, dtoConverterContext.getUriInfo(),
@@ -402,7 +411,10 @@ public class ObjectEntryDTOConverter
 		objectEntry.setObjectEntryFolderId(
 			serviceBuilderObjectEntry::getObjectEntryFolderId);
 		objectEntry.setPermissions(
-			() -> _toPermissions(objectDefinition, serviceBuilderObjectEntry));
+			NestedFieldsSupplier.supplyUnsafeSupplier(
+				"permissions",
+				() -> _toPermissions(
+					objectDefinition, serviceBuilderObjectEntry)));
 		objectEntry.setProperties(
 			() -> {
 				if (objectEntryVersion == null) {
@@ -492,25 +504,7 @@ public class ObjectEntryDTOConverter
 				curServiceBuilderObjectEntry -> _toStatus(
 					dtoConverterContext.getLocale(),
 					curServiceBuilderObjectEntry.getStatus())));
-		objectEntry.setSystemProperties(
-			() -> {
-				if (objectEntryVersion != null) {
-					return _toSystemProperties(
-						serviceBuilderObjectEntry.getGroupId(),
-						dtoConverterContext.getLocale(), objectDefinition,
-						serviceBuilderObjectEntry.getObjectEntryId(),
-						serviceBuilderObjectEntry,
-						dtoConverterContext.getUserId(),
-						objectEntryVersion.getVersion());
-				}
-
-				return _toSystemProperties(
-					serviceBuilderObjectEntry.getGroupId(),
-					dtoConverterContext.getLocale(), objectDefinition,
-					serviceBuilderObjectEntry.getObjectEntryId(),
-					serviceBuilderObjectEntry, dtoConverterContext.getUserId(),
-					serviceBuilderObjectEntry.getVersion());
-			});
+		objectEntry.setSystemProperties(systemPropertiesUnsafeSupplier::get);
 		objectEntry.setTaxonomyCategoryBriefs(
 			() -> {
 				if (objectEntryVersion != null) {
@@ -819,43 +813,37 @@ public class ObjectEntryDTOConverter
 			com.liferay.object.model.ObjectEntry objectEntry)
 		throws Exception {
 
-		return NestedFieldsSupplier.supply(
-			"systemProperties.comments",
-			nestedFieldNames -> {
-				if ((!Objects.equals(
-						objectDefinition.getScope(),
-						ObjectDefinitionConstants.SCOPE_SITE) &&
-					 !FeatureFlagManagerUtil.isEnabled(
-						 objectDefinition.getCompanyId(), "LPD-43996")) ||
-					!objectDefinition.isEnableComments() ||
-					!_discussionPermission.hasViewPermission(
-						PermissionThreadLocal.getPermissionChecker(),
-						objectDefinition.getCompanyId(),
-						objectEntry.getGroupId(),
-						objectDefinition.getClassName(),
-						objectEntry.getObjectEntryId())) {
+		if ((!Objects.equals(
+				objectDefinition.getScope(),
+				ObjectDefinitionConstants.SCOPE_SITE) &&
+			 !FeatureFlagManagerUtil.isEnabled(
+				 objectDefinition.getCompanyId(), "LPD-43996")) ||
+			!objectDefinition.isEnableComments() ||
+			!_discussionPermission.hasViewPermission(
+				PermissionThreadLocal.getPermissionChecker(),
+				objectDefinition.getCompanyId(), objectEntry.getGroupId(),
+				objectDefinition.getClassName(),
+				objectEntry.getObjectEntryId())) {
+
+			return null;
+		}
+
+		return TransformUtil.transformToArray(
+			_commentManager.getComments(
+				objectDefinition.getClassName(), objectEntry.getObjectEntryId(),
+				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS),
+			comment -> {
+				if (comment.isRoot() &&
+					!LazyReferencingThreadLocal.isEnabled()) {
 
 					return null;
 				}
 
-				return TransformUtil.transformToArray(
-					_commentManager.getComments(
-						objectDefinition.getClassName(),
-						objectEntry.getObjectEntryId(),
-						WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-						QueryUtil.ALL_POS),
-					comment -> {
-						if (comment.isRoot() &&
-							!LazyReferencingThreadLocal.isEnabled()) {
-
-							return null;
-						}
-
-						return CommentUtil.toComment(
-							comment, _commentManager, PortalUtil.getPortal());
-					},
-					Comment.class);
-			});
+				return CommentUtil.toComment(
+					comment, _commentManager, PortalUtil.getPortal());
+			},
+			Comment.class);
 	}
 
 	private Map<String, UnsafeSupplier<Object, Exception>>
@@ -1144,43 +1132,38 @@ public class ObjectEntryDTOConverter
 			com.liferay.object.model.ObjectEntry objectEntry)
 		throws Exception {
 
-		return NestedFieldsSupplier.supply(
-			"auditEvents",
-			nestedFieldNames -> {
-				if (!objectDefinition.isEnableObjectEntryHistory() ||
-					!_objectEntryService.hasModelResourcePermission(
-						objectDefinition.getObjectDefinitionId(),
-						objectEntry.getObjectEntryId(),
-						ObjectActionKeys.OBJECT_ENTRY_HISTORY)) {
+		if (!objectDefinition.isEnableObjectEntryHistory() ||
+			!_objectEntryService.hasModelResourcePermission(
+				objectDefinition.getObjectDefinitionId(),
+				objectEntry.getObjectEntryId(),
+				ObjectActionKeys.OBJECT_ENTRY_HISTORY)) {
 
-					return null;
-				}
+			return null;
+		}
 
-				return TransformUtil.transformToArray(
-					_auditEventLocalService.getAuditEvents(
-						0, 0, 0, null, null, null, null, null,
-						String.valueOf(objectEntry.getObjectEntryId()), null,
-						null, null, null, null, 0, null, false,
-						QueryUtil.ALL_POS, QueryUtil.ALL_POS),
-					auditEvent -> {
-						AuditEvent newAuditEvent = new AuditEvent();
+		return TransformUtil.transformToArray(
+			_auditEventLocalService.getAuditEvents(
+				0, 0, 0, null, null, null, null, null,
+				String.valueOf(objectEntry.getObjectEntryId()), null, null,
+				null, null, null, 0, null, false, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS),
+			auditEvent -> {
+				AuditEvent newAuditEvent = new AuditEvent();
 
-						newAuditEvent.setAuditFieldChanges(
-							() -> _toAuditFieldChanges(
-								auditEvent.getAdditionalInfo(),
-								auditEvent.getEventType()));
-						newAuditEvent.setCreator(
-							() -> CreatorUtil.toCreator(
-								_portal, dtoConverterContext.getUriInfo(),
-								_userLocalService.fetchUser(
-									auditEvent.getUserId())));
-						newAuditEvent.setDateCreated(auditEvent::getCreateDate);
-						newAuditEvent.setEventType(auditEvent::getEventType);
+				newAuditEvent.setAuditFieldChanges(
+					() -> _toAuditFieldChanges(
+						auditEvent.getAdditionalInfo(),
+						auditEvent.getEventType()));
+				newAuditEvent.setCreator(
+					() -> CreatorUtil.toCreator(
+						_portal, dtoConverterContext.getUriInfo(),
+						_userLocalService.fetchUser(auditEvent.getUserId())));
+				newAuditEvent.setDateCreated(auditEvent::getCreateDate);
+				newAuditEvent.setEventType(auditEvent::getEventType);
 
-						return newAuditEvent;
-					},
-					AuditEvent.class);
-			});
+				return newAuditEvent;
+			},
+			AuditEvent.class);
 	}
 
 	private AuditFieldChange[] _toAuditFieldChanges(
@@ -1283,23 +1266,18 @@ public class ObjectEntryDTOConverter
 			com.liferay.object.model.ObjectEntry objectEntry)
 		throws Exception {
 
-		return NestedFieldsSupplier.supply(
-			"permissions",
-			nestedFieldNames -> {
-				_permissionService.checkPermission(
-					objectEntry.getGroupId(), objectDefinition.getClassName(),
-					objectEntry.getObjectEntryId());
+		_permissionService.checkPermission(
+			objectEntry.getGroupId(), objectDefinition.getClassName(),
+			objectEntry.getObjectEntryId());
 
-				Collection<Permission> permissions =
-					PermissionUtil.getPermissions(
-						objectDefinition.getCompanyId(),
-						_resourceActionLocalService.getResourceActions(
-							objectDefinition.getClassName()),
-						objectEntry.getObjectEntryId(),
-						objectDefinition.getClassName(), null);
+		Collection<Permission> permissions = PermissionUtil.getPermissions(
+			objectDefinition.getCompanyId(),
+			_resourceActionLocalService.getResourceActions(
+				objectDefinition.getClassName()),
+			objectEntry.getObjectEntryId(), objectDefinition.getClassName(),
+			null);
 
-				return permissions.toArray(new Permission[0]);
-			});
+		return permissions.toArray(new Permission[0]);
 	}
 
 	private Map<String, Object> _toProperties(
@@ -1485,40 +1463,23 @@ public class ObjectEntryDTOConverter
 	}
 
 	private SystemProperties _toSystemProperties(
+			UnsafeSupplier<Comment[], Exception> commentsUnsafeSupplier,
 			long groupId, Locale locale, ObjectDefinition objectDefinition,
-			long objectEntryId,
-			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
-			long userId, int versionInt)
+			UnsafeSupplier<ObjectDefinitionBrief, Exception>
+				objectDefinitionBriefUnsafeSupplier,
+			UnsafeSupplier<SharingEntry, Exception> sharingEntryUnsafeSupplier,
+			UnsafeSupplier<ObjectEntryFolder, Exception>
+				subscribedObjectEntryFolderUnsafeSupplier,
+			int versionInt)
 		throws Exception {
 
 		Group group = _groupLocalService.fetchGroup(groupId);
-		Comment[] nestedComments = _getNestedComments(
-			objectDefinition, serviceBuilderObjectEntry);
+		Comment[] nestedComments = commentsUnsafeSupplier.get();
 		ObjectDefinitionBrief nestedObjectDefinitionBrief =
-			NestedFieldsSupplier.supply(
-				"systemProperties.objectDefinitionBrief",
-				nestedField -> _toObjectDefinitionBrief(
-					locale, objectDefinition));
-		SharingEntry nestedSharingEntry = NestedFieldsSupplier.supply(
-			"systemProperties.collaboratorBrief",
-			nestedField -> _sharingEntryLocalService.fetchSharingEntry(
-				userId,
-				_classNameLocalService.getClassNameId(
-					objectDefinition.getClassName()),
-				objectEntryId));
+			objectDefinitionBriefUnsafeSupplier.get();
+		SharingEntry nestedSharingEntry = sharingEntryUnsafeSupplier.get();
 		ObjectEntryFolder nestedSubscribedObjectEntryFolder =
-			NestedFieldsSupplier.supply(
-				"systemProperties.subscribedObjectEntryFolderBrief",
-				nestedField -> {
-					if (!objectDefinition.isEnableObjectEntrySubscription()) {
-						return null;
-					}
-
-					return ObjectEntryFolderSubscriptionUtil.
-						fetchSubscribedObjectEntryFolder(
-							serviceBuilderObjectEntry.getObjectEntryFolderId(),
-							userId);
-				});
+			subscribedObjectEntryFolderUnsafeSupplier.get();
 
 		if (!objectDefinition.isEnableObjectEntryVersioning() &&
 			(group == null) && (nestedComments == null) &&
@@ -1571,6 +1532,67 @@ public class ObjectEntryDTOConverter
 						};
 					});
 			}
+		};
+	}
+
+	private UnsafeSupplier<SystemProperties, Exception>
+		_toSystemPropertiesUnsafeSupplier(
+			long groupId, Locale locale, ObjectDefinition objectDefinition,
+			long objectEntryId, ObjectEntryVersion objectEntryVersion,
+			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
+			long userId) {
+
+		UnsafeSupplier<Comment[], Exception> commentsUnsafeSupplier =
+			NestedFieldsSupplier.supplyUnsafeSupplier(
+				"systemProperties.comments",
+				() -> _getNestedComments(
+					objectDefinition, serviceBuilderObjectEntry));
+		UnsafeSupplier<ObjectDefinitionBrief, Exception>
+			objectDefinitionBriefUnsafeSupplier =
+				NestedFieldsSupplier.supplyUnsafeSupplier(
+					"systemProperties.objectDefinitionBrief",
+					() -> _toObjectDefinitionBrief(locale, objectDefinition));
+		UnsafeSupplier<SharingEntry, Exception> sharingEntryUnsafeSupplier =
+			NestedFieldsSupplier.supplyUnsafeSupplier(
+				"systemProperties.collaboratorBrief",
+				() -> _sharingEntryLocalService.fetchSharingEntry(
+					userId,
+					_classNameLocalService.getClassNameId(
+						objectDefinition.getClassName()),
+					objectEntryId));
+		UnsafeSupplier<ObjectEntryFolder, Exception>
+			subscribedObjectEntryFolderUnsafeSupplier =
+				NestedFieldsSupplier.supplyUnsafeSupplier(
+					"systemProperties.subscribedObjectEntryFolderBrief",
+					() -> {
+						if (!objectDefinition.
+								isEnableObjectEntrySubscription()) {
+
+							return null;
+						}
+
+						return ObjectEntryFolderSubscriptionUtil.
+							fetchSubscribedObjectEntryFolder(
+								serviceBuilderObjectEntry.
+									getObjectEntryFolderId(),
+								userId);
+					});
+
+		return () -> {
+			if (objectEntryVersion != null) {
+				return _toSystemProperties(
+					commentsUnsafeSupplier, groupId, locale, objectDefinition,
+					objectDefinitionBriefUnsafeSupplier,
+					sharingEntryUnsafeSupplier,
+					subscribedObjectEntryFolderUnsafeSupplier,
+					objectEntryVersion.getVersion());
+			}
+
+			return _toSystemProperties(
+				commentsUnsafeSupplier, groupId, locale, objectDefinition,
+				objectDefinitionBriefUnsafeSupplier, sharingEntryUnsafeSupplier,
+				subscribedObjectEntryFolderUnsafeSupplier,
+				serviceBuilderObjectEntry.getVersion());
 		};
 	}
 

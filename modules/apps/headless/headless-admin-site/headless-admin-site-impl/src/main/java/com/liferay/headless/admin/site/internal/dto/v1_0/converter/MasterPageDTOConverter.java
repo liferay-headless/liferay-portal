@@ -89,9 +89,9 @@ public class MasterPageDTOConverter
 						layoutPageTemplateEntry.getPlid(),
 						layoutPageTemplateEntry.getGroupId()));
 				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"thumbnailURLReference",
-						fieldName ->
+						() ->
 							ThumbnailURLReferenceUtil.
 								getFileEntryThumbnailURLReference(
 									layoutPageTemplateEntry.

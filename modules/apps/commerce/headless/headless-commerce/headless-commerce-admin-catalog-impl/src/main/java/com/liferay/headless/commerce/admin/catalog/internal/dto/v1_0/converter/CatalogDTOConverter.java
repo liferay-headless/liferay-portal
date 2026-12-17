@@ -76,9 +76,9 @@ public class CatalogDTOConverter
 					});
 				setActions(dtoConverterContext::getActions);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commerceCatalog.getUserId()))));

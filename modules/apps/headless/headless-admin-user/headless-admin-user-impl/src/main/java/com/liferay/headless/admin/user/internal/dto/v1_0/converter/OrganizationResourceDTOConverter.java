@@ -134,9 +134,9 @@ public class OrganizationResourceDTOConverter
 		return new Organization() {
 			{
 				setAccountBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"accountBriefs",
-						fieldName -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_accountEntryOrganizationRelLocalService.
 								getAccountEntryOrganizationRelsByOrganizationId(
 									organization.getOrganizationId()),
@@ -149,9 +149,9 @@ public class OrganizationResourceDTOConverter
 				setActions(dtoConverterContext::getActions);
 				setComment(organization::getComments);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								organization.getUserId()))));
@@ -177,9 +177,9 @@ public class OrganizationResourceDTOConverter
 						return organization.getLogoURL();
 					});
 				setImageBase64(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"imageBase64",
-						nestedFieldNames -> {
+						() -> {
 							if (organization.getLogoId() == 0) {
 								return null;
 							}
@@ -333,9 +333,9 @@ public class OrganizationResourceDTOConverter
 								organization.getParentOrganizationId()));
 					});
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> PermissionUtil.toPermissions(
+						() -> PermissionUtil.toPermissions(
 							organization.getCompanyId(),
 							organization.getGroupId(),
 							organization.getOrganizationId(),
@@ -343,9 +343,9 @@ public class OrganizationResourceDTOConverter
 								getName(),
 							_permissionService, _resourceActionLocalService)));
 				setRoleBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"roleBriefs",
-						fieldName -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_roleService.getGroupRoles(
 								organization.getGroupId()),
 							role -> RoleBriefUtil.toRoleBrief(
@@ -358,9 +358,9 @@ public class OrganizationResourceDTOConverter
 						OrganizationResourceDTOConverter.this::_toService,
 						Service.class));
 				setTaxonomyCategoryBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"taxonomyCategoryBriefs",
-						nestedFieldNames -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_assetCategoryService.getCategories(
 								com.liferay.portal.kernel.model.Organization.
 									class.getName(),
@@ -372,9 +372,9 @@ public class OrganizationResourceDTOConverter
 							TaxonomyCategoryBrief.class)));
 				setTreePath(organization::getTreePath);
 				setUserAccountBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"userAccountBriefs",
-						fieldName -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_userService.getOrganizationUsers(
 								organization.getOrganizationId()),
 							UserAccountBriefUtil::toUserAccountBrief,

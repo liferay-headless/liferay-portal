@@ -98,9 +98,9 @@ public class AssetEntryDTOConverter
 						return group.getDescriptiveName(locale);
 					});
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> {
+						() -> {
 							Collection<Permission> permissions =
 								PermissionUtil.getPermissions(
 									serviceBuilderAssetEntry.getCompanyId(),

@@ -51,9 +51,9 @@ public class LanguageOverrideDTOConverter
 		return new LanguageOverride() {
 			{
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								ploEntry.getUserId()))));

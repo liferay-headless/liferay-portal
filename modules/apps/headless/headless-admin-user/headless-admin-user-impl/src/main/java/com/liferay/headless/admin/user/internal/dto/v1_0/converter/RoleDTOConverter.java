@@ -90,9 +90,9 @@ public class RoleDTOConverter
 				setName_i18n(
 					() -> LocalizedMapUtil.getI18nMap(role.getTitleMap()));
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> {
+						() -> {
 							User user = _userLocalService.fetchUser(
 								role.getUserId());
 

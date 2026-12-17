@@ -122,9 +122,9 @@ public class FragmentDTOConverter
 				setExternalReferenceCode(
 					fragmentEntry::getExternalReferenceCode);
 				setFragmentSet(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"fragmentSet",
-						fieldName -> _fragmentSetDTOConverter.toDTO(
+						() -> _fragmentSetDTOConverter.toDTO(
 							null, unsafeSupplierValue.getValue())));
 				setFragmentSetExternalReferenceCode(
 					() -> {
@@ -139,9 +139,9 @@ public class FragmentDTOConverter
 				setName(fragmentEntry::getName);
 				setReadOnly(fragmentEntry::isReadOnly);
 				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"thumbnailURLReference",
-						fieldName ->
+						() ->
 							ThumbnailURLReferenceUtil.
 								getFileEntryThumbnailURLReference(
 									fragmentEntry.getPreviewFileEntryId())));
@@ -198,9 +198,9 @@ public class FragmentDTOConverter
 							FieldType.class);
 					});
 				setFragmentSet(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"fragmentSet",
-						fieldName -> _fragmentSetDTOConverter.toDTO(
+						() -> _fragmentSetDTOConverter.toDTO(
 							null, unsafeSupplierValue.getValue())));
 				setFragmentSetExternalReferenceCode(
 					() -> {
@@ -215,9 +215,9 @@ public class FragmentDTOConverter
 				setName(fragmentEntry::getName);
 				setReadOnly(fragmentEntry::isReadOnly);
 				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"thumbnailURLReference",
-						fieldName ->
+						() ->
 							ThumbnailURLReferenceUtil.
 								getFileEntryThumbnailURLReference(
 									fragmentEntry.getPreviewFileEntryId())));

@@ -134,9 +134,9 @@ public class ObjectEntryFolderDTOConverter
 					() -> LocalizedMapUtil.getLanguageIdMap(
 						serviceBuilderObjectEntryFolder.getLabelMap()));
 				setNumberOfObjectEntries(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"numberOfObjectEntries",
-						nestedField ->
+						() ->
 							_objectEntryLocalService.
 								getObjectEntryFolderObjectEntriesCount(
 									serviceBuilderObjectEntryFolder.
@@ -144,9 +144,9 @@ public class ObjectEntryFolderDTOConverter
 									serviceBuilderObjectEntryFolder.
 										getObjectEntryFolderId())));
 				setNumberOfObjectEntryFolders(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"numberOfObjectEntryFolders",
-						nestedField ->
+						() ->
 							_objectEntryFolderLocalService.
 								getObjectEntryFoldersCount(
 									serviceBuilderObjectEntryFolder.
@@ -156,9 +156,9 @@ public class ObjectEntryFolderDTOConverter
 									serviceBuilderObjectEntryFolder.
 										getObjectEntryFolderId())));
 				setParentObjectEntryFolderBrief(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"parentObjectEntryFolderBrief",
-						nestedField -> _getParentObjectEntryFolderBrief(
+						() -> _getParentObjectEntryFolderBrief(
 							dtoConverterContext,
 							serviceBuilderParentObjectEntryFolder)));
 				setParentObjectEntryFolderExternalReferenceCode(
@@ -244,29 +244,30 @@ public class ObjectEntryFolderDTOConverter
 						dtoConverterContext,
 						finalServiceBuilderSubscribedAncestorObjectEntryFolder));
 				setSystemProperties(
-					() -> {
-						SharingEntry sharingEntry = NestedFieldsSupplier.supply(
-							"systemProperties.collaboratorBrief",
-							nestedField ->
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						"systemProperties.collaboratorBrief",
+						() -> {
+							SharingEntry sharingEntry =
 								_sharingEntryLocalService.fetchSharingEntry(
 									dtoConverterContext.getUserId(),
 									_classNameLocalService.getClassNameId(
 										com.liferay.object.model.
 											ObjectEntryFolder.class.getName()),
 									serviceBuilderObjectEntryFolder.
-										getObjectEntryFolderId()));
+										getObjectEntryFolderId());
 
-						if (sharingEntry == null) {
-							return null;
-						}
-
-						return new SystemProperties() {
-							{
-								setCollaboratorBrief(
-									() -> _toCollaboratorBrief(sharingEntry));
+							if (sharingEntry == null) {
+								return null;
 							}
-						};
-					});
+
+							return new SystemProperties() {
+								{
+									setCollaboratorBrief(
+										() -> _toCollaboratorBrief(
+											sharingEntry));
+								}
+							};
+						}));
 				setTitle(serviceBuilderObjectEntryFolder::getName);
 			}
 		};
