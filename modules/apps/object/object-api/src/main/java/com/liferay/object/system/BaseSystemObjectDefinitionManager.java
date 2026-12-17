@@ -7,7 +7,7 @@ package com.liferay.object.system;
 
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
-import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
+import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -127,7 +127,7 @@ public abstract class BaseSystemObjectDefinitionManager
 			long primaryKey = (long)baseModel.getPrimaryKeyObj();
 
 			ObjectDefinition objectDefinition =
-				ObjectDefinitionLocalServiceUtil.getObjectDefinitionByClassName(
+				objectDefinitionLocalService.getObjectDefinitionByClassName(
 					companyId, getModelClassName());
 
 			checkModelResourcePermission(
@@ -217,6 +217,9 @@ public abstract class BaseSystemObjectDefinitionManager
 
 	@Reference
 	protected ExtensionProviderRegistry extensionProviderRegistry;
+
+	@Reference
+	protected ObjectDefinitionLocalService objectDefinitionLocalService;
 
 	@Reference
 	protected ObjectEntryService objectEntryService;
