@@ -9,6 +9,7 @@ import com.liferay.batch.engine.exception.BatchEngineImportTaskExecutorException
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -286,6 +287,19 @@ public class CSVBatchEngineImportTaskItemReaderImplTest
 	}
 
 	@Test
+	public void testReadRowsWithFormulaPrefixes() throws Exception {
+		_testReadRowsWithFormulaPrefixes("'", "'");
+		_testReadRowsWithFormulaPrefixes("'-5", "'-5");
+		_testReadRowsWithFormulaPrefixes("'=1+1", "''=1+1");
+		_testReadRowsWithFormulaPrefixes("'abc", "'abc");
+		_testReadRowsWithFormulaPrefixes("+A1", "'+A1");
+		_testReadRowsWithFormulaPrefixes("-1+1", "'-1+1");
+		_testReadRowsWithFormulaPrefixes("-5", "-5");
+		_testReadRowsWithFormulaPrefixes("=1+1", "'=1+1");
+		_testReadRowsWithFormulaPrefixes("@SUM(A1)", "'@SUM(A1)");
+	}
+
+	@Test
 	public void testReadRowsWithLessValues() throws Exception {
 		try (CSVBatchEngineImportTaskItemReaderImpl
 				csvBatchEngineImportTaskItemReaderImpl =
@@ -468,6 +482,31 @@ public class CSVBatchEngineImportTaskItemReaderImplTest
 				).put(
 					"hr", "naziv"
 				).build());
+		}
+	}
+
+	private void _testReadRowsWithFormulaPrefixes(
+			String expectedDescription, String description)
+		throws Exception {
+
+		try (CSVBatchEngineImportTaskItemReaderImpl
+				csvBatchEngineImportTaskItemReaderImpl =
+					_getCSVBatchEngineImportTaskItemReader(
+						FIELD_NAMES, true, null, null,
+						new Object[][] {
+							{
+								createDateString, description,
+								RandomTestUtil.randomLong(),
+								RandomTestUtil.randomString(),
+								RandomTestUtil.randomString()
+							}
+						})) {
+
+			Map<String, Object> fieldNameValueMap =
+				csvBatchEngineImportTaskItemReaderImpl.read();
+
+			Assert.assertEquals(
+				expectedDescription, fieldNameValueMap.get("description"));
 		}
 	}
 

@@ -28,6 +28,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -85,6 +89,21 @@ public class CSVBatchEngineExportTaskItemWriterImplTest
 		}
 		catch (IllegalArgumentException illegalArgumentException) {
 		}
+	}
+
+	@Test
+	public void testWriteRowsWithFormulaPrefixes() throws Exception {
+		_testWriteRowsWithFormulaPrefixes("''=1+1", "'=1+1", 1L);
+		_testWriteRowsWithFormulaPrefixes("'+A1", "+A1", 1L);
+		_testWriteRowsWithFormulaPrefixes("'-5", "'-5", 1L);
+		_testWriteRowsWithFormulaPrefixes("'-1+1", "-1+1", 1L);
+		_testWriteRowsWithFormulaPrefixes("'=1+1", "=1+1", 1L);
+		_testWriteRowsWithFormulaPrefixes("'@SUM(A1)", "@SUM(A1)", 1L);
+		_testWriteRowsWithFormulaPrefixes("'\r=1+1", "\r=1+1", 1L);
+		_testWriteRowsWithFormulaPrefixes("'\t=1+1", "\t=1+1", 1L);
+		_testWriteRowsWithFormulaPrefixes("+1.5", "+1.5", 1L);
+		_testWriteRowsWithFormulaPrefixes("-5", "-5", -5L);
+		_testWriteRowsWithFormulaPrefixes("abc", "abc", 1L);
 	}
 
 	private String _formatValue(Object value, int fieldIndex) {
@@ -206,6 +225,44 @@ public class CSVBatchEngineExportTaskItemWriterImplTest
 
 		Assert.assertEquals(
 			_getExpectedContent(fieldNames, getItems(), parameters), content);
+	}
+
+	private void _testWriteRowsWithFormulaPrefixes(
+			String expectedDescription, String description, Long id)
+		throws Exception {
+
+		Item item = new Item();
+
+		item.setDescription(description);
+		item.setId(id);
+
+		UnsyncByteArrayOutputStream unsyncByteArrayOutputStream =
+			new UnsyncByteArrayOutputStream();
+
+		try (CSVBatchEngineExportTaskItemWriterImpl
+				csvBatchEngineExportTaskItemWriterImpl =
+					new CSVBatchEngineExportTaskItemWriterImpl(
+						null, 0, StringPool.COMMA, fieldNameObjectValuePairs,
+						Arrays.asList("description", "id"),
+						unsyncByteArrayOutputStream, Collections.emptyMap(),
+						null)) {
+
+			csvBatchEngineExportTaskItemWriterImpl.write(
+				Collections.singletonList(item));
+		}
+
+		try (CSVParser csvParser = CSVParser.parse(
+				unsyncByteArrayOutputStream.toString(), CSVFormat.DEFAULT)) {
+
+			List<CSVRecord> csvRecords = csvParser.getRecords();
+
+			CSVRecord csvRecord = csvRecords.get(1);
+
+			Assert.assertEquals(expectedDescription, csvRecord.get(0));
+			Assert.assertEquals(String.valueOf(id), csvRecord.get(1));
+
+			Assert.assertEquals(csvRecords.toString(), 2, csvRecords.size());
+		}
 	}
 
 }

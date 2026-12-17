@@ -84,6 +84,42 @@ public class XLSBatchEngineExportTaskItemWriterImplTest
 		}
 	}
 
+	@Test
+	public void testWriteRowsWithFormulaPrefixes() throws Exception {
+		Item item = new Item();
+
+		item.setDescription("=1+1");
+		item.setId(1L);
+
+		UnsyncByteArrayOutputStream unsyncByteArrayOutputStream =
+			new UnsyncByteArrayOutputStream();
+
+		try (XLSBatchEngineExportTaskItemWriterImpl
+				xlsBatchEngineExportTaskItemWriterImpl =
+					new XLSBatchEngineExportTaskItemWriterImpl(
+						null, 0, fieldNameObjectValuePairs,
+						Arrays.asList("description", "id"),
+						unsyncByteArrayOutputStream, null)) {
+
+			xlsBatchEngineExportTaskItemWriterImpl.write(
+				Collections.singletonList(item));
+		}
+
+		try (Workbook workbook = new XSSFWorkbook(
+				new ByteArrayInputStream(
+					unsyncByteArrayOutputStream.toByteArray()))) {
+
+			Sheet sheet = workbook.getSheetAt(0);
+
+			Row row = sheet.getRow(1);
+
+			Cell cell = row.getCell(0);
+
+			Assert.assertEquals(CellType.STRING, cell.getCellType());
+			Assert.assertEquals("=1+1", cell.getStringCellValue());
+		}
+	}
+
 	private byte[] _getExpectedContent(
 			List<String> fieldNames, List<Item> items)
 		throws Exception {
