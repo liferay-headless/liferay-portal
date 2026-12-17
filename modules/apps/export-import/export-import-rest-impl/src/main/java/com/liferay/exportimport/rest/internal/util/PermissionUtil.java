@@ -5,7 +5,6 @@
 
 package com.liferay.exportimport.rest.internal.util;
 
-import com.liferay.exportimport.constants.ExportImportPortletKeys;
 import com.liferay.exportimport.kernel.background.task.BackgroundTaskExecutorNames;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -30,8 +29,7 @@ public class PermissionUtil {
 		throws PortalException {
 
 		_checkPermission(
-			companyId, groupId, PortletKeys.COMPANY_EXPORT,
-			ExportImportPortletKeys.EXPORT, groupActionId);
+			companyId, groupId, PortletKeys.COMPANY_EXPORT, groupActionId);
 	}
 
 	public static void checkImportPermission(
@@ -39,8 +37,7 @@ public class PermissionUtil {
 		throws PortalException {
 
 		_checkPermission(
-			companyId, groupId, PortletKeys.COMPANY_IMPORT,
-			ExportImportPortletKeys.IMPORT, groupActionId);
+			companyId, groupId, PortletKeys.COMPANY_IMPORT, groupActionId);
 	}
 
 	public static void checkPublishPermission(
@@ -117,7 +114,7 @@ public class PermissionUtil {
 
 	private static void _checkPermission(
 			long companyId, long groupId, String companyPortletKey,
-			String portletKey, String groupActionId)
+			String groupActionId)
 		throws PortalException {
 
 		PermissionChecker permissionChecker =
@@ -135,12 +132,9 @@ public class PermissionUtil {
 				permissionChecker, groupId, companyPortletKey,
 				ActionKeys.ACCESS_IN_CONTROL_PANEL);
 		}
-		else if (!GroupPermissionUtil.contains(
-					permissionChecker, groupId, groupActionId)) {
-
-			PortletPermissionUtil.check(
-				permissionChecker, groupId, portletKey,
-				ActionKeys.ACCESS_IN_CONTROL_PANEL);
+		else {
+			GroupPermissionUtil.check(
+				permissionChecker, groupId, groupActionId);
 		}
 	}
 
