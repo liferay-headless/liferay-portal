@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.util.Portal;
@@ -45,7 +46,8 @@ public class ResourceLocatorTemplateContextContributor
 			new UnsafeSupplierValue<>(
 				() -> {
 					try {
-						User user = _portal.getUser(httpServletRequest);
+						User user = _userLocalService.fetchUser(
+							PrincipalThreadLocal.getUserId());
 
 						if (user == null) {
 							user = _userLocalService.getGuestUser(

@@ -9,8 +9,11 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.vulcan.http.VulcanRequestForwarder;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,17 +42,12 @@ public class RESTClientTemplateContextContributor
 		Map<String, Object> contextObjects,
 		HttpServletRequest httpServletRequest) {
 
-		contextObjects.put(
-			"restClient", new RESTClient(contextObjects, httpServletRequest));
+		contextObjects.put("restClient", new RESTClient(httpServletRequest));
 	}
 
 	public class RESTClient {
 
-		public RESTClient(
-			Map<String, Object> contextObjects,
-			HttpServletRequest httpServletRequest) {
-
-			_contextObjects = contextObjects;
+		public RESTClient(HttpServletRequest httpServletRequest) {
 			_httpServletRequest = httpServletRequest;
 		}
 
@@ -82,7 +80,15 @@ public class RESTClientTemplateContextContributor
 
 						@Override
 						public User getUser() {
-							return (User)_contextObjects.get("user");
+							User user = _userLocalService.fetchUser(
+								PrincipalThreadLocal.getUserId());
+
+							if (user == null) {
+								user = _userLocalService.fetchGuestUser(
+									_portal.getCompanyId(_httpServletRequest));
+							}
+
+							return user;
 						}
 
 					});
@@ -96,7 +102,6 @@ public class RESTClientTemplateContextContributor
 			return response.getContent();
 		}
 
-		private final Map<String, Object> _contextObjects;
 		private final HttpServletRequest _httpServletRequest;
 
 	}
@@ -106,6 +111,12 @@ public class RESTClientTemplateContextContributor
 
 	@Reference
 	private JSONFactory _jsonFactory;
+
+	@Reference
+	private Portal _portal;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 	@Reference
 	private VulcanRequestForwarder _vulcanRequestForwarder;
