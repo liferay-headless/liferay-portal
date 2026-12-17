@@ -272,6 +272,22 @@ public interface ExportImportReportEntryModel
 	public void setOrigin(int origin);
 
 	/**
+	 * Returns the scope external reference code of this export import report entry.
+	 *
+	 * @return the scope external reference code of this export import report entry
+	 */
+	@AutoEscape
+	public String getScopeExternalReferenceCode();
+
+	/**
+	 * Sets the scope external reference code of this export import report entry.
+	 *
+	 * @param scopeExternalReferenceCode the scope external reference code of this export import report entry
+	 */
+	public void setScopeExternalReferenceCode(
+		String scopeExternalReferenceCode);
+
+	/**
 	 * Returns the type of this export import report entry.
 	 *
 	 * @return the type of this export import report entry
@@ -307,4 +323,4 @@ public interface ExportImportReportEntryModel
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1370699886
+// LIFERAY-SERVICE-BUILDER-HASH:-787356742

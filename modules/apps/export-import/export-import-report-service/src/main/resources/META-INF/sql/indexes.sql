@@ -1,1 +1,1 @@
-create unique index IX_31DA6EEF on ExportImportReportEntry (companyId, exportImportConfigurationId, groupId, classExternalReferenceCode[$COLUMN_LENGTH:500$], classNameId, type_);
+create unique index IX_A2FD2F42 on ExportImportReportEntry (companyId, exportImportConfigurationId, groupId, classExternalReferenceCode[$COLUMN_LENGTH:500$], classNameId, scopeExternalReferenceCode[$COLUMN_LENGTH:75$], type_);

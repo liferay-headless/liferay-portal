@@ -13,6 +13,7 @@ create table ExportImportReportEntry (
 	errorStacktrace TEXT null,
 	modelNameLanguageKey VARCHAR(255) null,
 	origin INTEGER,
+	scopeExternalReferenceCode VARCHAR(75) null,
 	type_ INTEGER,
 	status INTEGER
 );

@@ -11,13 +11,17 @@ import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.exportimport.report.constants.ExportImportReportEntryConstants;
 import com.liferay.exportimport.report.model.ExportImportReportEntry;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.TransactionalTestRule;
@@ -40,6 +44,54 @@ public class ExportImportReportEntryLocalServiceCTCollectionTest {
 		new AggregateTestRule(
 			new LiferayIntegrationTestRule(),
 			new TransactionalTestRule(Propagation.REQUIRED));
+
+	@Test
+	@TestInfo("LPD-120404")
+	public void testGetOrAddMissingReferenceExportImportReportEntry()
+		throws Exception {
+
+		String classExternalReferenceCode = RandomTestUtil.randomString();
+		long classNameId = RandomTestUtil.randomLong();
+		long companyId = TestPropsValues.getCompanyId();
+		long exportImportConfigurationId = RandomTestUtil.randomLong();
+		long groupId = TestPropsValues.getGroupId();
+		String modelNameLanguageKey = RandomTestUtil.randomString();
+		String scopeExternalReferenceCode1 = RandomTestUtil.randomString();
+
+		_exportImportReportEntryLocalService.
+			getOrAddMissingReferenceExportImportReportEntry(
+				groupId, companyId, classExternalReferenceCode, classNameId,
+				exportImportConfigurationId, null, modelNameLanguageKey,
+				scopeExternalReferenceCode1);
+
+		CTCollection ctCollection = _ctCollectionLocalService.addCTCollection(
+			null, companyId, TestPropsValues.getUserId(), 0,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
+		String scopeExternalReferenceCode2 = RandomTestUtil.randomString();
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					ctCollection.getCtCollectionId())) {
+
+			_exportImportReportEntryLocalService.
+				getOrAddMissingReferenceExportImportReportEntry(
+					groupId, companyId, classExternalReferenceCode, classNameId,
+					exportImportConfigurationId, null, modelNameLanguageKey,
+					scopeExternalReferenceCode2);
+		}
+
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				scopeExternalReferenceCode1, scopeExternalReferenceCode2),
+			SetUtil.fromCollection(
+				TransformUtil.transform(
+					_exportImportReportEntryLocalService.
+						getExportImportReportEntries(
+							companyId, exportImportConfigurationId),
+					ExportImportReportEntry::getScopeExternalReferenceCode)));
+
+		_ctCollectionLocalService.deleteCTCollection(ctCollection);
+	}
 
 	@Test
 	@TestInfo("LPD-113082")
@@ -90,15 +142,15 @@ public class ExportImportReportEntryLocalServiceCTCollectionTest {
 		String classExternalReferenceCode = RandomTestUtil.randomString();
 		long classNameId = RandomTestUtil.randomLong();
 		long companyId = TestPropsValues.getCompanyId();
-		long groupId = TestPropsValues.getGroupId();
+		Group group = _groupLocalService.getGroup(TestPropsValues.getGroupId());
 
 		ExportImportReportEntry exportImportReportEntry =
 			_exportImportReportEntryLocalService.
-				getOrAddExportImportReportEntry(
-					groupId, companyId, classExternalReferenceCode, classNameId,
-					0, RandomTestUtil.randomLong(),
-					ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-					null, null, RandomTestUtil.randomString());
+				getOrAddMissingReferenceExportImportReportEntry(
+					group.getGroupId(), companyId, classExternalReferenceCode,
+					classNameId, RandomTestUtil.randomLong(), null,
+					RandomTestUtil.randomString(),
+					group.getExternalReferenceCode());
 
 		CTCollection ctCollection = _ctCollectionLocalService.addCTCollection(
 			null, companyId, TestPropsValues.getUserId(), 0,
@@ -110,7 +162,7 @@ public class ExportImportReportEntryLocalServiceCTCollectionTest {
 
 			_exportImportReportEntryLocalService.
 				resolveMissingReferenceExportImportReportEntries(
-					groupId, companyId, classExternalReferenceCode,
+					group.getGroupId(), companyId, classExternalReferenceCode,
 					classNameId);
 		}
 
@@ -131,5 +183,8 @@ public class ExportImportReportEntryLocalServiceCTCollectionTest {
 	@Inject
 	private ExportImportReportEntryLocalService
 		_exportImportReportEntryLocalService;
+
+	@Inject
+	private GroupLocalService _groupLocalService;
 
 }

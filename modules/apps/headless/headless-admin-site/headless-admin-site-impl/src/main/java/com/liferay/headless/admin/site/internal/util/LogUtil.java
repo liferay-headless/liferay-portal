@@ -39,7 +39,7 @@ public class LogUtil {
 		}
 
 		_reportMissingReference(
-			modelClass.getName(), modelExternalReferenceCode, scopeId);
+			modelClass.getName(), modelExternalReferenceCode, scopeId, null);
 	}
 
 	public static void logOptionalReference(
@@ -61,7 +61,7 @@ public class LogUtil {
 			_log.warn(sb.toString());
 		}
 
-		EmptyModelManagerUtil.reportMissingReference(className, null, 0);
+		EmptyModelManagerUtil.reportMissingReference(className, null, 0, null);
 	}
 
 	public static void logOptionalReference(
@@ -95,14 +95,20 @@ public class LogUtil {
 			CompanyThreadLocal.getCompanyId(), scope, scopeId);
 
 		if (groupId == null) {
-			groupId = scopeId;
+			_reportMissingReference(
+				className, externalReferenceCode, scopeId,
+				scope.getExternalReferenceCode());
+
+			return;
 		}
 
-		_reportMissingReference(className, externalReferenceCode, groupId);
+		_reportMissingReference(
+			className, externalReferenceCode, groupId, null);
 	}
 
 	private static void _reportMissingReference(
-		String className, String externalReferenceCode, long groupId) {
+		String className, String externalReferenceCode, long groupId,
+		String itemScopeExternalReferenceCode) {
 
 		long companyId = CompanyThreadLocal.getCompanyId();
 		StagingGroupHelper stagingGroupHelper =
@@ -114,7 +120,8 @@ public class LogUtil {
 		}
 		else {
 			EmptyModelManagerUtil.reportMissingReference(
-				className, externalReferenceCode, groupId);
+				className, externalReferenceCode, groupId,
+				itemScopeExternalReferenceCode);
 		}
 	}
 

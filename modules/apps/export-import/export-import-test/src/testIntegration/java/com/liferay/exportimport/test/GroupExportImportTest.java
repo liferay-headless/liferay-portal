@@ -15,8 +15,10 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSettingsMapFactoryUtil;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
+import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.exportimport.kernel.lar.ExportImportGroup;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
@@ -26,6 +28,7 @@ import com.liferay.exportimport.report.model.ExportImportReportEntry;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
 import com.liferay.layout.provider.LayoutStructureProvider;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.util.constants.LayoutDataItemTypeConstants;
 import com.liferay.object.model.ObjectEntryFolder;
@@ -296,6 +299,104 @@ public class GroupExportImportTest {
 		}
 	}
 
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo({"LPD-119228", "LPD-120404"})
+	public void testImportGroupLayoutsIntoOtherGroupWithDesignLibraryReferences()
+		throws Exception {
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), false);
+
+		StyleBookEntry styleBookEntry = _addStyleBookEntry(designLibraryGroup);
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		layout.setStyleBookEntryERC(styleBookEntry.getExternalReferenceCode());
+		layout.setStyleBookEntryScopeERC(
+			designLibraryGroup.getExternalReferenceCode());
+
+		_layoutLocalService.updateLayout(layout);
+
+		_depotEntryLocalService.deleteDepotEntry(
+			designLibraryGroup.getClassPK());
+
+		File file = _exportGroupLayouts(_group);
+		Group group = GroupTestUtil.addGroup();
+
+		ExportImportConfiguration exportImportConfiguration =
+			_importGroupLayouts(file, group);
+
+		List<ExportImportReportEntry> exportImportReportEntries =
+			_exportImportReportEntryLocalService.getExportImportReportEntries(
+				group.getCompanyId(),
+				exportImportConfiguration.getExportImportConfigurationId());
+
+		_assertMissingReference(
+			StyleBookEntry.class.getName(),
+			styleBookEntry.getExternalReferenceCode(), group.getGroupId(),
+			exportImportReportEntries);
+
+		Assert.assertTrue(
+			ListUtil.exists(
+				exportImportReportEntries,
+				exportImportReportEntry ->
+					Objects.equals(
+						exportImportReportEntry.getErrorMessage(),
+						StringBundler.concat(
+							"Missing Reference: Entity ",
+							StyleBookEntry.class.getName(),
+							" with external reference code ",
+							styleBookEntry.getExternalReferenceCode(),
+							" in scope ",
+							designLibraryGroup.getExternalReferenceCode(),
+							" was not found. Please ensure the referenced ",
+							"entity is imported.")) &&
+					(exportImportReportEntry.getType() ==
+						ExportImportReportEntryConstants.
+							TYPE_MISSING_REFERENCE)));
+
+		Group newDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				_group.getGroupId(), false);
+
+		newDesignLibraryGroup.setExternalReferenceCode(
+			designLibraryGroup.getExternalReferenceCode());
+
+		newDesignLibraryGroup = _groupLocalService.updateGroup(
+			newDesignLibraryGroup);
+
+		boolean layoutImportInProcess =
+			ExportImportThreadLocal.isLayoutImportInProcess();
+
+		ExportImportThreadLocal.setLayoutImportInProcess(true);
+
+		try {
+			_emptyModelManager.resolveMissingReference(
+				StyleBookEntry.class.getName(), group.getCompanyId(),
+				styleBookEntry.getExternalReferenceCode(),
+				newDesignLibraryGroup.getGroupId());
+		}
+		finally {
+			ExportImportThreadLocal.setLayoutImportInProcess(
+				layoutImportInProcess);
+		}
+
+		Assert.assertTrue(
+			ListUtil.exists(
+				_exportImportReportEntryLocalService.
+					getExportImportReportEntries(
+						group.getCompanyId(),
+						exportImportConfiguration.
+							getExportImportConfigurationId()),
+				exportImportReportEntry ->
+					Objects.equals(
+						exportImportReportEntry.getClassExternalReferenceCode(),
+						styleBookEntry.getExternalReferenceCode()) &&
+					(exportImportReportEntry.getStatus() ==
+						ExportImportReportEntryConstants.STATUS_RESOLVED)));
+	}
+
 	@Test
 	public void testImportGroupLayoutsIntoOtherGroupWithReferences()
 		throws Exception {
@@ -307,13 +408,7 @@ public class GroupExportImportTest {
 
 		_addItemToLayout(layout1, fileEntry, layout2);
 
-		StyleBookEntry styleBookEntry =
-			_styleBookEntryLocalService.addStyleBookEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(), false,
-				null, null, RandomTestUtil.randomString(), StringPool.BLANK,
-				RandomTestUtil.randomString(),
-				ServiceContextTestUtil.getServiceContext(
-					_group.getGroupId(), TestPropsValues.getUserId()));
+		StyleBookEntry styleBookEntry = _addStyleBookEntry(_group);
 
 		layout1 = _layoutLocalService.getLayout(layout1.getPlid());
 
@@ -657,6 +752,15 @@ public class GroupExportImportTest {
 		_depotGroup = depotEntry.getGroup();
 
 		return _depotGroup;
+	}
+
+	private StyleBookEntry _addStyleBookEntry(Group group) throws Exception {
+		return _styleBookEntryLocalService.addStyleBookEntry(
+			null, TestPropsValues.getUserId(), group.getGroupId(), false, null,
+			null, RandomTestUtil.randomString(), StringPool.BLANK,
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				group.getGroupId(), TestPropsValues.getUserId()));
 	}
 
 	private void _assertErrorReportEntry(
@@ -1061,6 +1165,9 @@ public class GroupExportImportTest {
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
+
+	@Inject
+	private EmptyModelManager _emptyModelManager;
 
 	@Inject
 	private ExportImportConfigurationLocalService

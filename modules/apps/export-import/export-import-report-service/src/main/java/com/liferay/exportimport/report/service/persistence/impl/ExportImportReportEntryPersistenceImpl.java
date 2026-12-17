@@ -172,106 +172,113 @@ public class ExportImportReportEntryPersistenceImpl
 
 	private UniquePersistenceFinder
 		<ExportImportReportEntry, NoSuchExportImportReportEntryException>
-			_uniquePersistenceFinderByG_C_C_C_E_T;
+			_uniquePersistenceFinderByG_C_C_C_E_S_T;
 
 	/**
-	 * Returns the export import report entry where groupId = &#63; and companyId = &#63; and classExternalReferenceCode = &#63; and classNameId = &#63; and exportImportConfigurationId = &#63; and type = &#63; or throws a <code>NoSuchExportImportReportEntryException</code> if it could not be found.
+	 * Returns the export import report entry where groupId = &#63; and companyId = &#63; and classExternalReferenceCode = &#63; and classNameId = &#63; and exportImportConfigurationId = &#63; and scopeExternalReferenceCode = &#63; and type = &#63; or throws a <code>NoSuchExportImportReportEntryException</code> if it could not be found.
 	 *
 	 * @param groupId the group ID
 	 * @param companyId the company ID
 	 * @param classExternalReferenceCode the class external reference code
 	 * @param classNameId the class name ID
 	 * @param exportImportConfigurationId the export import configuration ID
+	 * @param scopeExternalReferenceCode the scope external reference code
 	 * @param type the type
 	 * @return the matching export import report entry
 	 * @throws NoSuchExportImportReportEntryException if a matching export import report entry could not be found
 	 */
 	@Override
-	public ExportImportReportEntry findByG_C_C_C_E_T(
+	public ExportImportReportEntry findByG_C_C_C_E_S_T(
 			long groupId, long companyId, String classExternalReferenceCode,
-			long classNameId, long exportImportConfigurationId, int type)
+			long classNameId, long exportImportConfigurationId,
+			String scopeExternalReferenceCode, int type)
 		throws NoSuchExportImportReportEntryException {
 
-		return _uniquePersistenceFinderByG_C_C_C_E_T.find(
+		return _uniquePersistenceFinderByG_C_C_C_E_S_T.find(
 			finderCache,
 			new Object[] {
 				groupId, companyId, classExternalReferenceCode, classNameId,
-				exportImportConfigurationId, type
+				exportImportConfigurationId, scopeExternalReferenceCode, type
 			});
 	}
 
 	/**
-	 * Returns the export import report entry where groupId = &#63; and companyId = &#63; and classExternalReferenceCode = &#63; and classNameId = &#63; and exportImportConfigurationId = &#63; and type = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the export import report entry where groupId = &#63; and companyId = &#63; and classExternalReferenceCode = &#63; and classNameId = &#63; and exportImportConfigurationId = &#63; and scopeExternalReferenceCode = &#63; and type = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
 	 * @param groupId the group ID
 	 * @param companyId the company ID
 	 * @param classExternalReferenceCode the class external reference code
 	 * @param classNameId the class name ID
 	 * @param exportImportConfigurationId the export import configuration ID
+	 * @param scopeExternalReferenceCode the scope external reference code
 	 * @param type the type
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching export import report entry, or <code>null</code> if a matching export import report entry could not be found
 	 */
 	@Override
-	public ExportImportReportEntry fetchByG_C_C_C_E_T(
+	public ExportImportReportEntry fetchByG_C_C_C_E_S_T(
 		long groupId, long companyId, String classExternalReferenceCode,
-		long classNameId, long exportImportConfigurationId, int type,
-		boolean useFinderCache) {
+		long classNameId, long exportImportConfigurationId,
+		String scopeExternalReferenceCode, int type, boolean useFinderCache) {
 
-		return _uniquePersistenceFinderByG_C_C_C_E_T.fetch(
+		return _uniquePersistenceFinderByG_C_C_C_E_S_T.fetch(
 			finderCache,
 			new Object[] {
 				groupId, companyId, classExternalReferenceCode, classNameId,
-				exportImportConfigurationId, type
+				exportImportConfigurationId, scopeExternalReferenceCode, type
 			},
 			useFinderCache);
 	}
 
 	/**
-	 * Removes the export import report entry where groupId = &#63; and companyId = &#63; and classExternalReferenceCode = &#63; and classNameId = &#63; and exportImportConfigurationId = &#63; and type = &#63; from the database.
+	 * Removes the export import report entry where groupId = &#63; and companyId = &#63; and classExternalReferenceCode = &#63; and classNameId = &#63; and exportImportConfigurationId = &#63; and scopeExternalReferenceCode = &#63; and type = &#63; from the database.
 	 *
 	 * @param groupId the group ID
 	 * @param companyId the company ID
 	 * @param classExternalReferenceCode the class external reference code
 	 * @param classNameId the class name ID
 	 * @param exportImportConfigurationId the export import configuration ID
+	 * @param scopeExternalReferenceCode the scope external reference code
 	 * @param type the type
 	 * @return the export import report entry that was removed
 	 */
 	@Override
-	public ExportImportReportEntry removeByG_C_C_C_E_T(
+	public ExportImportReportEntry removeByG_C_C_C_E_S_T(
 			long groupId, long companyId, String classExternalReferenceCode,
-			long classNameId, long exportImportConfigurationId, int type)
+			long classNameId, long exportImportConfigurationId,
+			String scopeExternalReferenceCode, int type)
 		throws NoSuchExportImportReportEntryException {
 
-		ExportImportReportEntry exportImportReportEntry = findByG_C_C_C_E_T(
+		ExportImportReportEntry exportImportReportEntry = findByG_C_C_C_E_S_T(
 			groupId, companyId, classExternalReferenceCode, classNameId,
-			exportImportConfigurationId, type);
+			exportImportConfigurationId, scopeExternalReferenceCode, type);
 
 		return remove(exportImportReportEntry);
 	}
 
 	/**
-	 * Returns the number of export import report entries where groupId = &#63; and companyId = &#63; and classExternalReferenceCode = &#63; and classNameId = &#63; and exportImportConfigurationId = &#63; and type = &#63;.
+	 * Returns the number of export import report entries where groupId = &#63; and companyId = &#63; and classExternalReferenceCode = &#63; and classNameId = &#63; and exportImportConfigurationId = &#63; and scopeExternalReferenceCode = &#63; and type = &#63;.
 	 *
 	 * @param groupId the group ID
 	 * @param companyId the company ID
 	 * @param classExternalReferenceCode the class external reference code
 	 * @param classNameId the class name ID
 	 * @param exportImportConfigurationId the export import configuration ID
+	 * @param scopeExternalReferenceCode the scope external reference code
 	 * @param type the type
 	 * @return the number of matching export import report entries
 	 */
 	@Override
-	public int countByG_C_C_C_E_T(
+	public int countByG_C_C_C_E_S_T(
 		long groupId, long companyId, String classExternalReferenceCode,
-		long classNameId, long exportImportConfigurationId, int type) {
+		long classNameId, long exportImportConfigurationId,
+		String scopeExternalReferenceCode, int type) {
 
-		return _uniquePersistenceFinderByG_C_C_C_E_T.count(
+		return _uniquePersistenceFinderByG_C_C_C_E_S_T.count(
 			finderCache,
 			new Object[] {
 				groupId, companyId, classExternalReferenceCode, classNameId,
-				exportImportConfigurationId, type
+				exportImportConfigurationId, scopeExternalReferenceCode, type
 			});
 	}
 
@@ -532,25 +539,29 @@ public class ExportImportReportEntryPersistenceImpl
 				FinderColumn.Type.LONG, "=", true, true,
 				ExportImportReportEntry::getExportImportConfigurationId));
 
-		_uniquePersistenceFinderByG_C_C_C_E_T = new UniquePersistenceFinder<>(
+		_uniquePersistenceFinderByG_C_C_C_E_S_T = new UniquePersistenceFinder<>(
 			this,
 			createUniqueFinderPath(
-				FINDER_CLASS_NAME_ENTITY, "fetchByG_C_C_C_E_T",
+				FINDER_CLASS_NAME_ENTITY, "fetchByG_C_C_C_E_S_T",
 				new String[] {
 					Long.class.getName(), Long.class.getName(),
 					String.class.getName(), Long.class.getName(),
-					Long.class.getName(), Integer.class.getName()
+					Long.class.getName(), String.class.getName(),
+					Integer.class.getName()
 				},
 				new String[] {
 					"groupId", "companyId", "classExternalReferenceCode",
-					"classNameId", "exportImportConfigurationId", "type_"
+					"classNameId", "exportImportConfigurationId",
+					"scopeExternalReferenceCode", "type_"
 				},
-				0, 4, false, ExportImportReportEntry::getGroupId,
+				0, 36, false, ExportImportReportEntry::getGroupId,
 				ExportImportReportEntry::getCompanyId,
 				convertNullFunction(
 					ExportImportReportEntry::getClassExternalReferenceCode),
 				ExportImportReportEntry::getClassNameId,
 				ExportImportReportEntry::getExportImportConfigurationId,
+				convertNullFunction(
+					ExportImportReportEntry::getScopeExternalReferenceCode),
 				ExportImportReportEntry::getType),
 			_SQL_SELECT_EXPORTIMPORTREPORTENTRY_WHERE, "",
 			new FinderColumn<>(
@@ -571,6 +582,10 @@ public class ExportImportReportEntryPersistenceImpl
 				"exportImportReportEntry.", "exportImportConfigurationId",
 				FinderColumn.Type.LONG, "=", true, true,
 				ExportImportReportEntry::getExportImportConfigurationId),
+			new FinderColumn<>(
+				"exportImportReportEntry.", "scopeExternalReferenceCode",
+				FinderColumn.Type.STRING, "=", true, true,
+				ExportImportReportEntry::getScopeExternalReferenceCode),
 			new FinderColumn<>(
 				"exportImportReportEntry.", "type", "type_",
 				FinderColumn.Type.INTEGER, "=", true, true,
@@ -639,4 +654,4 @@ public class ExportImportReportEntryPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2136779410
+// LIFERAY-SERVICE-BUILDER-HASH:2110001753

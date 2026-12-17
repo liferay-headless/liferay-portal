@@ -15,6 +15,7 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.model.Group;
@@ -23,6 +24,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.staging.StagingGroupHelper;
@@ -60,6 +62,8 @@ public class EmptyModelManagerImplTest {
 			_exportImportReportEntryLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_emptyModelManager, "_groupLocalService", _groupLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_emptyModelManager, "_language", _language);
 		ReflectionTestUtil.setFieldValue(_emptyModelManager, "_log", _log);
 		ReflectionTestUtil.setFieldValue(
 			_emptyModelManager, "_stagingGroupHelper", _stagingGroupHelper);
@@ -69,7 +73,8 @@ public class EmptyModelManagerImplTest {
 	public void tearDown() {
 		Mockito.verifyNoMoreInteractions(
 			_classNameLocalService, _exportImportReportEntryLocalService,
-			_group, _groupLocalService, _log, _stagingGroupHelper, _user);
+			_group, _groupLocalService, _language, _log, _stagingGroupHelper,
+			_user);
 	}
 
 	@Test
@@ -142,25 +147,13 @@ public class EmptyModelManagerImplTest {
 
 			long classNameId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_classNameLocalService.getClassNameId(User.class.getName())
-			).thenReturn(
-				classNameId
-			);
-
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpClassNameLocalService(classNameId);
 
 			long exportImportConfigurationId = RandomTestUtil.randomLong();
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::getExportImportConfigurationId
-			).thenReturn(
-				exportImportConfigurationId
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic,
+				exportImportConfigurationId);
 
 			long companyId = RandomTestUtil.randomLong();
 			String externalReferenceCode = RandomTestUtil.randomString();
@@ -232,11 +225,8 @@ public class EmptyModelManagerImplTest {
 			SafeCloseable safeCloseable =
 				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				false
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, false);
 
 			Assert.assertSame(
 				_user,
@@ -324,47 +314,20 @@ public class EmptyModelManagerImplTest {
 
 			long classNameId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_classNameLocalService.getClassNameId(User.class.getName())
-			).thenReturn(
-				classNameId
-			);
+			_setUpClassNameLocalService(classNameId);
 
 			long companyId = RandomTestUtil.randomLong();
-
-			Mockito.when(
-				_group.getCompanyId()
-			).thenReturn(
-				companyId
-			);
-
 			long groupId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_groupLocalService.fetchGroup(groupId)
-			).thenReturn(
-				_group
-			);
+			_setUpGroupLocalService(companyId, groupId);
 
-			Mockito.when(
-				_stagingGroupHelper.isCompanyGroup(_group)
-			).thenReturn(
-				false
-			);
-
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpStagingGroupHelper(false);
 
 			long exportImportConfigurationId = RandomTestUtil.randomLong();
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::getExportImportConfigurationId
-			).thenReturn(
-				exportImportConfigurationId
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic,
+				exportImportConfigurationId);
 
 			String userExternalReferenceCode = RandomTestUtil.randomString();
 
@@ -432,17 +395,10 @@ public class EmptyModelManagerImplTest {
 				_group
 			);
 
-			Mockito.when(
-				_stagingGroupHelper.isCompanyGroup(_group)
-			).thenReturn(
-				true
-			);
+			_setUpStagingGroupHelper(true);
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, true);
 
 			try {
 				_emptyModelManager.getOrAddEmptyModel(
@@ -487,20 +443,9 @@ public class EmptyModelManagerImplTest {
 				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
 
 			long companyId = RandomTestUtil.randomLong();
-
-			Mockito.when(
-				_group.getCompanyId()
-			).thenReturn(
-				companyId
-			);
-
 			long groupId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_groupLocalService.fetchGroup(groupId)
-			).thenReturn(
-				_group
-			);
+			_setUpGroupLocalService(companyId, groupId);
 
 			Assert.assertSame(
 				_user,
@@ -532,11 +477,8 @@ public class EmptyModelManagerImplTest {
 			SafeCloseable safeCloseable =
 				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				false
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, false);
 
 			Assert.assertSame(
 				_user,
@@ -571,25 +513,13 @@ public class EmptyModelManagerImplTest {
 
 			long classNameId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_classNameLocalService.getClassNameId(User.class.getName())
-			).thenReturn(
-				classNameId
-			);
-
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpClassNameLocalService(classNameId);
 
 			long exportImportConfigurationId = RandomTestUtil.randomLong();
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::getExportImportConfigurationId
-			).thenReturn(
-				exportImportConfigurationId
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic,
+				exportImportConfigurationId);
 
 			long companyId = RandomTestUtil.randomLong();
 			String externalReferenceCode = RandomTestUtil.randomString();
@@ -634,57 +564,42 @@ public class EmptyModelManagerImplTest {
 					ExportImportThreadLocal.class)) {
 
 			long companyId = RandomTestUtil.randomLong();
-
-			Mockito.when(
-				_group.getCompanyId()
-			).thenReturn(
-				companyId
-			);
-
 			long groupId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_groupLocalService.fetchGroup(groupId)
-			).thenReturn(
-				_group
-			);
+			_setUpGroupLocalService(companyId, groupId);
 
 			long classNameId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_classNameLocalService.getClassNameId(User.class.getName())
-			).thenReturn(
-				classNameId
-			);
+			_setUpClassNameLocalService(classNameId);
 
 			long exportImportConfigurationId = RandomTestUtil.randomLong();
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::getExportImportConfigurationId
-			).thenReturn(
-				exportImportConfigurationId
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic,
+				exportImportConfigurationId);
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpStagingGroupHelper(false);
+
+			String groupExternalReferenceCode = RandomTestUtil.randomString();
 
 			Mockito.when(
-				_stagingGroupHelper.isCompanyGroup(_group)
+				_group.getExternalReferenceCode()
 			).thenReturn(
-				false
+				groupExternalReferenceCode
 			);
 
 			String externalReferenceCode = RandomTestUtil.randomString();
 
 			_emptyModelManager.reportMissingReference(
-				User.class.getName(), externalReferenceCode, groupId);
+				User.class.getName(), externalReferenceCode, groupId, null);
 
 			Mockito.verify(
 				_group
 			).getCompanyId();
+
+			Mockito.verify(
+				_group
+			).getExternalReferenceCode();
 
 			Mockito.verify(
 				_groupLocalService
@@ -706,11 +621,10 @@ public class EmptyModelManagerImplTest {
 
 			Mockito.verify(
 				_exportImportReportEntryLocalService
-			).getOrAddExportImportReportEntry(
-				groupId, companyId, externalReferenceCode, classNameId, 0,
-				exportImportConfigurationId,
-				ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE, null,
-				null, User.class.getName()
+			).getOrAddMissingReferenceExportImportReportEntry(
+				groupId, companyId, externalReferenceCode, classNameId,
+				exportImportConfigurationId, null, User.class.getName(),
+				groupExternalReferenceCode
 			);
 		}
 	}
@@ -723,25 +637,13 @@ public class EmptyModelManagerImplTest {
 
 			long classNameId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_classNameLocalService.getClassNameId(User.class.getName())
-			).thenReturn(
-				classNameId
-			);
+			_setUpClassNameLocalService(classNameId);
 
 			long exportImportConfigurationId = RandomTestUtil.randomLong();
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::getExportImportConfigurationId
-			).thenReturn(
-				exportImportConfigurationId
-			);
-
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic,
+				exportImportConfigurationId);
 
 			long companyId = RandomTestUtil.randomLong();
 			String externalReferenceCode = RandomTestUtil.randomString();
@@ -772,11 +674,8 @@ public class EmptyModelManagerImplTest {
 				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
 					ExportImportThreadLocal.class)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				false
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, false);
 
 			_emptyModelManager.reportMissingReference(
 				User.class.getName(), RandomTestUtil.randomLong(),
@@ -790,15 +689,12 @@ public class EmptyModelManagerImplTest {
 				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
 					ExportImportThreadLocal.class)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				false
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, false);
 
 			_emptyModelManager.reportMissingReference(
 				User.class.getName(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomLong());
+				RandomTestUtil.randomLong(), null);
 		}
 	}
 
@@ -808,11 +704,8 @@ public class EmptyModelManagerImplTest {
 				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
 					ExportImportThreadLocal.class)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, true);
 
 			long groupId = RandomTestUtil.randomLong();
 
@@ -822,16 +715,12 @@ public class EmptyModelManagerImplTest {
 				_group
 			);
 
-			Mockito.when(
-				_stagingGroupHelper.isCompanyGroup(_group)
-			).thenReturn(
-				true
-			);
+			_setUpStagingGroupHelper(true);
 
 			try {
 				_emptyModelManager.reportMissingReference(
 					User.class.getName(), RandomTestUtil.randomString(),
-					groupId);
+					groupId, null);
 
 				Assert.fail();
 			}
@@ -861,11 +750,8 @@ public class EmptyModelManagerImplTest {
 				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
 					ExportImportThreadLocal.class)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, true);
 
 			long groupId = RandomTestUtil.randomLong();
 
@@ -876,7 +762,8 @@ public class EmptyModelManagerImplTest {
 			);
 
 			_emptyModelManager.reportMissingReference(
-				User.class.getName(), RandomTestUtil.randomString(), groupId);
+				User.class.getName(), RandomTestUtil.randomString(), groupId,
+				null);
 
 			Mockito.verify(
 				_groupLocalService
@@ -887,24 +774,101 @@ public class EmptyModelManagerImplTest {
 	}
 
 	@Test
+	public void testReportMissingReferenceWithScopeExternalReferenceCode() {
+		try (MockedStatic<ExportImportThreadLocal>
+				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
+					ExportImportThreadLocal.class)) {
+
+			long companyId = RandomTestUtil.randomLong();
+			long groupId = RandomTestUtil.randomLong();
+
+			_setUpGroupLocalService(companyId, groupId);
+
+			long classNameId = RandomTestUtil.randomLong();
+
+			_setUpClassNameLocalService(classNameId);
+
+			long exportImportConfigurationId = RandomTestUtil.randomLong();
+
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic,
+				exportImportConfigurationId);
+
+			String externalReferenceCode = RandomTestUtil.randomString();
+			String itemScopeExternalReferenceCode =
+				RandomTestUtil.randomString();
+
+			String[] arguments = {
+				User.class.getName(), externalReferenceCode,
+				itemScopeExternalReferenceCode
+			};
+
+			String key =
+				"missing-reference-entity-x-with-external-reference-code-x-" +
+					"in-scope-x-was-not-found-please-ensure-the-referenced-" +
+						"entity-is-imported";
+			String message = RandomTestUtil.randomString();
+
+			Mockito.when(
+				_language.format(LocaleUtil.US, key, arguments)
+			).thenReturn(
+				message
+			);
+
+			_emptyModelManager.reportMissingReference(
+				User.class.getName(), externalReferenceCode, groupId,
+				itemScopeExternalReferenceCode);
+
+			Mockito.verify(
+				_group
+			).getCompanyId();
+
+			Mockito.verify(
+				_groupLocalService
+			).fetchGroup(
+				groupId
+			);
+
+			Mockito.verify(
+				_stagingGroupHelper
+			).isCompanyGroup(
+				_group
+			);
+
+			Mockito.verify(
+				_classNameLocalService
+			).getClassNameId(
+				User.class.getName()
+			);
+
+			Mockito.verify(
+				_language
+			).format(
+				LocaleUtil.US, key, arguments
+			);
+
+			Mockito.verify(
+				_exportImportReportEntryLocalService
+			).getOrAddMissingReferenceExportImportReportEntry(
+				groupId, companyId, externalReferenceCode, classNameId,
+				exportImportConfigurationId, message, User.class.getName(),
+				itemScopeExternalReferenceCode
+			);
+		}
+	}
+
+	@Test
 	public void testResolveMissingReference() throws Exception {
 		try (MockedStatic<ExportImportThreadLocal>
 				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
 					ExportImportThreadLocal.class)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, true);
 
 			long classNameId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_classNameLocalService.getClassNameId(User.class.getName())
-			).thenReturn(
-				classNameId
-			);
+			_setUpClassNameLocalService(classNameId);
 
 			long companyId = RandomTestUtil.randomLong();
 			String externalReferenceCode = RandomTestUtil.randomString();
@@ -934,11 +898,8 @@ public class EmptyModelManagerImplTest {
 				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
 					ExportImportThreadLocal.class)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				false
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, false);
 
 			_emptyModelManager.resolveMissingReference(
 				User.class.getName(), RandomTestUtil.randomLong(),
@@ -952,19 +913,12 @@ public class EmptyModelManagerImplTest {
 				exportImportThreadLocalMockedStatic = Mockito.mockStatic(
 					ExportImportThreadLocal.class)) {
 
-			exportImportThreadLocalMockedStatic.when(
-				ExportImportThreadLocal::isImportInProcess
-			).thenReturn(
-				true
-			);
+			_setUpExportImportThreadLocal(
+				exportImportThreadLocalMockedStatic, true);
 
 			long classNameId = RandomTestUtil.randomLong();
 
-			Mockito.when(
-				_classNameLocalService.getClassNameId(User.class.getName())
-			).thenReturn(
-				classNameId
-			);
+			_setUpClassNameLocalService(classNameId);
 
 			long companyId = RandomTestUtil.randomLong();
 			String externalReferenceCode = RandomTestUtil.randomString();
@@ -1013,11 +967,7 @@ public class EmptyModelManagerImplTest {
 	public void testSolveEmptyModel() throws Exception {
 		long classNameId = RandomTestUtil.randomLong();
 
-		Mockito.when(
-			_classNameLocalService.getClassNameId(User.class.getName())
-		).thenReturn(
-			classNameId
-		);
+		_setUpClassNameLocalService(classNameId);
 
 		long companyId = RandomTestUtil.randomLong();
 		String externalReferenceCode = RandomTestUtil.randomString();
@@ -1047,11 +997,7 @@ public class EmptyModelManagerImplTest {
 	public void testSolveEmptyModelWithException() throws Exception {
 		long classNameId = RandomTestUtil.randomLong();
 
-		Mockito.when(
-			_classNameLocalService.getClassNameId(User.class.getName())
-		).thenReturn(
-			classNameId
-		);
+		_setUpClassNameLocalService(classNameId);
 
 		long companyId = RandomTestUtil.randomLong();
 		String errorMessage = RandomTestUtil.randomString();
@@ -1101,11 +1047,7 @@ public class EmptyModelManagerImplTest {
 	public void testSolveEmptyModelWithNotEmptyStatus() {
 		long classNameId = RandomTestUtil.randomLong();
 
-		Mockito.when(
-			_classNameLocalService.getClassNameId(User.class.getName())
-		).thenReturn(
-			classNameId
-		);
+		_setUpClassNameLocalService(classNameId);
 
 		long companyId = RandomTestUtil.randomLong();
 		String externalReferenceCode = RandomTestUtil.randomString();
@@ -1116,6 +1058,63 @@ public class EmptyModelManagerImplTest {
 			_emptyModelManager.solveEmptyModel(
 				externalReferenceCode, User.class.getName(), companyId, groupId,
 				WorkflowConstants.STATUS_APPROVED, RandomTestUtil::randomInt));
+	}
+
+	private void _setUpClassNameLocalService(long classNameId) {
+		Mockito.when(
+			_classNameLocalService.getClassNameId(User.class.getName())
+		).thenReturn(
+			classNameId
+		);
+	}
+
+	private void _setUpExportImportThreadLocal(
+		MockedStatic<ExportImportThreadLocal>
+			exportImportThreadLocalMockedStatic,
+		boolean importInProcess) {
+
+		exportImportThreadLocalMockedStatic.when(
+			ExportImportThreadLocal::isImportInProcess
+		).thenReturn(
+			importInProcess
+		);
+	}
+
+	private void _setUpExportImportThreadLocal(
+		MockedStatic<ExportImportThreadLocal>
+			exportImportThreadLocalMockedStatic,
+		long exportImportConfigurationId) {
+
+		exportImportThreadLocalMockedStatic.when(
+			ExportImportThreadLocal::getExportImportConfigurationId
+		).thenReturn(
+			exportImportConfigurationId
+		);
+
+		_setUpExportImportThreadLocal(
+			exportImportThreadLocalMockedStatic, true);
+	}
+
+	private void _setUpGroupLocalService(long companyId, long groupId) {
+		Mockito.when(
+			_group.getCompanyId()
+		).thenReturn(
+			companyId
+		);
+
+		Mockito.when(
+			_groupLocalService.fetchGroup(groupId)
+		).thenReturn(
+			_group
+		);
+	}
+
+	private void _setUpStagingGroupHelper(boolean companyGroup) {
+		Mockito.when(
+			_stagingGroupHelper.isCompanyGroup(_group)
+		).thenReturn(
+			companyGroup
+		);
 	}
 
 	private BiFunction<String, Long, User> _toBiFunction(
@@ -1144,6 +1143,7 @@ public class EmptyModelManagerImplTest {
 	private final Group _group = Mockito.mock(Group.class);
 	private final GroupLocalService _groupLocalService = Mockito.mock(
 		GroupLocalService.class);
+	private final Language _language = Mockito.mock(Language.class);
 	private final StagingGroupHelper _stagingGroupHelper = Mockito.mock(
 		StagingGroupHelper.class);
 	private final User _user = Mockito.mock(User.class);

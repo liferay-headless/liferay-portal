@@ -13,6 +13,7 @@ import com.liferay.exportimport.report.service.ExportImportReportEntryLocalServi
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -65,7 +66,7 @@ public class ExportImportReportEntryLocalServiceTest {
 				groupId, companyId, classExternalReferenceCode, classNameId, 0,
 				exportImportConfigurationId,
 				ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-				modelNameLanguageKey);
+				modelNameLanguageKey, null);
 
 		Assert.assertEquals(groupId, exportImportReportEntry.getGroupId());
 		Assert.assertEquals(companyId, exportImportReportEntry.getCompanyId());
@@ -122,7 +123,7 @@ public class ExportImportReportEntryLocalServiceTest {
 				groupId, companyId, classExternalReferenceCode, classNameId,
 				classPK, exportImportConfigurationId,
 				ExportImportReportEntryConstants.TYPE_ERROR, errorMessage,
-				errorStacktrace, modelNameLanguageKey);
+				errorStacktrace, modelNameLanguageKey, null);
 
 		Assert.assertEquals(groupId, exportImportReportEntry.getGroupId());
 		Assert.assertEquals(companyId, exportImportReportEntry.getCompanyId());
@@ -176,7 +177,7 @@ public class ExportImportReportEntryLocalServiceTest {
 				classExternalReferenceCode, classNameId, 0,
 				exportImportConfigurationId,
 				ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE, null,
-				null, modelNameLanguageKey);
+				null, modelNameLanguageKey, null);
 
 		Assert.assertEquals(
 			group.getGroupId(), exportImportReportEntry.getGroupId());
@@ -208,26 +209,26 @@ public class ExportImportReportEntryLocalServiceTest {
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), 0,
 			exportImportConfigurationId,
 			ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null);
 		_exportImportReportEntryLocalService.addExportImportReportEntry(
 			RandomTestUtil.randomLong(), TestPropsValues.getCompanyId(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), 0,
 			RandomTestUtil.randomLong(),
 			ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null);
 
 		_exportImportReportEntryLocalService.addExportImportReportEntry(
 			RandomTestUtil.randomLong(), _company.getCompanyId(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), 0,
 			exportImportConfigurationId,
 			ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null);
 		_exportImportReportEntryLocalService.addExportImportReportEntry(
 			RandomTestUtil.randomLong(), _company.getCompanyId(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), 0,
 			RandomTestUtil.randomLong(),
 			ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null);
 
 		exportImportReportEntries =
 			_exportImportReportEntryLocalService.getExportImportReportEntries(
@@ -254,28 +255,28 @@ public class ExportImportReportEntryLocalServiceTest {
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), 0,
 			exportImportConfigurationId,
 			ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null);
 
 		_exportImportReportEntryLocalService.addExportImportReportEntry(
 			RandomTestUtil.randomLong(), TestPropsValues.getCompanyId(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), 0,
 			RandomTestUtil.randomLong(),
 			ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null);
 
 		_exportImportReportEntryLocalService.addExportImportReportEntry(
 			RandomTestUtil.randomLong(), _company.getCompanyId(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), 0,
 			exportImportConfigurationId,
 			ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null);
 
 		_exportImportReportEntryLocalService.addExportImportReportEntry(
 			RandomTestUtil.randomLong(), _company.getCompanyId(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), 0,
 			RandomTestUtil.randomLong(),
 			ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(), null);
 
 		Assert.assertEquals(
 			1,
@@ -433,7 +434,7 @@ public class ExportImportReportEntryLocalServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-65084")
+	@TestInfo({"LPD-65084", "LPD-120404"})
 	public void testGetOrAddMissingReferenceExportImportReportEntry()
 		throws Exception {
 
@@ -447,18 +448,21 @@ public class ExportImportReportEntryLocalServiceTest {
 		long classNameId = RandomTestUtil.randomLong();
 		long exportImportConfigurationId = RandomTestUtil.randomLong();
 		String modelNameLanguageKey = RandomTestUtil.randomString();
+		String scopeExternalReferenceCode1 = RandomTestUtil.randomString();
 
-		ExportImportReportEntry exportImportReportEntry =
+		ExportImportReportEntry exportImportReportEntry1 =
 			_exportImportReportEntryLocalService.
-				getOrAddExportImportReportEntry(
+				getOrAddMissingReferenceExportImportReportEntry(
 					groupId, companyId, classExternalReferenceCode, classNameId,
-					0, exportImportConfigurationId,
-					ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-					null, null, modelNameLanguageKey);
+					exportImportConfigurationId, null, modelNameLanguageKey,
+					scopeExternalReferenceCode1);
 
 		Assert.assertEquals(
+			scopeExternalReferenceCode1,
+			exportImportReportEntry1.getScopeExternalReferenceCode());
+		Assert.assertEquals(
 			ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-			exportImportReportEntry.getType());
+			exportImportReportEntry1.getType());
 
 		Assert.assertEquals(
 			count + 1,
@@ -467,18 +471,38 @@ public class ExportImportReportEntryLocalServiceTest {
 
 		ExportImportReportEntry duplicateExportImportReportEntry =
 			_exportImportReportEntryLocalService.
-				getOrAddExportImportReportEntry(
+				getOrAddMissingReferenceExportImportReportEntry(
 					groupId, companyId, classExternalReferenceCode, classNameId,
-					0, exportImportConfigurationId,
-					ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-					null, null, modelNameLanguageKey);
+					exportImportConfigurationId, null, modelNameLanguageKey,
+					scopeExternalReferenceCode1);
 
 		Assert.assertEquals(
-			exportImportReportEntry.getExportImportReportEntryId(),
+			exportImportReportEntry1.getExportImportReportEntryId(),
 			duplicateExportImportReportEntry.getExportImportReportEntryId());
 
 		Assert.assertEquals(
 			count + 1,
+			_exportImportReportEntryLocalService.
+				getExportImportReportEntriesCount());
+
+		String scopeExternalReferenceCode2 = RandomTestUtil.randomString();
+
+		ExportImportReportEntry exportImportReportEntry2 =
+			_exportImportReportEntryLocalService.
+				getOrAddMissingReferenceExportImportReportEntry(
+					groupId, companyId, classExternalReferenceCode, classNameId,
+					exportImportConfigurationId, null, modelNameLanguageKey,
+					scopeExternalReferenceCode2);
+
+		Assert.assertNotEquals(
+			exportImportReportEntry1.getExportImportReportEntryId(),
+			exportImportReportEntry2.getExportImportReportEntryId());
+		Assert.assertEquals(
+			scopeExternalReferenceCode2,
+			exportImportReportEntry2.getScopeExternalReferenceCode());
+
+		Assert.assertEquals(
+			count + 2,
 			_exportImportReportEntryLocalService.
 				getExportImportReportEntriesCount());
 	}
@@ -593,25 +617,29 @@ public class ExportImportReportEntryLocalServiceTest {
 		long classNameId = RandomTestUtil.randomLong();
 		long companyId = TestPropsValues.getCompanyId();
 		long exportImportConfigurationId1 = RandomTestUtil.randomLong();
+
 		long groupId = TestPropsValues.getGroupId();
+
+		Group group = _groupLocalService.getGroup(groupId);
 
 		ExportImportReportEntry exportImportReportEntry1 =
 			_exportImportReportEntryLocalService.
-				getOrAddExportImportReportEntry(
+				getOrAddMissingReferenceExportImportReportEntry(
 					groupId, companyId, classExternalReferenceCode, classNameId,
-					0, exportImportConfigurationId1,
-					ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-					null, null, RandomTestUtil.randomString());
+					exportImportConfigurationId1, null,
+					RandomTestUtil.randomString(),
+					group.getExternalReferenceCode());
 
 		long exportImportConfigurationId2 = RandomTestUtil.randomLong();
 
 		ExportImportReportEntry exportImportReportEntry2 =
 			_exportImportReportEntryLocalService.
-				getOrAddExportImportReportEntry(
-					groupId, companyId, classExternalReferenceCode, classNameId,
-					0, exportImportConfigurationId2,
-					ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-					null, null, RandomTestUtil.randomString());
+				getOrAddMissingReferenceExportImportReportEntry(
+					RandomTestUtil.randomLong(), companyId,
+					classExternalReferenceCode, classNameId,
+					exportImportConfigurationId2, null,
+					RandomTestUtil.randomString(),
+					group.getExternalReferenceCode());
 
 		ExportImportReportEntry randomExportImportReportEntry1 =
 			_exportImportReportEntryLocalService.
@@ -630,11 +658,18 @@ public class ExportImportReportEntryLocalServiceTest {
 					RandomTestUtil.randomString());
 		ExportImportReportEntry randomExportImportReportEntry3 =
 			_exportImportReportEntryLocalService.
-				getOrAddExportImportReportEntry(
+				getOrAddMissingReferenceExportImportReportEntry(
 					groupId, companyId, RandomTestUtil.randomString(),
-					classNameId, 0, exportImportConfigurationId1,
-					ExportImportReportEntryConstants.TYPE_MISSING_REFERENCE,
-					null, null, RandomTestUtil.randomString());
+					classNameId, exportImportConfigurationId1, null,
+					RandomTestUtil.randomString(),
+					group.getExternalReferenceCode());
+		ExportImportReportEntry randomExportImportReportEntry4 =
+			_exportImportReportEntryLocalService.
+				getOrAddMissingReferenceExportImportReportEntry(
+					groupId, companyId, classExternalReferenceCode, classNameId,
+					exportImportConfigurationId1, null,
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString());
 
 		Long originalExportImportConfigurationId =
 			ExportImportThreadLocal.getExportImportConfigurationId();
@@ -661,6 +696,9 @@ public class ExportImportReportEntryLocalServiceTest {
 			ExportImportReportEntryConstants.STATUS_UNRESOLVED, false);
 		_assertStatus(
 			randomExportImportReportEntry3,
+			ExportImportReportEntryConstants.STATUS_UNRESOLVED, false);
+		_assertStatus(
+			randomExportImportReportEntry4,
 			ExportImportReportEntryConstants.STATUS_UNRESOLVED, false);
 
 		ExportImportThreadLocal.setExportImportConfigurationId(
@@ -709,5 +747,8 @@ public class ExportImportReportEntryLocalServiceTest {
 	@Inject
 	private ExportImportReportEntryLocalService
 		_exportImportReportEntryLocalService;
+
+	@Inject
+	private GroupLocalService _groupLocalService;
 
 }

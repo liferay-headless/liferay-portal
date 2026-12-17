@@ -70,6 +70,10 @@ public class ExportImportReportEntryTable
 	public final Column<ExportImportReportEntryTable, Integer> origin =
 		createColumn(
 			"origin", Integer.class, Types.INTEGER, Column.FLAG_DEFAULT);
+	public final Column<ExportImportReportEntryTable, String>
+		scopeExternalReferenceCode = createColumn(
+			"scopeExternalReferenceCode", String.class, Types.VARCHAR,
+			Column.FLAG_DEFAULT);
 	public final Column<ExportImportReportEntryTable, Integer> type =
 		createColumn(
 			"type_", Integer.class, Types.INTEGER, Column.FLAG_DEFAULT);
@@ -82,4 +86,4 @@ public class ExportImportReportEntryTable
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1289063528
+// LIFERAY-SERVICE-BUILDER-HASH:1382923735

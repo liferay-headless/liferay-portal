@@ -462,7 +462,7 @@ public class ConfigurationUtil {
 
 	private static void _logOptionalReference(
 		String className, String externalReferenceCode, long groupId,
-		String scopeExternalReferenceCode) {
+		String itemScopeExternalReferenceCode) {
 
 		if (_log.isWarnEnabled()) {
 			StringBundler sb = new StringBundler(7);
@@ -473,9 +473,9 @@ public class ConfigurationUtil {
 			sb.append(", external reference code ");
 			sb.append(externalReferenceCode);
 
-			if (Validator.isNotNull(scopeExternalReferenceCode)) {
+			if (Validator.isNotNull(itemScopeExternalReferenceCode)) {
 				sb.append(", and scope external reference code ");
-				sb.append(scopeExternalReferenceCode);
+				sb.append(itemScopeExternalReferenceCode);
 			}
 			else {
 				sb.append(", and null scope with current scope ID ");
@@ -495,7 +495,8 @@ public class ConfigurationUtil {
 		}
 		else {
 			EmptyModelManagerUtil.reportMissingReference(
-				className, externalReferenceCode, groupId);
+				className, externalReferenceCode, groupId,
+				itemScopeExternalReferenceCode);
 		}
 	}
 

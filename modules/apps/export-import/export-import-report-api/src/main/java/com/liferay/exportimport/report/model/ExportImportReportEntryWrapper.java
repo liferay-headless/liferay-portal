@@ -52,6 +52,8 @@ public class ExportImportReportEntryWrapper
 		attributes.put("errorStacktrace", getErrorStacktrace());
 		attributes.put("modelNameLanguageKey", getModelNameLanguageKey());
 		attributes.put("origin", getOrigin());
+		attributes.put(
+			"scopeExternalReferenceCode", getScopeExternalReferenceCode());
 		attributes.put("type", getType());
 		attributes.put("status", getStatus());
 
@@ -146,6 +148,13 @@ public class ExportImportReportEntryWrapper
 
 		if (origin != null) {
 			setOrigin(origin);
+		}
+
+		String scopeExternalReferenceCode = (String)attributes.get(
+			"scopeExternalReferenceCode");
+
+		if (scopeExternalReferenceCode != null) {
+			setScopeExternalReferenceCode(scopeExternalReferenceCode);
 		}
 
 		Integer type = (Integer)attributes.get("type");
@@ -324,6 +333,16 @@ public class ExportImportReportEntryWrapper
 	@Override
 	public long getPrimaryKey() {
 		return model.getPrimaryKey();
+	}
+
+	/**
+	 * Returns the scope external reference code of this export import report entry.
+	 *
+	 * @return the scope external reference code of this export import report entry
+	 */
+	@Override
+	public String getScopeExternalReferenceCode() {
+		return model.getScopeExternalReferenceCode();
 	}
 
 	/**
@@ -511,6 +530,18 @@ public class ExportImportReportEntryWrapper
 	}
 
 	/**
+	 * Sets the scope external reference code of this export import report entry.
+	 *
+	 * @param scopeExternalReferenceCode the scope external reference code of this export import report entry
+	 */
+	@Override
+	public void setScopeExternalReferenceCode(
+		String scopeExternalReferenceCode) {
+
+		model.setScopeExternalReferenceCode(scopeExternalReferenceCode);
+	}
+
+	/**
 	 * Sets the status of this export import report entry.
 	 *
 	 * @param status the status of this export import report entry
@@ -543,4 +574,4 @@ public class ExportImportReportEntryWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1011726632
+// LIFERAY-SERVICE-BUILDER-HASH:-734367360

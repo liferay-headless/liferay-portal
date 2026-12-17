@@ -69,7 +69,8 @@ public class ExportImportReportEntryModelImpl
 		{"exportImportConfigurationId", Types.BIGINT},
 		{"errorMessage", Types.CLOB}, {"errorStacktrace", Types.CLOB},
 		{"modelNameLanguageKey", Types.VARCHAR}, {"origin", Types.INTEGER},
-		{"type_", Types.INTEGER}, {"status", Types.INTEGER}
+		{"scopeExternalReferenceCode", Types.VARCHAR}, {"type_", Types.INTEGER},
+		{"status", Types.INTEGER}
 	};
 
 	public static final Map<String, Integer> TABLE_COLUMNS_MAP =
@@ -90,12 +91,13 @@ public class ExportImportReportEntryModelImpl
 		TABLE_COLUMNS_MAP.put("errorStacktrace", Types.CLOB);
 		TABLE_COLUMNS_MAP.put("modelNameLanguageKey", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("origin", Types.INTEGER);
+		TABLE_COLUMNS_MAP.put("scopeExternalReferenceCode", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("type_", Types.INTEGER);
 		TABLE_COLUMNS_MAP.put("status", Types.INTEGER);
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table ExportImportReportEntry (mvccVersion LONG default 0 not null,exportImportReportEntryId LONG not null primary key,groupId LONG,companyId LONG,createDate DATE null,modifiedDate DATE null,classExternalReferenceCode VARCHAR(500) null,classNameId LONG,classPK LONG,exportImportConfigurationId LONG,errorMessage TEXT null,errorStacktrace TEXT null,modelNameLanguageKey VARCHAR(255) null,origin INTEGER,type_ INTEGER,status INTEGER)";
+		"create table ExportImportReportEntry (mvccVersion LONG default 0 not null,exportImportReportEntryId LONG not null primary key,groupId LONG,companyId LONG,createDate DATE null,modifiedDate DATE null,classExternalReferenceCode VARCHAR(500) null,classNameId LONG,classPK LONG,exportImportConfigurationId LONG,errorMessage TEXT null,errorStacktrace TEXT null,modelNameLanguageKey VARCHAR(255) null,origin INTEGER,scopeExternalReferenceCode VARCHAR(75) null,type_ INTEGER,status INTEGER)";
 
 	public static final String TABLE_SQL_DROP =
 		"drop table ExportImportReportEntry";
@@ -148,14 +150,20 @@ public class ExportImportReportEntryModelImpl
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long TYPE_COLUMN_BITMASK = 32L;
+	public static final long SCOPEEXTERNALREFERENCECODE_COLUMN_BITMASK = 32L;
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
+	 */
+	@Deprecated
+	public static final long TYPE_COLUMN_BITMASK = 64L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
 	 *		#getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long EXPORTIMPORTREPORTENTRYID_COLUMN_BITMASK = 64L;
+	public static final long EXPORTIMPORTREPORTENTRYID_COLUMN_BITMASK = 128L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
@@ -302,6 +310,9 @@ public class ExportImportReportEntryModelImpl
 			attributeGetterFunctions.put(
 				"origin", ExportImportReportEntry::getOrigin);
 			attributeGetterFunctions.put(
+				"scopeExternalReferenceCode",
+				ExportImportReportEntry::getScopeExternalReferenceCode);
+			attributeGetterFunctions.put(
 				"type", ExportImportReportEntry::getType);
 			attributeGetterFunctions.put(
 				"status", ExportImportReportEntry::getStatus);
@@ -380,6 +391,10 @@ public class ExportImportReportEntryModelImpl
 				"origin",
 				(BiConsumer<ExportImportReportEntry, Integer>)
 					ExportImportReportEntry::setOrigin);
+			attributeSetterBiConsumers.put(
+				"scopeExternalReferenceCode",
+				(BiConsumer<ExportImportReportEntry, String>)
+					ExportImportReportEntry::setScopeExternalReferenceCode);
 			attributeSetterBiConsumers.put(
 				"type",
 				(BiConsumer<ExportImportReportEntry, Integer>)
@@ -680,6 +695,36 @@ public class ExportImportReportEntryModelImpl
 	}
 
 	@Override
+	public String getScopeExternalReferenceCode() {
+		if (_scopeExternalReferenceCode == null) {
+			return "";
+		}
+		else {
+			return _scopeExternalReferenceCode;
+		}
+	}
+
+	@Override
+	public void setScopeExternalReferenceCode(
+		String scopeExternalReferenceCode) {
+
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_scopeExternalReferenceCode = scopeExternalReferenceCode;
+	}
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
+	public String getOriginalScopeExternalReferenceCode() {
+		return getColumnOriginalValue("scopeExternalReferenceCode");
+	}
+
+	@Override
 	public int getType() {
 		return _type;
 	}
@@ -793,6 +838,8 @@ public class ExportImportReportEntryModelImpl
 		exportImportReportEntryImpl.setModelNameLanguageKey(
 			getModelNameLanguageKey());
 		exportImportReportEntryImpl.setOrigin(getOrigin());
+		exportImportReportEntryImpl.setScopeExternalReferenceCode(
+			getScopeExternalReferenceCode());
 		exportImportReportEntryImpl.setType(getType());
 		exportImportReportEntryImpl.setStatus(getStatus());
 
@@ -834,6 +881,8 @@ public class ExportImportReportEntryModelImpl
 			this.<String>getColumnOriginalValue("modelNameLanguageKey"));
 		exportImportReportEntryImpl.setOrigin(
 			this.<Integer>getColumnOriginalValue("origin"));
+		exportImportReportEntryImpl.setScopeExternalReferenceCode(
+			this.<String>getColumnOriginalValue("scopeExternalReferenceCode"));
 		exportImportReportEntryImpl.setType(
 			this.<Integer>getColumnOriginalValue("type_"));
 		exportImportReportEntryImpl.setStatus(
@@ -996,6 +1045,18 @@ public class ExportImportReportEntryModelImpl
 
 		exportImportReportEntryCacheModel.origin = getOrigin();
 
+		exportImportReportEntryCacheModel.scopeExternalReferenceCode =
+			getScopeExternalReferenceCode();
+
+		String scopeExternalReferenceCode =
+			exportImportReportEntryCacheModel.scopeExternalReferenceCode;
+
+		if ((scopeExternalReferenceCode != null) &&
+			(scopeExternalReferenceCode.length() == 0)) {
+
+			exportImportReportEntryCacheModel.scopeExternalReferenceCode = null;
+		}
+
 		exportImportReportEntryCacheModel.type = getType();
 
 		exportImportReportEntryCacheModel.status = getStatus();
@@ -1078,6 +1139,7 @@ public class ExportImportReportEntryModelImpl
 	private String _errorStacktrace;
 	private String _modelNameLanguageKey;
 	private int _origin;
+	private String _scopeExternalReferenceCode;
 	private int _type;
 	private int _status;
 
@@ -1129,6 +1191,8 @@ public class ExportImportReportEntryModelImpl
 		_columnOriginalValues.put(
 			"modelNameLanguageKey", _modelNameLanguageKey);
 		_columnOriginalValues.put("origin", _origin);
+		_columnOriginalValues.put(
+			"scopeExternalReferenceCode", _scopeExternalReferenceCode);
 		_columnOriginalValues.put("type_", _type);
 		_columnOriginalValues.put("status", _status);
 	}
@@ -1182,9 +1246,11 @@ public class ExportImportReportEntryModelImpl
 
 		columnBitmasks.put("origin", 8192L);
 
-		columnBitmasks.put("type_", 16384L);
+		columnBitmasks.put("scopeExternalReferenceCode", 16384L);
 
-		columnBitmasks.put("status", 32768L);
+		columnBitmasks.put("type_", 32768L);
+
+		columnBitmasks.put("status", 65536L);
 
 		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
 	}
@@ -1193,4 +1259,4 @@ public class ExportImportReportEntryModelImpl
 	private ExportImportReportEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-282466458
+// LIFERAY-SERVICE-BUILDER-HASH:-1554254

@@ -120,7 +120,7 @@ public class LayoutStagingBackgroundTaskExecutorTest {
 				PortalUtil.getClassNameId(ExportImportConfiguration.class), 0,
 				exportImportConfiguration.getExportImportConfigurationId(),
 				reportEntryType, RandomTestUtil.randomString(), null,
-				RandomTestUtil.randomString());
+				RandomTestUtil.randomString(), null);
 		}
 
 		long backgroundTaskId = StagingUtil.publishLayouts(
