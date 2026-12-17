@@ -265,10 +265,10 @@ public class VulcanRequestForwarderTest {
 
 		_testForward(_user.getUserId(), _user);
 
+		_company = CompanyTestUtil.addCompany();
+
 		long guestUserId = _userLocalService.getGuestUserId(
 			TestPropsValues.getCompanyId());
-
-		_company = CompanyTestUtil.addCompany();
 
 		_testForward(guestUserId, UserTestUtil.addCompanyAdminUser(_company));
 
