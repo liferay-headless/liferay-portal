@@ -51,6 +51,7 @@ import com.liferay.exportimport.portlet.element.handler.PortletElementHandlerFac
 import com.liferay.exportimport.portlet.preferences.processor.Capability;
 import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortletPreferencesProcessor;
 import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortletPreferencesProcessorRegistryUtil;
+import com.liferay.exportimport.util.ScopeUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -248,6 +249,11 @@ public class PortletImportControllerImpl implements PortletImportController {
 				PortletDataContext portletDataContext = getPortletDataContext(
 					exportImportConfiguration, zipReader);
 
+				_validatePortletDataLevel(
+					portletDataContext,
+					_portletDataHandlerProvider.provide(
+						portletDataContext.getCompanyId(), portletId));
+
 				boolean deletePortletData = MapUtil.getBoolean(
 					parameterMap, PortletDataHandlerKeys.DELETE_PORTLET_DATA);
 
@@ -410,6 +416,8 @@ public class PortletImportControllerImpl implements PortletImportController {
 
 			return null;
 		}
+
+		_validatePortletDataLevel(portletDataContext, portletDataHandler);
 
 		if (_log.isDebugEnabled()) {
 			_log.debug(
@@ -922,7 +930,9 @@ public class PortletImportControllerImpl implements PortletImportController {
 			return null;
 		}
 
-		if (portletDataHandler.isDataPortalLevel() && !group.isCompany()) {
+		if (portletDataHandler.isDataPortalLevel() &&
+			!ScopeUtil.isCompanyScoped(group)) {
+
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					StringBundler.concat(
@@ -1554,6 +1564,18 @@ public class PortletImportControllerImpl implements PortletImportController {
 
 		_portletPreferencesLocalService.updatePreferences(
 			ownerId, ownerType, plid, portletId, jxPortletPreferences);
+	}
+
+	private void _validatePortletDataLevel(
+			PortletDataContext portletDataContext,
+			PortletDataHandler portletDataHandler)
+		throws Exception {
+
+		if ((portletDataHandler != null) &&
+			portletDataHandler.isDataPortalLevel()) {
+
+			ScopeUtil.validateCompanyScoped(portletDataContext);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

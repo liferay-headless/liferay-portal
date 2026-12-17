@@ -41,6 +41,7 @@ import com.liferay.exportimport.portlet.preferences.processor.Capability;
 import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortletPreferencesProcessor;
 import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortletPreferencesProcessorHelper;
 import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortletPreferencesProcessorRegistryUtil;
+import com.liferay.exportimport.util.ScopeUtil;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
@@ -615,6 +616,20 @@ public class PortletExportControllerImpl implements PortletExportController {
 
 		Group group = _groupLocalService.getGroup(
 			portletDataContext.getGroupId());
+
+		if (portletDataHandler.isDataPortalLevel() &&
+			!ScopeUtil.isCompanyScoped(group)) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Not exporting data for ", portlet.getPortletId(),
+						" because the portlet data is portal level and the ",
+						"group is not the company group"));
+			}
+
+			return;
+		}
 
 		long plid = LayoutConstants.DEFAULT_PLID;
 
