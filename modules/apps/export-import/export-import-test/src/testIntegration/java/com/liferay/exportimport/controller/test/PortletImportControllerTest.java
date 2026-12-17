@@ -161,7 +161,8 @@ public class PortletImportControllerTest {
 	public void testImportPortletDataPortalLevel() throws Exception {
 		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
-		List<String> resourcePermissions = _getPortalResourcePermissions();
+		List<String> portalResourcePermissionStrings =
+			_getPortalResourcePermissionStrings();
 
 		AssertUtils.assertFailure(
 			PortalException.class,
@@ -169,7 +170,8 @@ public class PortletImportControllerTest {
 			() -> _importPortletData(_group.getGroupId()));
 
 		Assert.assertEquals(
-			resourcePermissions, _getPortalResourcePermissions());
+			portalResourcePermissionStrings,
+			_getPortalResourcePermissionStrings());
 	}
 
 	@Test
@@ -190,7 +192,7 @@ public class PortletImportControllerTest {
 		_portletImportController.deletePortletData(portletDataContext);
 	}
 
-	private List<String> _getPortalResourcePermissions() {
+	private List<String> _getPortalResourcePermissionStrings() {
 		return TransformUtil.transform(
 			_resourcePermissionLocalService.getResourcePermissions(
 				_group.getCompanyId(), PortletKeys.PORTAL,

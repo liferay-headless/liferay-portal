@@ -51,13 +51,13 @@ public class PortletExportControllerTest {
 
 	@Test
 	public void testExportPortlet() throws Exception {
+		_testExportPortlet(_group, false);
 		_testExportPortlet(
 			_groupLocalService.getCompanyGroup(_group.getCompanyId()), true);
 		_testExportPortlet(
 			_groupLocalService.getGroup(
 				_group.getCompanyId(), GroupConstants.CONTROL_PANEL),
 			true);
-		_testExportPortlet(_group, false);
 	}
 
 	private void _testExportPortlet(Group group, boolean portletDataExported)
