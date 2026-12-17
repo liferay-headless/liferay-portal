@@ -7,7 +7,7 @@ application:
 author: Crescenzo Rega
 changeTrackingEnabled: true
 clientDir: ../headless-cms-client/src/main/java
-compatibilityVersion: 18
+compatibilityVersion: 19
 forcePredictableOperationId: true
 generateBatch: false
 generatePermissions: true
