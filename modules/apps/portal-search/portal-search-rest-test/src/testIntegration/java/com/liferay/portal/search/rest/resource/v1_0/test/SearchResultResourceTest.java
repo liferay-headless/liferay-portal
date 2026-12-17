@@ -391,7 +391,7 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 
 	@Override
 	@Test
-	@TestInfo("LPD-57341")
+	@TestInfo({"LPD-57341", "LPD-120242"})
 	public void testPostSearchPage() throws Exception {
 		_testPostSearchPageAggregationNameAsFacetName();
 		_testPostSearchPageWithCategoryTreeFacetConfiguration();
@@ -1346,6 +1346,263 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 				searchResultJSONObject, "JSONObject/embedded",
 				"JSONArray/" + objectRelationship.getName(), "JSONObject/0",
 				"Object/testField2"));
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+
+		searchPage = _postSearchPage(
+			HashMapBuilder.put(
+				"entryClassNames", objectDefinition1.getClassName()
+			).put(
+				"nestedFields", "embedded," + objectRelationship.getName()
+			).put(
+				"nestedFieldsDepth", "2"
+			).put(
+				"search", searchValue
+			).build(),
+			new SearchRequestBody());
+
+		searchResults = ListUtil.fromCollection(searchPage.getItems());
+
+		searchResult = searchResults.get(0);
+
+		searchResultJSONObject = _jsonFactory.createJSONObject(
+			String.valueOf(searchResult));
+
+		Assert.assertEquals(
+			searchValue,
+			JSONUtil.getValueAsString(
+				searchResultJSONObject, "JSONObject/embedded",
+				"Object/testField1"));
+
+		Assert.assertNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/" + objectRelationship.getName()));
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+
+		searchPage = _postSearchPage(
+			HashMapBuilder.put(
+				"entryClassNames", objectDefinition1.getClassName()
+			).put(
+				"nestedFields", "embedded,permissions"
+			).put(
+				"nestedFieldsDepth", "2"
+			).put(
+				"search", searchValue
+			).build(),
+			new SearchRequestBody());
+
+		searchResults = ListUtil.fromCollection(searchPage.getItems());
+
+		searchResult = searchResults.get(0);
+
+		searchResultJSONObject = _jsonFactory.createJSONObject(
+			String.valueOf(searchResult));
+
+		Assert.assertNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/permissions"));
+
+		Assert.assertEquals(
+			searchValue,
+			JSONUtil.getValueAsString(
+				searchResultJSONObject, "JSONObject/embedded",
+				"Object/testField1"));
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+
+		searchPage = _postSearchPage(
+			HashMapBuilder.put(
+				"entryClassNames", objectDefinition1.getClassName()
+			).put(
+				"nestedFields", "embedded,embedded.permissions"
+			).put(
+				"nestedFieldsDepth", "2"
+			).put(
+				"search", searchValue
+			).build(),
+			new SearchRequestBody());
+
+		searchResults = ListUtil.fromCollection(searchPage.getItems());
+
+		searchResult = searchResults.get(0);
+
+		searchResultJSONObject = _jsonFactory.createJSONObject(
+			String.valueOf(searchResult));
+
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/permissions"));
+
+		Assert.assertEquals(
+			searchValue,
+			JSONUtil.getValueAsString(
+				searchResultJSONObject, "JSONObject/embedded",
+				"Object/testField1"));
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+
+		searchPage = _postSearchPage(
+			HashMapBuilder.put(
+				"entryClassNames", objectDefinition1.getClassName()
+			).put(
+				"nestedFields", "embedded,embedded.permissions"
+			).put(
+				"search", searchValue
+			).build(),
+			new SearchRequestBody());
+
+		searchResults = ListUtil.fromCollection(searchPage.getItems());
+
+		searchResult = searchResults.get(0);
+
+		searchResultJSONObject = _jsonFactory.createJSONObject(
+			String.valueOf(searchResult));
+
+		Assert.assertNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/permissions"));
+
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded", "Object/id"));
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+
+		searchPage = _postSearchPage(
+			HashMapBuilder.put(
+				"entryClassNames", objectDefinition1.getClassName()
+			).put(
+				"fields", "embedded.id,embedded.permissions"
+			).put(
+				"nestedFields", "embedded,embedded.permissions"
+			).put(
+				"nestedFieldsDepth", "2"
+			).put(
+				"search", searchValue
+			).build(),
+			new SearchRequestBody());
+
+		searchResults = ListUtil.fromCollection(searchPage.getItems());
+
+		searchResult = searchResults.get(0);
+
+		searchResultJSONObject = _jsonFactory.createJSONObject(
+			String.valueOf(searchResult));
+
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/permissions"));
+
+		Assert.assertNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"Object/dateCreated"));
+
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded", "Object/id"));
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+
+		searchPage = _postSearchPage(
+			HashMapBuilder.put(
+				"entryClassNames", objectDefinition1.getClassName()
+			).put(
+				"nestedFields", "embedded,embedded.permissions"
+			).put(
+				"nestedFieldsDepth", "2"
+			).put(
+				"restrictFields", "embedded.permissions"
+			).put(
+				"search", searchValue
+			).build(),
+			new SearchRequestBody());
+
+		searchResults = ListUtil.fromCollection(searchPage.getItems());
+
+		searchResult = searchResults.get(0);
+
+		searchResultJSONObject = _jsonFactory.createJSONObject(
+			String.valueOf(searchResult));
+
+		Assert.assertNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONArray/permissions"));
+
+		Assert.assertNotNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded", "Object/id"));
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+
+		searchPage = _postSearchPage(
+			HashMapBuilder.put(
+				"entryClassNames", objectDefinition1.getClassName()
+			).put(
+				"nestedFields",
+				"embedded,embedded.systemProperties.objectDefinitionBrief"
+			).put(
+				"nestedFieldsDepth", "2"
+			).put(
+				"search", searchValue
+			).build(),
+			new SearchRequestBody());
+
+		searchResults = ListUtil.fromCollection(searchPage.getItems());
+
+		searchResult = searchResults.get(0);
+
+		searchResultJSONObject = _jsonFactory.createJSONObject(
+			String.valueOf(searchResult));
+
+		Assert.assertEquals(
+			objectDefinition1.getExternalReferenceCode(),
+			JSONUtil.getValueAsString(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONObject/systemProperties",
+				"JSONObject/objectDefinitionBrief",
+				"Object/externalReferenceCode"));
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+
+		searchPage = _postSearchPage(
+			HashMapBuilder.put(
+				"entryClassNames", objectDefinition1.getClassName()
+			).put(
+				"nestedFields",
+				"embedded,systemProperties.objectDefinitionBrief"
+			).put(
+				"nestedFieldsDepth", "2"
+			).put(
+				"search", searchValue
+			).build(),
+			new SearchRequestBody());
+
+		searchResults = ListUtil.fromCollection(searchPage.getItems());
+
+		searchResult = searchResults.get(0);
+
+		searchResultJSONObject = _jsonFactory.createJSONObject(
+			String.valueOf(searchResult));
+
+		Assert.assertNull(
+			JSONUtil.getValue(
+				searchResultJSONObject, "JSONObject/embedded",
+				"JSONObject/systemProperties",
+				"JSONObject/objectDefinitionBrief"));
+
+		Assert.assertEquals(
+			searchValue,
+			JSONUtil.getValueAsString(
+				searchResultJSONObject, "JSONObject/embedded",
+				"Object/testField1"));
 
 		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
 

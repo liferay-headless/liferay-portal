@@ -55,9 +55,10 @@ public class BatchTestEntityResourceTest
 	public void testGetBatchTestEntity() throws Exception {
 		super.testGetBatchTestEntity();
 
+		BatchTestEntity randomBatchTestEntity = randomBatchTestEntity();
+
 		BatchTestEntity postBatchTestEntity =
-			batchTestEntityResource.postBatchTestEntity(
-				randomBatchTestEntity());
+			batchTestEntityResource.postBatchTestEntity(randomBatchTestEntity);
 
 		BatchTestEntity batchTestEntity =
 			batchTestEntityResource.getBatchTestEntity(
@@ -89,6 +90,20 @@ public class BatchTestEntityResourceTest
 		batchTestEntityJSONObject = _getBatchTestEntityJSONObject(
 			postBatchTestEntity.getId(),
 			"nestedFields=embeddedNestedField,embeddedNestedField." +
+				"nestedField1&nestedFieldsDepth=2");
+
+		Assert.assertEquals(
+			randomBatchTestEntity.getNestedField1(),
+			JSONUtil.getValueAsString(
+				batchTestEntityJSONObject, "JSONObject/embeddedNestedField",
+				"Object/nestedField1"));
+		Assert.assertNull(
+			JSONUtil.getValue(
+				batchTestEntityJSONObject, "Object/nestedField1"));
+
+		batchTestEntityJSONObject = _getBatchTestEntityJSONObject(
+			postBatchTestEntity.getId(),
+			"nestedFields=embeddedNestedField,embeddedNestedField." +
 				"nestedField2");
 
 		Assert.assertEquals(
@@ -116,6 +131,44 @@ public class BatchTestEntityResourceTest
 			JSONUtil.getValueAsString(
 				batchTestEntityJSONObject, "JSONObject/embeddedNestedField",
 				"Object/nestedField2"));
+
+		batchTestEntityJSONObject = _getBatchTestEntityJSONObject(
+			postBatchTestEntity.getId(),
+			"nestedFields=embeddedNestedField,nestedField1&" +
+				"nestedFieldsDepth=2");
+
+		Assert.assertEquals(
+			postBatchTestEntity.getName(),
+			JSONUtil.getValueAsString(
+				batchTestEntityJSONObject, "JSONObject/embeddedNestedField",
+				"Object/name"));
+		Assert.assertNull(
+			JSONUtil.getValue(
+				batchTestEntityJSONObject, "JSONObject/embeddedNestedField",
+				"Object/nestedField1"));
+		Assert.assertEquals(
+			randomBatchTestEntity.getNestedField1(),
+			JSONUtil.getValueAsString(
+				batchTestEntityJSONObject, "Object/nestedField1"));
+
+		batchTestEntityJSONObject = _getBatchTestEntityJSONObject(
+			postBatchTestEntity.getId(),
+			"nestedFields=embeddedNestedField,nestedField2&" +
+				"nestedFieldsDepth=2");
+
+		Assert.assertEquals(
+			postBatchTestEntity.getName(),
+			JSONUtil.getValueAsString(
+				batchTestEntityJSONObject, "JSONObject/embeddedNestedField",
+				"Object/name"));
+		Assert.assertNull(
+			JSONUtil.getValue(
+				batchTestEntityJSONObject, "JSONObject/embeddedNestedField",
+				"Object/nestedField2"));
+		Assert.assertEquals(
+			"nestedField2-" + postBatchTestEntity.getId(),
+			JSONUtil.getValueAsString(
+				batchTestEntityJSONObject, "Object/nestedField2"));
 	}
 
 	@Override
