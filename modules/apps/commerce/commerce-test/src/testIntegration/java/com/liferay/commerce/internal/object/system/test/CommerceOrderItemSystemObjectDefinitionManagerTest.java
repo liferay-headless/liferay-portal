@@ -108,10 +108,9 @@ public class CommerceOrderItemSystemObjectDefinitionManagerTest {
 
 		Assert.assertArrayEquals(
 			new String[] {ActionKeys.UPDATE}, mustHavePermission.actionId);
+		Assert.assertEquals(commerceOrderItemId, mustHavePermission.resourceId);
 		Assert.assertEquals(
-			commerceOrder.getCommerceOrderId(), mustHavePermission.resourceId);
-		Assert.assertEquals(
-			CommerceOrder.class.getName(), mustHavePermission.resourceName);
+			CommerceOrderItem.class.getName(), mustHavePermission.resourceName);
 
 		_commerceOrderLocalService.deleteCommerceOrder(commerceOrder);
 

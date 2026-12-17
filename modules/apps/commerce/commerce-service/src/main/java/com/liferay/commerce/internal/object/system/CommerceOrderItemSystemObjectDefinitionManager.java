@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -74,12 +75,13 @@ public class CommerceOrderItemSystemObjectDefinitionManager
 			long primaryKey, String actionId)
 		throws PortalException {
 
-		CommerceOrderItem commerceOrderItem =
-			_commerceOrderItemLocalService.getCommerceOrderItem(primaryKey);
+		if (!hasModelResourcePermission(
+				objectDefinitionId, permissionChecker, primaryKey, actionId)) {
 
-		_commerceOrderModelResourcePermission.check(
-			permissionChecker, commerceOrderItem.getCommerceOrderId(),
-			actionId);
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, CommerceOrderItem.class.getName(),
+				primaryKey, actionId);
+		}
 	}
 
 	@Override
