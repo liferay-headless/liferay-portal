@@ -6,6 +6,8 @@
 package com.liferay.batch.engine.internal.writer;
 
 import com.liferay.batch.engine.csv.ColumnDescriptorProvider;
+import com.liferay.batch.engine.internal.util.CSVTextCellUtil;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -76,7 +78,9 @@ public class CSVBatchEngineExportTaskItemWriterImpl
 	public void write(Collection<?> items) throws Exception {
 		for (Object item : items) {
 			for (Object[] values : _columnValuesExtractor.extractValues(item)) {
-				_csvPrinter.printRecord(values);
+				_csvPrinter.printRecord(
+					TransformUtil.transform(
+						values, CSVTextCellUtil::encode, Object.class));
 			}
 		}
 	}
