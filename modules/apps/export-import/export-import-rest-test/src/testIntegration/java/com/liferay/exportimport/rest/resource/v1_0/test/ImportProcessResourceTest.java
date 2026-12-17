@@ -237,7 +237,7 @@ public class ImportProcessResourceTest
 			testDepotEntryGroup.getExternalReferenceCode();
 
 		assertHttpResponseStatusCode(
-			403,
+			404,
 			_importProcessResource.postAssetLibraryImportProcessHttpResponse(
 				externalReferenceCode, null, new ImportProcessRequest()));
 

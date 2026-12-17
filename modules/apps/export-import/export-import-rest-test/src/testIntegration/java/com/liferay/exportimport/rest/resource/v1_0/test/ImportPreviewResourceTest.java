@@ -140,7 +140,7 @@ public class ImportPreviewResourceTest
 			testDepotEntryGroup.getExternalReferenceCode();
 
 		assertHttpResponseStatusCode(
-			403,
+			404,
 			_importPreviewResource.postAssetLibraryImportPreviewHttpResponse(
 				externalReferenceCode, null, null,
 				HashMapBuilder.put(

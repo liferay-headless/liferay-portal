@@ -7,6 +7,7 @@ package com.liferay.exportimport.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.blogs.constants.BlogsPortletKeys;
+import com.liferay.exportimport.constants.ExportImportPortletKeys;
 import com.liferay.exportimport.kernel.background.task.BackgroundTaskExecutorNames;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.lar.ExportImportGroup;
@@ -64,8 +65,12 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -74,6 +79,7 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -286,7 +292,7 @@ public class ExportProcessResourceTest
 			testDepotEntryGroup.getExternalReferenceCode();
 
 		assertHttpResponseStatusCode(
-			403,
+			404,
 			_exportProcessResource.postAssetLibraryExportProcessHttpResponse(
 				externalReferenceCode, null,
 				new ExportProcessRequest() {
@@ -463,6 +469,19 @@ public class ExportProcessResourceTest
 						name = RandomTestUtil.randomString();
 					}
 				}));
+
+		_role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_REGULAR,
+			ExportImportPortletKeys.EXPORT, ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()),
+			ActionKeys.ACCESS_IN_CONTROL_PANEL);
+
+		_userLocalService.addRoleUser(_role.getRoleId(), _user);
+
+		assertHttpResponseStatusCode(
+			403,
+			_exportProcessResource.postSiteExportProcessHttpResponse(
+				externalReferenceCode, null, null, _toExportProcessRequest()));
 
 		_testPostExportProcessWithInvalidDateRange(
 			exportProcessRequest ->
@@ -1816,6 +1835,9 @@ public class ExportProcessResourceTest
 	@Inject
 	private ObjectDefinitionSettingLocalService
 		_objectDefinitionSettingLocalService;
+
+	@DeleteAfterTestRun
+	private Role _role;
 
 	@Inject
 	private StagingGroupHelper _stagingGroupHelper;
