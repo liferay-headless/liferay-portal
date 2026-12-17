@@ -9,6 +9,7 @@ import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.CSVUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -89,7 +90,7 @@ public class XLSBatchEngineExportTaskItemWriterImplTest
 		Item item = new Item();
 
 		item.setDescription("=1+1");
-		item.setId(1L);
+		item.setId(RandomTestUtil.randomLong());
 
 		UnsyncByteArrayOutputStream unsyncByteArrayOutputStream =
 			new UnsyncByteArrayOutputStream();

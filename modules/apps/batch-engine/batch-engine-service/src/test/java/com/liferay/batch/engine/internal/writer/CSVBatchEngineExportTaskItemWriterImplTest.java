@@ -95,8 +95,8 @@ public class CSVBatchEngineExportTaskItemWriterImplTest
 	public void testWriteRowsWithFormulaPrefixes() throws Exception {
 		_testWriteRowsWithFormulaPrefixes("''=1+1", "'=1+1", 1L);
 		_testWriteRowsWithFormulaPrefixes("'+A1", "+A1", 1L);
-		_testWriteRowsWithFormulaPrefixes("'-5", "'-5", 1L);
 		_testWriteRowsWithFormulaPrefixes("'-1+1", "-1+1", 1L);
+		_testWriteRowsWithFormulaPrefixes("'-5", "'-5", 1L);
 		_testWriteRowsWithFormulaPrefixes("'=1+1", "=1+1", 1L);
 		_testWriteRowsWithFormulaPrefixes("'@SUM(A1)", "@SUM(A1)", 1L);
 		_testWriteRowsWithFormulaPrefixes("'\r=1+1", "\r=1+1", 1L);

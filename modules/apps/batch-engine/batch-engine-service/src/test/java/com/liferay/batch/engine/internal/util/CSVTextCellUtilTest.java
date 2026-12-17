@@ -46,8 +46,8 @@ public class CSVTextCellUtilTest {
 		_testEncode("", "");
 		_testEncode("'", "'");
 		_testEncode("''", "''");
-		_testEncode("''-5", "''-5");
 		_testEncode("''''=1+1", "'''=1+1");
+		_testEncode("''-5", "''-5");
 		_testEncode("''=1+1", "'=1+1");
 		_testEncode("'+A1", "+A1");
 		_testEncode("'-1+1", "-1+1");
