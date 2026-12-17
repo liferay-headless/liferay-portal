@@ -29,6 +29,11 @@ public class NestedFieldsSupplier<T> {
 		}
 	}
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 *             #supplyUnsafeSupplier(String, UnsafeSupplier)}
+	 */
+	@Deprecated
 	public static <T> T supply(
 			String nestedField,
 			UnsafeFunction<String, T, Exception> unsafeFunction)
@@ -97,18 +102,14 @@ public class NestedFieldsSupplier<T> {
 			return () -> null;
 		}
 
-		NestedFieldsContext nestedFieldsContext = _createNestedFieldsContext(
-			nestedField, oldNestedFieldsContext);
+		try (SafeCloseable safeCloseable =
+				NestedFieldsContextThreadLocal.
+					setNestedFieldsContextWithSafeCloseable(
+						_createNestedFieldsContext(
+							nestedField, oldNestedFieldsContext))) {
 
-		return () -> {
-			try (SafeCloseable safeCloseable =
-					NestedFieldsContextThreadLocal.
-						setNestedFieldsContextWithSafeCloseable(
-							nestedFieldsContext)) {
-
-				return supply(nestedField, __ -> unsafeSupplier.get());
-			}
-		};
+			return supplyUnsafeSupplier(nestedField, unsafeSupplier);
+		}
 	}
 
 	public static <T> UnsafeSupplier<T, Exception> supplyUnsafeSupplier(
