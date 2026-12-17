@@ -11,10 +11,15 @@ import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -23,6 +28,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.vulcan.http.VulcanRequestForwarder;
@@ -48,6 +54,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -102,6 +109,7 @@ public class VulcanRequestForwarderTest {
 	}
 
 	@Test
+	@TestInfo("LPD-120595")
 	public void testForward() throws Exception {
 		_testForward(
 			200,
@@ -252,6 +260,23 @@ public class VulcanRequestForwarderTest {
 				}
 
 			});
+
+		_user = UserTestUtil.addUser();
+
+		_testForward(_user.getUserId(), _user);
+
+		long guestUserId = _userLocalService.getGuestUserId(
+			TestPropsValues.getCompanyId());
+
+		_company = CompanyTestUtil.addCompany();
+
+		_testForward(guestUserId, UserTestUtil.addCompanyAdminUser(_company));
+
+		_userLocalService.updateStatus(
+			_user.getUserId(), WorkflowConstants.STATUS_INACTIVE,
+			new ServiceContext());
+
+		_testForward(guestUserId, _user);
 	}
 
 	public class TestApplication extends Application {
@@ -371,6 +396,18 @@ public class VulcanRequestForwarderTest {
 			).entity(
 				_mirror(httpServletRequest, null)
 			).build();
+		}
+
+		@GET
+		@Path("/mirror-user")
+		@Produces(MediaType.APPLICATION_JSON)
+		public String getMirrorUser() {
+			PermissionChecker permissionChecker =
+				PermissionThreadLocal.getPermissionChecker();
+
+			return JSONUtil.put(
+				"userId", permissionChecker.getUserId()
+			).toString();
 		}
 
 		@Override
@@ -520,10 +557,33 @@ public class VulcanRequestForwarderTest {
 			JSONCompareMode.STRICT);
 	}
 
+	private void _testForward(long expectedUserId, User user) throws Exception {
+		JSONObject jsonObject = HTTPTestUtil.invokeToJSONObject(
+			JSONUtil.put(
+				"method", "GET"
+			).put(
+				"path", "/test/mirror-user"
+			).put(
+				"userId", user.getUserId()
+			).toString(),
+			"test/forward", Http.Method.POST);
+
+		JSONObject contentJSONObject = jsonObject.getJSONObject("content");
+
+		Assert.assertEquals(
+			expectedUserId, contentJSONObject.getLong("userId"));
+	}
+
+	@DeleteAfterTestRun
+	private Company _company;
+
 	@Inject
 	private JSONFactory _jsonFactory;
 
 	private ServiceRegistration<Application> _serviceRegistration;
+
+	@DeleteAfterTestRun
+	private User _user;
 
 	@Inject
 	private UserLocalService _userLocalService;
