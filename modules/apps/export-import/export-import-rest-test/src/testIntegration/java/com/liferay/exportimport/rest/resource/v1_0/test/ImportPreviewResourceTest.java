@@ -67,6 +67,7 @@ import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.zip.ZipReader;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -311,6 +312,7 @@ public class ImportPreviewResourceTest
 		_testPostSiteImportPreviewWithDeletedLayout();
 		_testPostSiteImportPreviewWithLayoutSet();
 		_testPostSiteImportPreviewWithLayoutSetPrototypeGroup();
+		_testPostSiteImportPreviewWithPortalLevelPortlet();
 	}
 
 	private Layout _addLayoutWithPortlet(Group group, String portletId)
@@ -833,6 +835,33 @@ public class ImportPreviewResourceTest
 				).build()));
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
+	}
+
+	private void _testPostSiteImportPreviewWithPortalLevelPortlet()
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			Group companyGroup = _groupLocalService.getCompanyGroup(
+				testCompany.getCompanyId());
+
+			assertHttpResponseStatusCode(
+				400,
+				importPreviewResource.postSiteImportPreviewHttpResponse(
+					testGroup.getExternalReferenceCode(),
+					PortletKeys.PASSWORD_POLICIES_ADMIN, null, null,
+					HashMapBuilder.put(
+						"file",
+						_exportPortletAsFile(
+							companyGroup.getGroupId(),
+							PortalUtil.getControlPanelPlid(
+								testCompany.getCompanyId()),
+							PortletKeys.PASSWORD_POLICIES_ADMIN)
+					).build()));
+		}
 	}
 
 	private void _testPostSiteImportPreviewWithPortletImportPermission(

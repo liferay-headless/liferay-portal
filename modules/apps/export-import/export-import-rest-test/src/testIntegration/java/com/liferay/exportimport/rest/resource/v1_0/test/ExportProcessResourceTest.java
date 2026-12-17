@@ -80,6 +80,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.test.log.LogCapture;
@@ -511,6 +512,7 @@ public class ExportProcessResourceTest
 				layout.getExternalReferenceCode(), exportProcessRequest),
 			testGroup.getGroupId(), objectDefinition, objectEntries);
 
+		_testPostSiteExportProcessWithPortalLevelPortlet(externalReferenceCode);
 		_testPostSiteExportProcessWithScope(
 			externalReferenceCode, BlogsPortletKeys.BLOGS);
 		_testPostSiteExportProcessWithSitePage(
@@ -1577,6 +1579,37 @@ public class ExportProcessResourceTest
 					_toExportProcessRequest(
 						_toLayoutSetPortletDataHandler(null, "public-pages"))));
 		}
+	}
+
+	private void _testPostSiteExportProcessWithPortalLevelPortlet(
+			String externalReferenceCode)
+		throws Exception {
+
+		ExportProcessRequest exportProcessRequest = new ExportProcessRequest() {
+			{
+				name = RandomTestUtil.randomString();
+			}
+		};
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.postSiteExportProcessHttpResponse(
+					externalReferenceCode, PortletKeys.PASSWORD_POLICIES_ADMIN,
+					null, exportProcessRequest));
+		}
+
+		ExportProcess exportProcess = exportProcessResource.postExportProcess(
+			PortletKeys.PASSWORD_POLICIES_ADMIN,
+			_toInstanceExportProcessRequest(exportProcessRequest));
+
+		Assert.assertNotNull(exportProcess.getId());
+
+		exportProcessResource.deleteExportProcess(exportProcess.getId());
 	}
 
 	private void _testPostSiteExportProcessWithScope(

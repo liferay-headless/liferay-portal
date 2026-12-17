@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -166,8 +167,25 @@ public class PublishPreviewResourceTest
 
 		Assert.assertNotNull(lastPublishDatePublishPreview.getAdditionCount());
 
+		_testGetSitePublishPreviewWithPortalLevelPortlet();
 		_testGetSitePublishPreviewWithPortlet();
 		_testGetSitePublishPreviewWithRemoteStaging();
+	}
+
+	private void _testGetSitePublishPreviewWithPortalLevelPortlet()
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				publishPreviewResource.getSitePublishPreviewHttpResponse(
+					testGroup.getExternalReferenceCode(), null, null, null,
+					PortletKeys.PASSWORD_POLICIES_ADMIN, null, null));
+		}
 	}
 
 	private void _testGetSitePublishPreviewWithPortlet() throws Exception {

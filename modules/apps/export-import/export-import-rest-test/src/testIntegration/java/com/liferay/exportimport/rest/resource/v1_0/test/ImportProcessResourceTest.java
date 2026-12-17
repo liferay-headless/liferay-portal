@@ -84,6 +84,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
@@ -458,6 +459,7 @@ public class ImportProcessResourceTest
 			importProcessRequest -> importProcessResource.postSiteImportProcess(
 				externalReferenceCode, portletId, null, importProcessRequest));
 
+		_testPostSiteImportProcessWithPortalLevelPortlet(externalReferenceCode);
 		_testPostSiteImportProcessWithScope(
 			externalReferenceCode, BlogsPortletKeys.BLOGS);
 
@@ -1549,6 +1551,23 @@ public class ImportProcessResourceTest
 		Assert.assertNull(
 			_layoutLocalService.fetchLayoutByUuidAndGroupId(
 				layout.getUuid(), group.getGroupId(), false));
+	}
+
+	private void _testPostSiteImportProcessWithPortalLevelPortlet(
+			String externalReferenceCode)
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				importProcessResource.postSiteImportProcessHttpResponse(
+					externalReferenceCode, PortletKeys.PASSWORD_POLICIES_ADMIN,
+					null, new ImportProcessRequest()));
+		}
 	}
 
 	private void _testPostSiteImportProcessWithScope(

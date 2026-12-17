@@ -159,12 +159,15 @@ public class ExpandoExportImportTest extends BaseExportImportTestCase {
 
 		User user = TestPropsValues.getUser();
 
+		Group controlPanelGroup = GroupLocalServiceUtil.getGroup(
+			user.getCompanyId(), GroupConstants.CONTROL_PANEL);
+
 		Map<String, Serializable> settingsMap =
 			ExportImportConfigurationSettingsMapFactoryUtil.
 				buildExportPortletSettingsMap(
-					user, layout.getPlid(), layout.getGroupId(),
-					ExpandoPortletKeys.EXPANDO, exportParameterMap,
-					StringPool.BLANK);
+					user, PortalUtil.getControlPanelPlid(user.getCompanyId()),
+					controlPanelGroup.getGroupId(), ExpandoPortletKeys.EXPANDO,
+					exportParameterMap, StringPool.BLANK);
 
 		ExportImportConfiguration exportImportConfiguration =
 			ExportImportConfigurationLocalServiceUtil.

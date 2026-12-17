@@ -49,6 +49,7 @@ import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.sites.kernel.util.Sites;
 
 import java.io.File;
+import java.io.Serializable;
 
 import java.util.List;
 import java.util.Map;
@@ -115,11 +116,7 @@ public class LayoutSetPrototypeExportImportTest
 					user.getUserId(),
 					ExportImportConfigurationConstants.
 						TYPE_PUBLISH_PORTLET_LOCAL,
-					ExportImportConfigurationSettingsMapFactoryUtil.
-						buildExportPortletSettingsMap(
-							user, layout.getPlid(), layout.getGroupId(),
-							getPortletId(), getExportParameterMap(),
-							StringPool.BLANK));
+					_buildExportPortletSettingsMap(user));
 
 		larFile = ExportImportLocalServiceUtil.exportPortletInfoAsFile(
 			exportImportConfiguration);
@@ -228,11 +225,7 @@ public class LayoutSetPrototypeExportImportTest
 					user.getUserId(),
 					ExportImportConfigurationConstants.
 						TYPE_PUBLISH_PORTLET_LOCAL,
-					ExportImportConfigurationSettingsMapFactoryUtil.
-						buildExportPortletSettingsMap(
-							user, layout.getPlid(), layout.getGroupId(),
-							getPortletId(), getExportParameterMap(),
-							StringPool.BLANK));
+					_buildExportPortletSettingsMap(user));
 
 		File larFile = ExportImportLocalServiceUtil.exportPortletInfoAsFile(
 			exportImportConfiguration);
@@ -315,11 +308,7 @@ public class LayoutSetPrototypeExportImportTest
 					user.getUserId(),
 					ExportImportConfigurationConstants.
 						TYPE_PUBLISH_PORTLET_LOCAL,
-					ExportImportConfigurationSettingsMapFactoryUtil.
-						buildExportPortletSettingsMap(
-							user, layout.getPlid(), layout.getGroupId(),
-							getPortletId(), getExportParameterMap(),
-							StringPool.BLANK));
+					_buildExportPortletSettingsMap(user));
 
 		File larFile = ExportImportLocalServiceUtil.exportPortletInfoAsFile(
 			exportImportConfiguration);
@@ -422,11 +411,7 @@ public class LayoutSetPrototypeExportImportTest
 					user.getUserId(),
 					ExportImportConfigurationConstants.
 						TYPE_PUBLISH_PORTLET_LOCAL,
-					ExportImportConfigurationSettingsMapFactoryUtil.
-						buildExportPortletSettingsMap(
-							user, layout.getPlid(), layout.getGroupId(),
-							getPortletId(), getExportParameterMap(),
-							StringPool.BLANK));
+					_buildExportPortletSettingsMap(user));
 
 		larFile = ExportImportLocalServiceUtil.exportPortletInfoAsFile(
 			exportImportConfiguration);
@@ -491,6 +476,19 @@ public class LayoutSetPrototypeExportImportTest
 	@Override
 	protected void testExportImportDisplayStyle(long groupId, String scopeType)
 		throws Exception {
+	}
+
+	private Map<String, Serializable> _buildExportPortletSettingsMap(User user)
+		throws Exception {
+
+		Group controlPanelGroup = GroupLocalServiceUtil.getGroup(
+			user.getCompanyId(), GroupConstants.CONTROL_PANEL);
+
+		return ExportImportConfigurationSettingsMapFactoryUtil.
+			buildExportPortletSettingsMap(
+				user, PortalUtil.getControlPanelPlid(user.getCompanyId()),
+				controlPanelGroup.getGroupId(), getPortletId(),
+				getExportParameterMap(), StringPool.BLANK);
 	}
 
 	private void _deleteLayoutSetPrototypes() throws Exception {

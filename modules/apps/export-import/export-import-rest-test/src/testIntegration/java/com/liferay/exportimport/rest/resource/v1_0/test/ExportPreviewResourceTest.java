@@ -281,6 +281,7 @@ public class ExportPreviewResourceTest
 			layout.getExternalReferenceCode());
 
 		_testGetSiteExportPreviewWithLayoutSetPrototypeGroup();
+		_testGetSiteExportPreviewWithPortalLevelPortlet(externalReferenceCode);
 		_testGetSiteExportPreviewWithSitePage(
 			externalReferenceCode, BlogsPortletKeys.BLOGS);
 		_testGetSiteExportPreviewWithoutPrivateLayouts();
@@ -834,6 +835,28 @@ public class ExportPreviewResourceTest
 			GetterUtil.getLong(choice.getAdditionCount()));
 		Assert.assertEquals(
 			choice.getAdditionCount(), portletDataHandler.getAdditionCount());
+	}
+
+	private void _testGetSiteExportPreviewWithPortalLevelPortlet(
+			String externalReferenceCode)
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportPreviewResource.getSiteExportPreviewHttpResponse(
+					externalReferenceCode, null, null, null,
+					PortletKeys.PASSWORD_POLICIES_ADMIN, null, null));
+		}
+
+		assertHttpResponseStatusCode(
+			200,
+			exportPreviewResource.getExportPreviewHttpResponse(
+				null, null, null, PortletKeys.PASSWORD_POLICIES_ADMIN, null));
 	}
 
 	private void _testGetSiteExportPreviewWithSitePage(

@@ -76,6 +76,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
@@ -282,6 +283,7 @@ public class PublishProcessResourceTest
 		_testPostSitePublishProcessWithoutStaging();
 		_testPostSitePublishProcessWithLayoutSet();
 		_testPostSitePublishProcessPerformsDirectBinaryImport();
+		_testPostSitePublishProcessWithPortalLevelPortlet();
 		_testPostSitePublishProcessWithPortlet();
 		_testPostSitePublishProcessWithPortletAndRemoteStaging();
 		_testPostSitePublishProcessWithPortletAndReportEntry();
@@ -1027,6 +1029,27 @@ public class PublishProcessResourceTest
 							}
 						},
 						RandomTestUtil.randomString())));
+		}
+	}
+
+	private void _testPostSitePublishProcessWithPortalLevelPortlet()
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				publishProcessResource.postSitePublishProcessHttpResponse(
+					testGroup.getExternalReferenceCode(),
+					PortletKeys.PASSWORD_POLICIES_ADMIN, null,
+					new PublishProcessRequest() {
+						{
+							name = RandomTestUtil.randomString();
+						}
+					}));
 		}
 	}
 

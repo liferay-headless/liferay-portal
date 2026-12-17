@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.zip.ZipReader;
 import com.liferay.portal.test.log.LogCapture;
@@ -148,6 +149,7 @@ public class ImportUploadResourceTest extends BaseImportUploadResourceTestCase {
 
 		_testPostSiteImportUploadWhenFileIsEmpty();
 		_testPostSiteImportUploadWhenFileIsTooLarge();
+		_testPostSiteImportUploadWhenPortletIsPortalLevel();
 		_testPostSiteImportUploadWhenUserPermissionIsMissing();
 	}
 
@@ -462,6 +464,22 @@ public class ImportUploadResourceTest extends BaseImportUploadResourceTestCase {
 				importUploadResource.postSiteImportUploadHttpResponse(
 					testGroup.getExternalReferenceCode(), null, null,
 					_createImportUploadRequest(maxSize + 1)));
+		}
+	}
+
+	private void _testPostSiteImportUploadWhenPortletIsPortalLevel()
+		throws Exception {
+
+		try (LogCapture logCapture =
+				_configureWebApplicationExceptionMapperLogCapture()) {
+
+			assertHttpResponseStatusCode(
+				400,
+				importUploadResource.postSiteImportUploadHttpResponse(
+					testGroup.getExternalReferenceCode(),
+					PortletKeys.PASSWORD_POLICIES_ADMIN, null,
+					_createImportUploadRequest(
+						RandomTestUtil.randomInt(1, 100))));
 		}
 	}
 
