@@ -10,20 +10,26 @@ import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.document.library.test.util.DLAppTestUtil;
+import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationFactory;
 import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSettingsMapFactoryUtil;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalServiceUtil;
 import com.liferay.exportimport.kernel.service.StagingServiceUtil;
+import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.exportimport.test.util.ExportImportTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
+import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
+import com.liferay.portal.kernel.service.UserGroupRoleLocalServiceUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -81,6 +87,21 @@ public class StagingServiceTest {
 	public void testCleanUpStagingRequest() throws Exception {
 		_testCleanUpStagingRequest();
 		_testCleanUpStagingRequestWithFolder();
+	}
+
+	@Test
+	@TestInfo("LPD-120085")
+	public void testPublishLayouts() throws Exception {
+		_testPublishLayoutsToAnotherGroup();
+		_testPublishLayoutsToAnotherGroupChecksTargetGroup();
+		_testPublishLayoutsWithRemoteTypeChecksTargetGroup();
+	}
+
+	@Test
+	@TestInfo("LPD-120085")
+	public void testPublishPortlet() throws Exception {
+		_testPublishPortletFromAnotherGroupChecksSourceGroup();
+		_testPublishPortletToAnotherGroupChecksTargetGroup();
 	}
 
 	@Test
@@ -188,6 +209,153 @@ public class StagingServiceTest {
 			1,
 			DLFileEntryLocalServiceUtil.getFileEntriesCount(
 				_group.getGroupId(), folder.getFolderId()));
+	}
+
+	private void _testPublishLayoutsToAnotherGroup() throws Exception {
+		Role role = RoleLocalServiceUtil.getRole(
+			_targetGroup.getCompanyId(), RoleConstants.SITE_ADMINISTRATOR);
+
+		UserGroupRoleLocalServiceUtil.addUserGroupRoles(
+			new long[] {_user.getUserId()}, _targetGroup.getGroupId(),
+			role.getRoleId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			long backgroundTaskId = StagingUtil.publishLayouts(
+				_user.getUserId(),
+				ExportImportConfigurationFactory.
+					buildDefaultLocalPublishingExportImportConfiguration(
+						_user, _group.getGroupId(), _targetGroup.getGroupId(),
+						false));
+
+			Assert.assertTrue(backgroundTaskId > 0);
+		}
+
+		UserGroupRoleLocalServiceUtil.deleteUserGroupRoles(
+			_user.getUserId(), _targetGroup.getGroupId(),
+			new long[] {role.getRoleId()});
+	}
+
+	private void _testPublishLayoutsToAnotherGroupChecksTargetGroup()
+		throws Exception {
+
+		Group targetGroup = GroupTestUtil.addGroup();
+
+		Layout targetLayout = LayoutTestUtil.addTypePortletLayout(targetGroup);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> StagingUtil.publishLayouts(
+					_user.getUserId(),
+					ExportImportConfigurationFactory.
+						buildDefaultLocalPublishingExportImportConfiguration(
+							_user, _group.getGroupId(),
+							targetGroup.getGroupId(), false)));
+		}
+
+		Assert.assertNotNull(
+			LayoutLocalServiceUtil.fetchLayout(targetLayout.getPlid()));
+	}
+
+	private void _testPublishLayoutsWithRemoteTypeChecksTargetGroup()
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			Map<String, Serializable> settingsMap =
+				ExportImportConfigurationSettingsMapFactoryUtil.
+					buildPublishLayoutLocalSettingsMap(
+						_user, _group.getGroupId(), _targetGroup.getGroupId(),
+						false, new long[0], new HashMap<>());
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> StagingUtil.publishLayouts(
+					_user.getUserId(),
+					ExportImportConfigurationLocalServiceUtil.
+						addExportImportConfiguration(
+							_user.getUserId(), _group.getGroupId(),
+							RandomTestUtil.randomString(),
+							RandomTestUtil.randomString(),
+							ExportImportConfigurationConstants.
+								TYPE_PUBLISH_LAYOUT_REMOTE,
+							settingsMap,
+							ServiceContextTestUtil.getServiceContext(
+								_group.getGroupId(), _user.getUserId()))));
+		}
+	}
+
+	private void _testPublishPortletFromAnotherGroupChecksSourceGroup()
+		throws Exception {
+
+		Role role = RoleLocalServiceUtil.getRole(
+			_targetGroup.getCompanyId(), RoleConstants.SITE_ADMINISTRATOR);
+
+		UserGroupRoleLocalServiceUtil.addUserGroupRoles(
+			new long[] {_user.getUserId()}, _targetGroup.getGroupId(),
+			role.getRoleId());
+
+		Group sourceGroup = GroupTestUtil.addGroup();
+
+		Layout sourceLayout = LayoutTestUtil.addTypePortletLayout(sourceGroup);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> StagingUtil.publishPortlet(
+					_user.getUserId(), sourceGroup.getGroupId(),
+					_targetGroup.getGroupId(), sourceLayout.getPlid(),
+					_targetLayout.getPlid(), DLPortletKeys.DOCUMENT_LIBRARY,
+					new HashMap<>()));
+		}
+
+		UserGroupRoleLocalServiceUtil.deleteUserGroupRoles(
+			_user.getUserId(), _targetGroup.getGroupId(),
+			new long[] {role.getRoleId()});
+	}
+
+	private void _testPublishPortletToAnotherGroupChecksTargetGroup()
+		throws Exception {
+
+		Role role = RoleLocalServiceUtil.getRole(
+			_targetGroup.getCompanyId(), RoleConstants.SITE_ADMINISTRATOR);
+
+		UserGroupRoleLocalServiceUtil.addUserGroupRoles(
+			new long[] {_user.getUserId()}, _targetGroup.getGroupId(),
+			role.getRoleId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			StagingUtil.publishPortlet(
+				_user.getUserId(), _group.getGroupId(),
+				_targetGroup.getGroupId(), _layout.getPlid(),
+				_targetLayout.getPlid(), DLPortletKeys.DOCUMENT_LIBRARY,
+				new HashMap<>());
+		}
+
+		UserGroupRoleLocalServiceUtil.deleteUserGroupRoles(
+			_user.getUserId(), _targetGroup.getGroupId(),
+			new long[] {role.getRoleId()});
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> StagingUtil.publishPortlet(
+					_user.getUserId(), _group.getGroupId(),
+					_targetGroup.getGroupId(), _layout.getPlid(),
+					_targetLayout.getPlid(), DLPortletKeys.DOCUMENT_LIBRARY,
+					new HashMap<>()));
+		}
 	}
 
 	private void _testPublishStagingRequest() throws Exception {

@@ -2395,6 +2395,7 @@ public class StagingImpl implements Staging {
 		throws PortalException {
 
 		_checkPermission(exportImportConfiguration);
+		_checkTargetPermission(exportImportConfiguration);
 
 		Map<String, Serializable> settingsMap =
 			exportImportConfiguration.getSettingsMap();
@@ -2504,6 +2505,13 @@ public class StagingImpl implements Staging {
 	public long publishPortlet(
 			long userId, ExportImportConfiguration exportImportConfiguration)
 		throws PortalException {
+
+		if (exportImportConfiguration.getType() ==
+				ExportImportConfigurationConstants.TYPE_PUBLISH_PORTLET_LOCAL) {
+
+			_checkPermission(exportImportConfiguration);
+			_checkTargetPermission(exportImportConfiguration);
+		}
 
 		Map<String, Serializable> taskContextMap =
 			HashMapBuilder.<String, Serializable>put(
@@ -3878,6 +3886,17 @@ public class StagingImpl implements Staging {
 		GroupPermissionUtil.check(
 			PermissionThreadLocal.getPermissionChecker(),
 			exportImportConfiguration.getGroupId(), ActionKeys.PUBLISH_STAGING);
+	}
+
+	private void _checkTargetPermission(
+			ExportImportConfiguration exportImportConfiguration)
+		throws PortalException {
+
+		GroupPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(),
+			MapUtil.getLong(
+				exportImportConfiguration.getSettingsMap(), "targetGroupId"),
+			ActionKeys.PUBLISH_STAGING);
 	}
 
 	private long _copyRemoteLayouts(
