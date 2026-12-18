@@ -28,9 +28,14 @@ import {DataMaskRegexTester} from './DataMaskRegexTester';
 interface EditDataMaskProps {
 	backURL: string;
 	dataMaskId: number;
+	showRegexTester: boolean;
 }
 
-export default function EditDataMask({backURL, dataMaskId}: EditDataMaskProps) {
+export default function EditDataMask({
+	backURL,
+	dataMaskId,
+	showRegexTester,
+}: EditDataMaskProps) {
 	const {
 		data: dataMask,
 		error,
@@ -56,15 +61,26 @@ export default function EditDataMask({backURL, dataMaskId}: EditDataMaskProps) {
 		);
 	}
 
-	return <EditDataMaskView backURL={backURL} dataMask={dataMask} />;
+	return (
+		<EditDataMaskView
+			backURL={backURL}
+			dataMask={dataMask}
+			showRegexTester={showRegexTester}
+		/>
+	);
 }
 
 interface EditDataMaskViewProps {
 	backURL: string;
 	dataMask: DataMask | null;
+	showRegexTester: boolean;
 }
 
-function EditDataMaskView({backURL, dataMask}: EditDataMaskViewProps) {
+function EditDataMaskView({
+	backURL,
+	dataMask,
+	showRegexTester,
+}: EditDataMaskViewProps) {
 	const systemMask = isSystemMask(dataMask);
 
 	const readOnly =
@@ -133,7 +149,10 @@ function EditDataMaskView({backURL, dataMask}: EditDataMaskViewProps) {
 
 				<DetectionConfigurationSection readOnly={readOnly} />
 
-				<ReplacementConfigurationSection readOnly={readOnly} />
+				<ReplacementConfigurationSection
+					readOnly={readOnly}
+					showRegexTester={showRegexTester}
+				/>
 
 				<ClayLayout.SheetFooter>
 					{!readOnly && (
@@ -203,7 +222,13 @@ function DetectionConfigurationSection({readOnly}: {readOnly: boolean}) {
 	);
 }
 
-function ReplacementConfigurationSection({readOnly}: {readOnly: boolean}) {
+function ReplacementConfigurationSection({
+	readOnly,
+	showRegexTester,
+}: {
+	readOnly: boolean;
+	showRegexTester: boolean;
+}) {
 	const {values} = useFormikContext<{
 		detectionRegex: string;
 		replacementRegex: string;
@@ -233,11 +258,13 @@ function ReplacementConfigurationSection({readOnly}: {readOnly: boolean}) {
 				required
 			/>
 
-			<DataMaskRegexTester
-				detectionRegex={values.detectionRegex}
-				replacementRegex={values.replacementRegex}
-				replacementValue={values.replacementValue}
-			/>
+			{showRegexTester && (
+				<DataMaskRegexTester
+					detectionRegex={values.detectionRegex}
+					replacementRegex={values.replacementRegex}
+					replacementValue={values.replacementValue}
+				/>
+			)}
 		</FormSection>
 	);
 }

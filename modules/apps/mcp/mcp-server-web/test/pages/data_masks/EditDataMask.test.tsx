@@ -21,7 +21,9 @@ describe('EditDataMask', () => {
 	});
 
 	it('requires the name, the regex pattern and the replacement', () => {
-		render(<EditDataMask backURL={BACK_URL} dataMaskId={0} />);
+		render(
+			<EditDataMask backURL={BACK_URL} dataMaskId={0} showRegexTester />
+		);
 
 		expect(screen.getByRole('textbox', {name: /^name/})).toBeRequired();
 		expect(
@@ -36,7 +38,9 @@ describe('EditDataMask', () => {
 	});
 
 	it('moves the focus to the first invalid field when saving', async () => {
-		render(<EditDataMask backURL={BACK_URL} dataMaskId={0} />);
+		render(
+			<EditDataMask backURL={BACK_URL} dataMaskId={0} showRegexTester />
+		);
 
 		await userEvent.click(screen.getByRole('button', {name: 'save'}));
 
@@ -57,7 +61,9 @@ describe('EditDataMask', () => {
 			[JSON.stringify({title: 'Unable to save'}), {status: 400}]
 		);
 
-		render(<EditDataMask backURL={BACK_URL} dataMaskId={0} />);
+		render(
+			<EditDataMask backURL={BACK_URL} dataMaskId={0} showRegexTester />
+		);
 
 		await userEvent.type(
 			screen.getByRole('textbox', {name: /^name/}),
@@ -87,7 +93,9 @@ describe('EditDataMask', () => {
 	});
 
 	it('clears the required error once the field is filled', async () => {
-		render(<EditDataMask backURL={BACK_URL} dataMaskId={0} />);
+		render(
+			<EditDataMask backURL={BACK_URL} dataMaskId={0} showRegexTester />
+		);
 
 		const nameInput = screen.getByRole('textbox', {name: /^name/});
 
@@ -103,7 +111,9 @@ describe('EditDataMask', () => {
 	});
 
 	it('describes the regex fields with their help text', () => {
-		render(<EditDataMask backURL={BACK_URL} dataMaskId={0} />);
+		render(
+			<EditDataMask backURL={BACK_URL} dataMaskId={0} showRegexTester />
+		);
 
 		expect(
 			screen.getByRole('textbox', {name: /^regex-pattern/})
@@ -129,7 +139,9 @@ describe('EditDataMask', () => {
 			})
 		);
 
-		render(<EditDataMask backURL={BACK_URL} dataMaskId={1} />);
+		render(
+			<EditDataMask backURL={BACK_URL} dataMaskId={1} showRegexTester />
+		);
 
 		expect(
 			await screen.findByRole('textbox', {name: /^name/})
@@ -144,12 +156,32 @@ describe('EditDataMask', () => {
 		).not.toBeInTheDocument();
 	});
 
+	it('hides the regex tester without permission to add data masks', () => {
+		render(
+			<EditDataMask
+				backURL={BACK_URL}
+				dataMaskId={0}
+				showRegexTester={false}
+			/>
+		);
+
+		expect(
+			screen.getByRole('textbox', {name: /^regex-pattern/})
+		).toBeInTheDocument();
+		expect(screen.queryByLabelText('sample')).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', {name: 'test'})
+		).not.toBeInTheDocument();
+	});
+
 	it('goes back with an error toast when the data mask cannot be loaded', async () => {
 		fetch.mockResponseOnce(JSON.stringify({title: 'Data mask not found'}), {
 			status: 404,
 		});
 
-		render(<EditDataMask backURL={BACK_URL} dataMaskId={1} />);
+		render(
+			<EditDataMask backURL={BACK_URL} dataMaskId={1} showRegexTester />
+		);
 
 		expect(
 			(await screen.findByText('Data mask not found')).closest(
