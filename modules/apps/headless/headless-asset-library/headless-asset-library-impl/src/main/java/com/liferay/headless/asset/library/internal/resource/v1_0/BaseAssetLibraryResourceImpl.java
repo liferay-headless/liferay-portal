@@ -266,9 +266,9 @@ public abstract class BaseAssetLibraryResourceImpl
 
 		for (AssetLibrary assetLibrary : assetLibrariesPage.getItems()) {
 			assetLibrary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getAssetLibraryPermissionsPage(
 								assetLibrary.getExternalReferenceCode(), null);
@@ -368,9 +368,9 @@ public abstract class BaseAssetLibraryResourceImpl
 			assetLibraryExternalReferenceCode);
 
 		getAssetLibrary.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getAssetLibraryPermissionsPage(
 							getAssetLibrary.getExternalReferenceCode(), null);
@@ -655,9 +655,9 @@ public abstract class BaseAssetLibraryResourceImpl
 				postAssetLibrary.getExternalReferenceCode(), permissions);
 
 			postAssetLibrary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -759,9 +759,9 @@ public abstract class BaseAssetLibraryResourceImpl
 				putAssetLibrary.getExternalReferenceCode(), permissions);
 
 			putAssetLibrary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1844,4 +1844,4 @@ public abstract class BaseAssetLibraryResourceImpl
 		LogFactoryUtil.getLog(BaseAssetLibraryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:978774621
+// LIFERAY-REST-BUILDER-HASH:-1670842021

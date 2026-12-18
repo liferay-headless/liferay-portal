@@ -114,9 +114,9 @@ public class SkuDTOConverter implements DTOConverter<CPInstance, Sku> {
 					});
 				setCost(cpInstance::getCost);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								cpInstance.getUserId()))));

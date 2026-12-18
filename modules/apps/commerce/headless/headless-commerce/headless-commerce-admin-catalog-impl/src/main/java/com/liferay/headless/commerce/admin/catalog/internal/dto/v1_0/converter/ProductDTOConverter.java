@@ -126,9 +126,9 @@ public class ProductDTOConverter
 						Category.class));
 				setCreateDate(cpDefinition::getCreateDate);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								cpDefinition.getUserId()))));

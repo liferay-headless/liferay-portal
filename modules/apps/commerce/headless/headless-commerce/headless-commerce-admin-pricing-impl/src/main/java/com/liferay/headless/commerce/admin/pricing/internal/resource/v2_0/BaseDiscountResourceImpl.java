@@ -239,9 +239,9 @@ public abstract class BaseDiscountResourceImpl
 		Discount getDiscount = doGetDiscount(id);
 
 		getDiscount.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getDiscountPermissionsPage(getDiscount.getId(), null);
 
@@ -301,9 +301,9 @@ public abstract class BaseDiscountResourceImpl
 			externalReferenceCode);
 
 		getDiscount.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getDiscountPermissionsPage(getDiscount.getId(), null);
 
@@ -456,9 +456,9 @@ public abstract class BaseDiscountResourceImpl
 
 		for (Discount discount : discountsPage.getItems()) {
 			discount.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getDiscountPermissionsPage(discount.getId(), null);
 
@@ -690,9 +690,9 @@ public abstract class BaseDiscountResourceImpl
 				postDiscount.getId(), permissions);
 
 			postDiscount.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -879,9 +879,9 @@ public abstract class BaseDiscountResourceImpl
 				putDiscount.getId(), permissions);
 
 			putDiscount.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1950,4 +1950,4 @@ public abstract class BaseDiscountResourceImpl
 		LogFactoryUtil.getLog(BaseDiscountResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-448422826
+// LIFERAY-REST-BUILDER-HASH:-401887131

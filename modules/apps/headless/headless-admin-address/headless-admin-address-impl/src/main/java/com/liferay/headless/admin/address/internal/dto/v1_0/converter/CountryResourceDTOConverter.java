@@ -76,9 +76,9 @@ public class CountryResourceDTOConverter
 				setActive(serviceBuilderCountry::isActive);
 				setBillingAllowed(serviceBuilderCountry::isBillingAllowed);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								serviceBuilderCountry.getUserId()))));
@@ -101,9 +101,9 @@ public class CountryResourceDTOConverter
 				setNumber(
 					() -> Integer.valueOf(serviceBuilderCountry.getNumber()));
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						fieldName -> _toPermissions(serviceBuilderCountry)));
+						() -> _toPermissions(serviceBuilderCountry)));
 				setPosition(serviceBuilderCountry::getPosition);
 				setRegions(
 					() -> TransformUtil.transformToArray(

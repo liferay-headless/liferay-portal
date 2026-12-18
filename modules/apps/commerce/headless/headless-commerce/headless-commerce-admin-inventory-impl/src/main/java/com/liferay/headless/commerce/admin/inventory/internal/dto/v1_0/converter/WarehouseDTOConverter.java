@@ -55,9 +55,9 @@ public class WarehouseDTOConverter
 						commerceInventoryWarehouse.
 							getCountryTwoLettersISOCode());
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commerceInventoryWarehouse.getUserId()))));

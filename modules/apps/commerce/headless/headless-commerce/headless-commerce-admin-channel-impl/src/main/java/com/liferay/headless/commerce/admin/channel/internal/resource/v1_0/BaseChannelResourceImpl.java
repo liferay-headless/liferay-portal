@@ -270,9 +270,9 @@ public abstract class BaseChannelResourceImpl
 		Channel getChannel = doGetChannel(channelId);
 
 		getChannel.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getChannelPermissionsPage(getChannel.getId(), null);
 
@@ -327,9 +327,9 @@ public abstract class BaseChannelResourceImpl
 			externalReferenceCode);
 
 		getChannel.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getChannelPermissionsPage(getChannel.getId(), null);
 
@@ -478,9 +478,9 @@ public abstract class BaseChannelResourceImpl
 
 		for (Channel channel : channelsPage.getItems()) {
 			channel.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getChannelPermissionsPage(channel.getId(), null);
 
@@ -703,9 +703,9 @@ public abstract class BaseChannelResourceImpl
 				postChannel.getId(), permissions);
 
 			postChannel.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -888,9 +888,9 @@ public abstract class BaseChannelResourceImpl
 				putChannel.getId(), permissions);
 
 			putChannel.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -995,9 +995,9 @@ public abstract class BaseChannelResourceImpl
 				putChannel.getId(), permissions);
 
 			putChannel.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2068,4 +2068,4 @@ public abstract class BaseChannelResourceImpl
 		LogFactoryUtil.getLog(BaseChannelResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:472658596
+// LIFERAY-REST-BUILDER-HASH:-1003364478

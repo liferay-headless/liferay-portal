@@ -55,9 +55,9 @@ public class OrderTypeDTOConverter
 				setActions(dtoConverterContext::getActions);
 				setActive(commerceOrderType::isActive);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commerceOrderType.getUserId()))));

@@ -407,9 +407,9 @@ public class CustomFieldsUtil {
 			return new CustomField() {
 				{
 					setAttributeType(
-						() -> NestedFieldsSupplier.supply(
+						NestedFieldsSupplier.supplyUnsafeSupplier(
 							"customFields.attributeType",
-							nestedField -> _attributeTypes.get(type)));
+							() -> _attributeTypes.get(type)));
 					setCustomValue(
 						() -> {
 							JSONObject jsonObject =
@@ -441,9 +441,9 @@ public class CustomFieldsUtil {
 		return new CustomField() {
 			{
 				setAttributeType(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"customFields.attributeType",
-						nestedField -> _attributeTypes.get(type)));
+						() -> _attributeTypes.get(type)));
 				setCustomValue(
 					() -> new CustomValue() {
 						{

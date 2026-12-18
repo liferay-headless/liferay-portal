@@ -247,9 +247,9 @@ public abstract class BaseOptionResourceImpl
 		Option getOption = doGetOption(id);
 
 		getOption.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage = getOptionPermissionsPage(
 						getOption.getId(), null);
 
@@ -309,9 +309,9 @@ public abstract class BaseOptionResourceImpl
 			externalReferenceCode);
 
 		getOption.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage = getOptionPermissionsPage(
 						getOption.getId(), null);
 
@@ -464,9 +464,9 @@ public abstract class BaseOptionResourceImpl
 
 		for (Option option : optionsPage.getItems()) {
 			option.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getOptionPermissionsPage(option.getId(), null);
 
@@ -587,9 +587,9 @@ public abstract class BaseOptionResourceImpl
 				postOption.getId(), permissions);
 
 			postOption.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -776,9 +776,9 @@ public abstract class BaseOptionResourceImpl
 				putOption.getId(), permissions);
 
 			putOption.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1837,4 +1837,4 @@ public abstract class BaseOptionResourceImpl
 		LogFactoryUtil.getLog(BaseOptionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1241997290
+// LIFERAY-REST-BUILDER-HASH:1696075555

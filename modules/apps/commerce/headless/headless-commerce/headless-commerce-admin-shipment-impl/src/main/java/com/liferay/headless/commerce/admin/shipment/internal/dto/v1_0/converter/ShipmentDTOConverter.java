@@ -70,9 +70,9 @@ public class ShipmentDTOConverter
 				setCarrier(commerceShipment::getCarrier);
 				setCreateDate(commerceShipment::getCreateDate);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commerceShipment.getUserId()))));

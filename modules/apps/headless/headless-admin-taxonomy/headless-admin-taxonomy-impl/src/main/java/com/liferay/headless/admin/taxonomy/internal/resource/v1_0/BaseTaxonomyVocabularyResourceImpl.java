@@ -345,9 +345,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 				taxonomyVocabulariesPage.getItems()) {
 
 			taxonomyVocabulary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getTaxonomyVocabularyPermissionsPage(
 								taxonomyVocabulary.getId(), null);
@@ -424,9 +424,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 				assetLibraryId, externalReferenceCode);
 
 		getTaxonomyVocabulary.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxonomyVocabularyPermissionsPage(
 							getTaxonomyVocabulary.getId(), null);
@@ -600,9 +600,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 				taxonomyVocabulariesPage.getItems()) {
 
 			taxonomyVocabulary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getTaxonomyVocabularyPermissionsPage(
 								taxonomyVocabulary.getId(), null);
@@ -679,9 +679,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 				siteId, externalReferenceCode);
 
 		getTaxonomyVocabulary.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxonomyVocabularyPermissionsPage(
 							getTaxonomyVocabulary.getId(), null);
@@ -809,9 +809,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 			taxonomyVocabularyId);
 
 		getTaxonomyVocabulary.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxonomyVocabularyPermissionsPage(
 							getTaxonomyVocabulary.getId(), null);
@@ -1134,9 +1134,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 					postTaxonomyVocabulary.getId(), permissions);
 
 			postTaxonomyVocabulary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1343,9 +1343,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 					postTaxonomyVocabulary.getId(), permissions);
 
 			postTaxonomyVocabulary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1474,9 +1474,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 					putTaxonomyVocabulary.getId(), permissions);
 
 			putTaxonomyVocabulary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1643,9 +1643,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 					putTaxonomyVocabulary.getId(), permissions);
 
 			putTaxonomyVocabulary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1794,9 +1794,9 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 					putTaxonomyVocabulary.getId(), permissions);
 
 			putTaxonomyVocabulary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -3039,4 +3039,4 @@ public abstract class BaseTaxonomyVocabularyResourceImpl
 		LogFactoryUtil.getLog(BaseTaxonomyVocabularyResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1087475788
+// LIFERAY-REST-BUILDER-HASH:984773328

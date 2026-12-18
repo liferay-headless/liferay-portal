@@ -346,9 +346,9 @@ public class BatchTestEntityResourceImpl
 							CustomField customField = new CustomField();
 
 							customField.setAttributeType(
-								() -> NestedFieldsSupplier.supply(
+								NestedFieldsSupplier.supplyUnsafeSupplier(
 									"customFields.attributeType",
-									nestedField ->
+									() ->
 										originalCustomField.
 											getAttributeType()));
 							customField.setCustomValue(
@@ -401,14 +401,13 @@ public class BatchTestEntityResourceImpl
 				setId(originalBatchTestEntity.getId());
 				setName(originalBatchTestEntity.getName());
 				setNestedField1(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"nestedField1",
-						nestedField ->
-							originalBatchTestEntity.getNestedField1()));
+						originalBatchTestEntity::getNestedField1));
 				setRelatedCompanyTestEntity(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"relatedCompanyTestEntity",
-						nestedField -> {
+						() -> {
 							Long companyTestEntityId = _relationships.get(
 								originalBatchTestEntity.getId());
 

@@ -139,9 +139,9 @@ public class UserResourceDTOConverter
 				setAdditionalName(user::getMiddleName);
 				setAlternateName(user::getScreenName);
 				setAssetLibraryBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"assetLibraryBriefs",
-						fieldName -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							ListUtil.filter(
 								user.getAllGroups(),
 								group ->
@@ -159,18 +159,18 @@ public class UserResourceDTOConverter
 						return contact.getBirthday();
 					});
 				setCreator(
-					() -> {
-						if (contact == null) {
-							return null;
-						}
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						"creator",
+						() -> {
+							if (contact == null) {
+								return null;
+							}
 
-						return NestedFieldsSupplier.supply(
-							"creator",
-							fieldName -> CreatorUtil.toCreator(
+							return CreatorUtil.toCreator(
 								_portal,
 								_userLocalService.fetchUser(
-									contact.getUserId())));
-					});
+									contact.getUserId()));
+						}));
 				setCustomFields(
 					() -> CustomFieldsUtil.toCustomFields(
 						dtoConverterContext.isAcceptAllLanguages(),
@@ -287,9 +287,9 @@ public class UserResourceDTOConverter
 							dtoConverterContext, organization, user),
 						OrganizationBrief.class));
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> PermissionUtil.toPermissions(
+						() -> PermissionUtil.toPermissions(
 							user.getCompanyId(), user.getGroupId(),
 							user.getUserId(), User.class.getName(),
 							_permissionService, _resourceActionLocalService)));
@@ -332,9 +332,9 @@ public class UserResourceDTOConverter
 						return null;
 					});
 				setTaxonomyCategoryBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"taxonomyCategoryBriefs",
-						nestedFieldNames -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_assetCategoryService.getCategories(
 								User.class.getName(), user.getUserId()),
 							assetCategory ->

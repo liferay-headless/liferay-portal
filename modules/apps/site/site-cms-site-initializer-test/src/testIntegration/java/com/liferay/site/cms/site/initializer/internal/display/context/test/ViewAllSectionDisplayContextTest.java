@@ -115,7 +115,8 @@ public class ViewAllSectionDisplayContextTest
 
 		Assert.assertTrue(
 			additionalAPIURLParameters.contains(
-				",systemProperties.subscribedObjectEntryFolderBrief&"));
+				",embedded.systemProperties.subscribedObjectEntryFolderBrief" +
+					"&"));
 	}
 
 	@Test

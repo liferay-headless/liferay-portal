@@ -66,9 +66,9 @@ public class DiscountDTOConverter
 						commerceDiscount, dtoConverterContext.getLocale()));
 				setCouponCode(commerceDiscount::getCouponCode);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commerceDiscount.getUserId()))));

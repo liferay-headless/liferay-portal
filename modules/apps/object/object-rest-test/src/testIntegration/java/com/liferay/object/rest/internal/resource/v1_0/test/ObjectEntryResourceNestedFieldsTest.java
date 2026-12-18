@@ -288,9 +288,7 @@ public class ObjectEntryResourceNestedFieldsTest
 				_getPermissionsJSONArray(
 					new String[] {ActionKeys.DELETE, ActionKeys.PERMISSIONS},
 					objectDefinition1, role1),
-				_getPermissionsJSONArray(
-					new String[] {ActionKeys.UPDATE, ActionKeys.VIEW},
-					objectDefinition2, role2)
+				null
 			},
 			Type.MANY_TO_MANY);
 
@@ -376,9 +374,7 @@ public class ObjectEntryResourceNestedFieldsTest
 				_getPermissionsJSONArray(
 					new String[] {ActionKeys.UPDATE, ActionKeys.VIEW},
 					objectDefinition2, role2),
-				_getPermissionsJSONArray(
-					new String[] {ActionKeys.DELETE, ActionKeys.PERMISSIONS},
-					objectDefinition1, role1)
+				null
 			},
 			Type.MANY_TO_ONE);
 
@@ -442,9 +438,7 @@ public class ObjectEntryResourceNestedFieldsTest
 				_getPermissionsJSONArray(
 					new String[] {ActionKeys.DELETE, ActionKeys.PERMISSIONS},
 					objectDefinition1, role1),
-				_getPermissionsJSONArray(
-					new String[] {ActionKeys.UPDATE, ActionKeys.VIEW},
-					objectDefinition2, role2)
+				null
 			},
 			Type.ONE_TO_MANY);
 
@@ -669,7 +663,7 @@ public class ObjectEntryResourceNestedFieldsTest
 				_getPermissionsJSONArray(
 					new String[] {ActionKeys.UPDATE, ActionKeys.VIEW},
 					objectDefinition3, role2),
-				userAccountJSONObject.getJSONArray("permissions")
+				null
 			},
 			Type.MANY_TO_MANY);
 
@@ -744,7 +738,7 @@ public class ObjectEntryResourceNestedFieldsTest
 				_getPermissionsJSONArray(
 					new String[] {ActionKeys.DELETE, ActionKeys.PERMISSIONS},
 					objectDefinition1, role1),
-				userAccountJSONObject.getJSONArray("permissions")
+				null
 			},
 			Type.ONE_TO_MANY);
 	}

@@ -76,9 +76,9 @@ public class UtilityPageDTOConverter
 						return Status.APPROVED;
 					});
 				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"thumbnailURLReference",
-						fieldName ->
+						() ->
 							ThumbnailURLReferenceUtil.
 								getFileEntryThumbnailURLReference(
 									layoutUtilityPageEntry.

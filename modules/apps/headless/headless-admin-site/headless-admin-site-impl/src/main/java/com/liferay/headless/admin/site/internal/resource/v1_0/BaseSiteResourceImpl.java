@@ -193,9 +193,9 @@ public abstract class BaseSiteResourceImpl
 		Site getSite = doGetSite(siteExternalReferenceCode);
 
 		getSite.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage = getSitePermissionsPage(
 						getSite.getExternalReferenceCode(), null);
 
@@ -379,9 +379,9 @@ public abstract class BaseSiteResourceImpl
 
 		for (Site site : sitesPage.getItems()) {
 			site.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getSitePermissionsPage(
 								site.getExternalReferenceCode(), null);
@@ -423,9 +423,9 @@ public abstract class BaseSiteResourceImpl
 				postSite.getExternalReferenceCode(), permissions);
 
 			postSite.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -637,9 +637,9 @@ public abstract class BaseSiteResourceImpl
 				putSite.getExternalReferenceCode(), permissions);
 
 			putSite.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1792,4 +1792,4 @@ public abstract class BaseSiteResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1680806123
+// LIFERAY-REST-BUILDER-HASH:-2129076455

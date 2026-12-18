@@ -142,9 +142,9 @@ public class DisplayPageTemplateDTOConverter
 						return Status.APPROVED;
 					});
 				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"thumbnailURLReference",
-						fieldName ->
+						() ->
 							ThumbnailURLReferenceUtil.
 								getFileEntryThumbnailURLReference(
 									layoutPageTemplateEntry.

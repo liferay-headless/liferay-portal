@@ -48,9 +48,9 @@ public class OptionDTOConverter implements DTOConverter<CPOption, Option> {
 			{
 				setActions(dtoConverterContext::getActions);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								cpOption.getUserId()))));

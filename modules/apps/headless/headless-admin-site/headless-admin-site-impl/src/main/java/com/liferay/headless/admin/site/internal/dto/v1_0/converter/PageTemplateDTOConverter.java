@@ -122,9 +122,9 @@ public class PageTemplateDTOConverter
 						layoutPageTemplateEntry.getPlid(),
 						layoutPageTemplateEntry.getGroupId()));
 				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"thumbnailURLReference",
-						fieldName ->
+						() ->
 							ThumbnailURLReferenceUtil.
 								getFileEntryThumbnailURLReference(
 									layoutPageTemplateEntry.
@@ -212,9 +212,9 @@ public class PageTemplateDTOConverter
 						layoutPageTemplateEntry.getPlid(),
 						layoutPageTemplateEntry.getGroupId()));
 				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"thumbnailURLReference",
-						fieldName ->
+						() ->
 							ThumbnailURLReferenceUtil.
 								getFileEntryThumbnailURLReference(
 									layoutPageTemplateEntry.

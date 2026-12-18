@@ -639,9 +639,9 @@ public class NotificationTemplateResourceImpl
 				setObjectDefinitionId(
 					serviceBuilderNotificationTemplate::getObjectDefinitionId);
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> {
+						() -> {
 							_permissionService.checkPermission(
 								contextCompany.getGroupId(), permissionName,
 								serviceBuilderNotificationTemplate.

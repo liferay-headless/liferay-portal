@@ -239,10 +239,9 @@ public class ReportEntryResourceImpl extends BaseReportEntryResourceImpl {
 				setDateModified(exportImportReportEntry::getModifiedDate);
 				setErrorMessage(exportImportReportEntry::getErrorMessage);
 				setErrorStacktrace(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"errorStacktrace",
-						nestedField ->
-							exportImportReportEntry.getErrorStacktrace()));
+						exportImportReportEntry::getErrorStacktrace));
 				setId(exportImportReportEntry::getExportImportReportEntryId);
 				setModelName(
 					() -> _language.get(

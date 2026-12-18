@@ -501,7 +501,10 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 						return NavigationType.values()
 							[siteNavigationMenu.getType() - 1];
 					});
-				setPermissions(() -> _toPermissions(siteNavigationMenu));
+				setPermissions(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						"permissions",
+						() -> _toPermissions(siteNavigationMenu)));
 				setSiteId(siteNavigationMenu::getGroupId);
 			}
 		};
@@ -590,24 +593,19 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 	private Permission[] _toPermissions(SiteNavigationMenu siteNavigationMenu)
 		throws Exception {
 
-		return NestedFieldsSupplier.supply(
-			"permissions",
-			nestedFieldNames -> {
-				_permissionService.checkPermission(
-					siteNavigationMenu.getGroupId(),
-					siteNavigationMenu.getModelClassName(),
-					siteNavigationMenu.getSiteNavigationMenuId());
+		_permissionService.checkPermission(
+			siteNavigationMenu.getGroupId(),
+			siteNavigationMenu.getModelClassName(),
+			siteNavigationMenu.getSiteNavigationMenuId());
 
-				Collection<Permission> permissions =
-					PermissionUtil.getPermissions(
-						siteNavigationMenu.getCompanyId(),
-						_resourceActionLocalService.getResourceActions(
-							siteNavigationMenu.getModelClassName()),
-						siteNavigationMenu.getSiteNavigationMenuId(),
-						siteNavigationMenu.getModelClassName(), null);
+		Collection<Permission> permissions = PermissionUtil.getPermissions(
+			siteNavigationMenu.getCompanyId(),
+			_resourceActionLocalService.getResourceActions(
+				siteNavigationMenu.getModelClassName()),
+			siteNavigationMenu.getSiteNavigationMenuId(),
+			siteNavigationMenu.getModelClassName(), null);
 
-				return permissions.toArray(new Permission[0]);
-			});
+		return permissions.toArray(new Permission[0]);
 	}
 
 	private String _toType(String type) {

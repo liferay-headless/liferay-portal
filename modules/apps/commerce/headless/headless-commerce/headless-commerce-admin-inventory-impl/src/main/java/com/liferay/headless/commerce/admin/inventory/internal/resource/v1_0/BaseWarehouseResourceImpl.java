@@ -193,9 +193,9 @@ public abstract class BaseWarehouseResourceImpl
 			externalReferenceCode);
 
 		getWarehouse.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getWarehousePermissionsPage(getWarehouse.getId(), null);
 
@@ -379,9 +379,9 @@ public abstract class BaseWarehouseResourceImpl
 
 		for (Warehouse warehouse : warehousesPage.getItems()) {
 			warehouse.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getWarehousePermissionsPage(
 								warehouse.getId(), null);
@@ -502,9 +502,9 @@ public abstract class BaseWarehouseResourceImpl
 				postWarehouse.getId(), permissions);
 
 			postWarehouse.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -687,9 +687,9 @@ public abstract class BaseWarehouseResourceImpl
 				putWarehouse.getId(), permissions);
 
 			putWarehouse.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1685,4 +1685,4 @@ public abstract class BaseWarehouseResourceImpl
 		LogFactoryUtil.getLog(BaseWarehouseResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1150056878
+// LIFERAY-REST-BUILDER-HASH:1713255790

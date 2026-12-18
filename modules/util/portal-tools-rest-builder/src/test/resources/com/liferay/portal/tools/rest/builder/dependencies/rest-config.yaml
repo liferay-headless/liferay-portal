@@ -6,6 +6,6 @@ application:
     name: Liferay.Test.REST
 author: Test Author
 clientDir: ../test-client/src/main/java
-compatibilityVersion: 18
+compatibilityVersion: 19
 generateClientJS: true
 javaEEPackage: jakarta

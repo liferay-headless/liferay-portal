@@ -239,9 +239,9 @@ public abstract class BaseShipmentResourceImpl
 		Shipment getShipment = doGetShipment(shipmentId);
 
 		getShipment.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getShipmentPermissionsPage(getShipment.getId(), null);
 
@@ -301,9 +301,9 @@ public abstract class BaseShipmentResourceImpl
 			externalReferenceCode);
 
 		getShipment.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getShipmentPermissionsPage(getShipment.getId(), null);
 
@@ -457,9 +457,9 @@ public abstract class BaseShipmentResourceImpl
 
 		for (Shipment shipment : shipmentsPage.getItems()) {
 			shipment.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getShipmentPermissionsPage(shipment.getId(), null);
 
@@ -640,9 +640,9 @@ public abstract class BaseShipmentResourceImpl
 				postShipment.getId(), permissions);
 
 			postShipment.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1039,9 +1039,9 @@ public abstract class BaseShipmentResourceImpl
 				putShipment.getId(), permissions);
 
 			putShipment.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2111,4 +2111,4 @@ public abstract class BaseShipmentResourceImpl
 		LogFactoryUtil.getLog(BaseShipmentResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1666482706
+// LIFERAY-REST-BUILDER-HASH:-1182661123

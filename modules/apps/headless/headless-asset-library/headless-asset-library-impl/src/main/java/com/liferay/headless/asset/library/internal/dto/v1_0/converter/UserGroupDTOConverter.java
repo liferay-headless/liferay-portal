@@ -50,14 +50,14 @@ public class UserGroupDTOConverter
 				setId(userGroup::getUserGroupId);
 				setName(userGroup::getName);
 				setNumberOfUserAccounts(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"numberOfUserAccounts",
-						nestedField -> _userLocalService.getUserGroupUsersCount(
+						() -> _userLocalService.getUserGroupUsersCount(
 							userGroup.getUserGroupId())));
 				setRoles(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"roles",
-						nestedFieldNames -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_userGroupGroupRoleLocalService.
 								getUserGroupGroupRoles(
 									userGroup.getUserGroupId()),
