@@ -13,13 +13,16 @@ import com.liferay.dispatch.service.base.DispatchTriggerServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -47,6 +50,9 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			DispatchActionKeys.ADD_DISPATCH_TRIGGER);
+
+		_checkDispatchTaskSettingsUnicodeProperties(
+			dispatchTaskSettingsUnicodeProperties, null);
 
 		return dispatchTriggerLocalService.addDispatchTrigger(
 			externalReferenceCode, userId, dispatchTaskExecutorType,
@@ -140,8 +146,47 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 		_dispatchTriggerModelResourcePermission.check(
 			getPermissionChecker(), dispatchTriggerId, ActionKeys.UPDATE);
 
+		DispatchTrigger dispatchTrigger =
+			dispatchTriggerLocalService.getDispatchTrigger(dispatchTriggerId);
+
+		_checkDispatchTaskSettingsUnicodeProperties(
+			dispatchTaskSettingsUnicodeProperties,
+			dispatchTrigger.getDispatchTaskSettingsUnicodeProperties());
+
 		return dispatchTriggerLocalService.updateDispatchTrigger(
 			dispatchTriggerId, dispatchTaskSettingsUnicodeProperties, name);
+	}
+
+	private void _checkDispatchTaskSettingsUnicodeProperties(
+			UnicodeProperties dispatchTaskSettingsUnicodeProperties,
+			UnicodeProperties originalDispatchTaskSettingsUnicodeProperties)
+		throws PortalException {
+
+		String javaOpts = _getJavaOpts(dispatchTaskSettingsUnicodeProperties);
+
+		if (Validator.isNull(javaOpts) ||
+			Objects.equals(
+				javaOpts,
+				_getJavaOpts(originalDispatchTaskSettingsUnicodeProperties))) {
+
+			return;
+		}
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if (!permissionChecker.isOmniadmin()) {
+			throw new PrincipalException.MustBeOmniadmin(permissionChecker);
+		}
+	}
+
+	private String _getJavaOpts(
+		UnicodeProperties dispatchTaskSettingsUnicodeProperties) {
+
+		if (dispatchTaskSettingsUnicodeProperties == null) {
+			return null;
+		}
+
+		return dispatchTaskSettingsUnicodeProperties.getProperty("JAVA_OPTS");
 	}
 
 	@Reference(
