@@ -86,8 +86,8 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 
 	@Override
 	public void deleteImportProcess(Long importProcessId) throws Exception {
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(importProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), importProcessId);
 
 		PermissionUtil.checkImportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
@@ -127,8 +127,8 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 	public ImportProcess getImportProcess(Long importProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(importProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), importProcessId);
 
 		PermissionUtil.checkImportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
@@ -144,8 +144,8 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 	public ProcessProgress getImportProcessProgress(Long importProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(importProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), importProcessId);
 
 		PermissionUtil.checkImportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),

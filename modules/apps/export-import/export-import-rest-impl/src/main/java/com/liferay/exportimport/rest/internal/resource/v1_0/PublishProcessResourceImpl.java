@@ -84,8 +84,8 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 
 	@Override
 	public void deletePublishProcess(Long publishProcessId) throws Exception {
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(publishProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), publishProcessId);
 
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
@@ -120,8 +120,8 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 	public PublishProcess getPublishProcess(Long publishProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(publishProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), publishProcessId);
 
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
@@ -136,8 +136,8 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 	public ProcessProgress getPublishProcessProgress(Long publishProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(publishProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), publishProcessId);
 
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
@@ -186,8 +186,8 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 	public PublishProcess postPublishProcessRelaunch(Long publishProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(publishProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), publishProcessId);
 
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);

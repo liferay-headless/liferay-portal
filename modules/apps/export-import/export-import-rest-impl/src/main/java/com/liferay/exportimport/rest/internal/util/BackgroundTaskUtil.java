@@ -9,12 +9,14 @@ import com.liferay.exportimport.kernel.background.task.BackgroundTaskExecutorNam
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalServiceUtil;
 import com.liferay.portal.background.task.model.BackgroundTask;
+import com.liferay.portal.background.task.service.BackgroundTaskLocalServiceUtil;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatus;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatusRegistryUtil;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.OrderFactoryUtil;
 import com.liferay.portal.kernel.exception.NoSuchBackgroundTaskException;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -125,6 +127,22 @@ public class BackgroundTaskUtil {
 		}
 
 		return ListUtil.sort(backgroundTasks, comparator);
+	}
+
+	public static BackgroundTask getBackgroundTask(
+			long companyId, long backgroundTaskId)
+		throws PortalException {
+
+		BackgroundTask backgroundTask =
+			BackgroundTaskLocalServiceUtil.getBackgroundTask(backgroundTaskId);
+
+		if (backgroundTask.getCompanyId() != companyId) {
+			throw new NoSuchBackgroundTaskException(
+				"No background task exists with the primary key " +
+					backgroundTaskId);
+		}
+
+		return backgroundTask;
 	}
 
 	public static String getErrorMessage(

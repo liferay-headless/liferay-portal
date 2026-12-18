@@ -82,8 +82,8 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 
 	@Override
 	public void deleteExportProcess(Long exportProcessId) throws Exception {
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), exportProcessId);
 
 		PermissionUtil.checkExportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
@@ -119,8 +119,8 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 	public ExportProcess getExportProcess(Long exportProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), exportProcessId);
 
 		PermissionUtil.checkExportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
@@ -136,8 +136,8 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 	public Response getExportProcessContent(Long exportProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), exportProcessId);
 
 		PermissionUtil.checkExportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
@@ -168,8 +168,8 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 	public ProcessProgress getExportProcessProgress(Long exportProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), exportProcessId);
 
 		PermissionUtil.checkExportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
@@ -257,8 +257,8 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 	public ExportProcess postExportProcessRelaunch(Long exportProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), exportProcessId);
 
 		PermissionUtil.checkExportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),

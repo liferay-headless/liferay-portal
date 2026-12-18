@@ -10,6 +10,7 @@ import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfi
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
 import com.liferay.exportimport.report.constants.ExportImportReportEntryConstants;
+import com.liferay.exportimport.report.exception.NoSuchExportImportReportEntryException;
 import com.liferay.exportimport.report.model.ExportImportReportEntry;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
 import com.liferay.exportimport.rest.dto.v1_0.Origin;
@@ -22,7 +23,6 @@ import com.liferay.exportimport.rest.internal.util.PermissionUtil;
 import com.liferay.exportimport.rest.resource.v1_0.ReportEntryResource;
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.background.task.model.BackgroundTask;
-import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.Field;
@@ -73,8 +73,8 @@ public class ReportEntryResourceImpl extends BaseReportEntryResourceImpl {
 			Pagination pagination, Sort[] sorts)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(importProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), importProcessId);
 
 		PermissionUtil.checkImportPermission(
 			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
@@ -93,8 +93,8 @@ public class ReportEntryResourceImpl extends BaseReportEntryResourceImpl {
 			Pagination pagination, Sort[] sorts)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(publishProcessId);
+		BackgroundTask backgroundTask = BackgroundTaskUtil.getBackgroundTask(
+			contextCompany.getCompanyId(), publishProcessId);
 
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_PUBLISH_TASK_EXECUTOR);
@@ -111,6 +111,14 @@ public class ReportEntryResourceImpl extends BaseReportEntryResourceImpl {
 		ExportImportReportEntry exportImportReportEntry =
 			_exportImportReportEntryLocalService.getExportImportReportEntry(
 				reportEntryId);
+
+		if (exportImportReportEntry.getCompanyId() !=
+				contextCompany.getCompanyId()) {
+
+			throw new NoSuchExportImportReportEntryException(
+				"No export import report entry exists with the primary key " +
+					reportEntryId);
+		}
 
 		ExportImportConfiguration exportImportConfiguration =
 			_exportImportConfigurationLocalService.getExportImportConfiguration(
@@ -295,9 +303,6 @@ public class ReportEntryResourceImpl extends BaseReportEntryResourceImpl {
 
 	private static final EntityModel _entityModel =
 		new ReportEntryEntityModel();
-
-	@Reference
-	private BackgroundTaskLocalService _backgroundTaskLocalService;
 
 	@Reference
 	private ExportImportConfigurationLocalService
