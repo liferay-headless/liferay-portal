@@ -92,13 +92,15 @@ public class StagingServiceTest {
 	@Test
 	@TestInfo("LPD-120085")
 	public void testPublishLayouts() throws Exception {
-		_testPublishLayoutsToAnotherGroupChecksTargetGroup();
 		_testPublishLayoutsToAnotherGroup();
+		_testPublishLayoutsToAnotherGroupChecksTargetGroup();
+		_testPublishLayoutsWithRemoteTypeChecksTargetGroup();
 	}
 
 	@Test
 	@TestInfo("LPD-120085")
 	public void testPublishPortlet() throws Exception {
+		_testPublishPortletFromAnotherGroupChecksSourceGroup();
 		_testPublishPortletToAnotherGroupChecksTargetGroup();
 	}
 
@@ -220,39 +222,103 @@ public class StagingServiceTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
-			ExportImportConfiguration exportImportConfiguration =
+			long backgroundTaskId = StagingUtil.publishLayouts(
+				_user.getUserId(),
 				ExportImportConfigurationFactory.
 					buildDefaultLocalPublishingExportImportConfiguration(
 						_user, _group.getGroupId(), _targetGroup.getGroupId(),
-						false);
-
-			long backgroundTaskId = StagingUtil.publishLayouts(
-				_user.getUserId(), exportImportConfiguration);
+						false));
 
 			Assert.assertTrue(backgroundTaskId > 0);
 		}
+
+		UserGroupRoleLocalServiceUtil.deleteUserGroupRoles(
+			_user.getUserId(), _targetGroup.getGroupId(),
+			new long[] {role.getRoleId()});
 	}
 
 	private void _testPublishLayoutsToAnotherGroupChecksTargetGroup()
 		throws Exception {
 
+		Group targetGroup = GroupTestUtil.addGroup();
+
+		Layout targetLayout = LayoutTestUtil.addTypePortletLayout(targetGroup);
+
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
-
-			ExportImportConfiguration exportImportConfiguration =
-				ExportImportConfigurationFactory.
-					buildDefaultLocalPublishingExportImportConfiguration(
-						_user, _group.getGroupId(), _targetGroup.getGroupId(),
-						false);
 
 			Assert.assertThrows(
 				PrincipalException.class,
 				() -> StagingUtil.publishLayouts(
-					_user.getUserId(), exportImportConfiguration));
+					_user.getUserId(),
+					ExportImportConfigurationFactory.
+						buildDefaultLocalPublishingExportImportConfiguration(
+							_user, _group.getGroupId(),
+							targetGroup.getGroupId(), false)));
 		}
 
 		Assert.assertNotNull(
-			LayoutLocalServiceUtil.fetchLayout(_targetLayout.getPlid()));
+			LayoutLocalServiceUtil.fetchLayout(targetLayout.getPlid()));
+	}
+
+	private void _testPublishLayoutsWithRemoteTypeChecksTargetGroup()
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			Map<String, Serializable> settingsMap =
+				ExportImportConfigurationSettingsMapFactoryUtil.
+					buildPublishLayoutLocalSettingsMap(
+						_user, _group.getGroupId(), _targetGroup.getGroupId(),
+						false, new long[0], new HashMap<>());
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> StagingUtil.publishLayouts(
+					_user.getUserId(),
+					ExportImportConfigurationLocalServiceUtil.
+						addExportImportConfiguration(
+							_user.getUserId(), _group.getGroupId(),
+							RandomTestUtil.randomString(),
+							RandomTestUtil.randomString(),
+							ExportImportConfigurationConstants.
+								TYPE_PUBLISH_LAYOUT_REMOTE,
+							settingsMap,
+							ServiceContextTestUtil.getServiceContext(
+								_group.getGroupId(), _user.getUserId()))));
+		}
+	}
+
+	private void _testPublishPortletFromAnotherGroupChecksSourceGroup()
+		throws Exception {
+
+		Group sourceGroup = GroupTestUtil.addGroup();
+
+		Layout sourceLayout = LayoutTestUtil.addTypePortletLayout(sourceGroup);
+
+		Role role = RoleLocalServiceUtil.getRole(
+			_targetGroup.getCompanyId(), RoleConstants.SITE_ADMINISTRATOR);
+
+		UserGroupRoleLocalServiceUtil.addUserGroupRoles(
+			new long[] {_user.getUserId()}, _targetGroup.getGroupId(),
+			role.getRoleId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> StagingUtil.publishPortlet(
+					_user.getUserId(), sourceGroup.getGroupId(),
+					_targetGroup.getGroupId(), sourceLayout.getPlid(),
+					_targetLayout.getPlid(), DLPortletKeys.DOCUMENT_LIBRARY,
+					new HashMap<>()));
+		}
+
+		UserGroupRoleLocalServiceUtil.deleteUserGroupRoles(
+			_user.getUserId(), _targetGroup.getGroupId(),
+			new long[] {role.getRoleId()});
 	}
 
 	private void _testPublishPortletToAnotherGroupChecksTargetGroup()
