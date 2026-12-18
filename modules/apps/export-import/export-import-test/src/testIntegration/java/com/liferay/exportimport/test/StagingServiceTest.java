@@ -324,6 +324,27 @@ public class StagingServiceTest {
 	private void _testPublishPortletToAnotherGroupChecksTargetGroup()
 		throws Exception {
 
+		Role role = RoleLocalServiceUtil.getRole(
+			_targetGroup.getCompanyId(), RoleConstants.SITE_ADMINISTRATOR);
+
+		UserGroupRoleLocalServiceUtil.addUserGroupRoles(
+			new long[] {_user.getUserId()}, _targetGroup.getGroupId(),
+			role.getRoleId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			StagingUtil.publishPortlet(
+				_user.getUserId(), _group.getGroupId(),
+				_targetGroup.getGroupId(), _layout.getPlid(),
+				_targetLayout.getPlid(), DLPortletKeys.DOCUMENT_LIBRARY,
+				new HashMap<>());
+		}
+
+		UserGroupRoleLocalServiceUtil.deleteUserGroupRoles(
+			_user.getUserId(), _targetGroup.getGroupId(),
+			new long[] {role.getRoleId()});
+
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
