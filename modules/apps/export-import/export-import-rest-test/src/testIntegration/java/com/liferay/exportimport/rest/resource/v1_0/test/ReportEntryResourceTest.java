@@ -7,6 +7,7 @@ package com.liferay.exportimport.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.counter.kernel.service.CounterLocalService;
+import com.liferay.exportimport.constants.ExportImportPortletKeys;
 import com.liferay.exportimport.kernel.background.task.BackgroundTaskExecutorNames;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
@@ -19,14 +20,29 @@ import com.liferay.exportimport.rest.client.dto.v1_0.Type;
 import com.liferay.exportimport.rest.client.pagination.Page;
 import com.liferay.exportimport.rest.client.pagination.Pagination;
 import com.liferay.exportimport.rest.client.resource.v1_0.ReportEntryResource;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -100,6 +116,15 @@ public class ReportEntryResourceTest extends BaseReportEntryResourceTestCase {
 		super.testGetPublishProcessReportEntriesPage();
 
 		_testGetPublishProcessReportEntriesPageWithImportProcess();
+	}
+
+	@Override
+	@Test
+	@TestInfo("LPD-121048")
+	public void testGetReportEntry() throws Exception {
+		super.testGetReportEntry();
+
+		_testGetReportEntryWithOtherCompanyGroup();
 	}
 
 	@Override
@@ -449,8 +474,78 @@ public class ReportEntryResourceTest extends BaseReportEntryResourceTestCase {
 				Pagination.of(1, 10), null));
 	}
 
+	private void _testGetReportEntryWithOtherCompanyGroup() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+
+		ExportImportReportEntry exportImportReportEntry = null;
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_company.getCompanyId())) {
+
+			Group companyGroup = _groupLocalService.getCompanyGroup(
+				_company.getCompanyId());
+			User user = UserTestUtil.getAdminUser(_company.getCompanyId());
+
+			ExportImportConfiguration exportImportConfiguration =
+				_exportImportConfigurationLocalService.
+					addExportImportConfiguration(
+						user.getUserId(), companyGroup.getGroupId(),
+						RandomTestUtil.randomString(), StringPool.BLANK,
+						ExportImportConfigurationConstants.TYPE_IMPORT_LAYOUT,
+						Collections.emptyMap(), new ServiceContext());
+
+			ReportEntry reportEntry = randomReportEntry();
+
+			exportImportReportEntry =
+				_exportImportReportEntryLocalService.addExportImportReportEntry(
+					companyGroup.getGroupId(), _company.getCompanyId(),
+					reportEntry.getClassExternalReferenceCode(),
+					reportEntry.getClassNameId(), reportEntry.getClassPK(),
+					exportImportConfiguration.getExportImportConfigurationId(),
+					ExportImportReportEntryConstants.TYPE_ERROR,
+					reportEntry.getErrorMessage(),
+					reportEntry.getErrorStacktrace(),
+					reportEntry.getModelName());
+		}
+
+		_exportImportReportEntries.add(exportImportReportEntry);
+
+		String password = RandomTestUtil.randomString();
+
+		_user = UserTestUtil.addUser(testCompany, password);
+
+		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_userLocalService.addRoleUser(_role.getRoleId(), _user.getUserId());
+
+		RoleTestUtil.addResourcePermission(
+			_role, ExportImportPortletKeys.IMPORT,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()),
+			ActionKeys.ACCESS_IN_CONTROL_PANEL);
+
+		ReportEntryResource reportEntryResource = ReportEntryResource.builder(
+		).authentication(
+			_user.getEmailAddress(), password
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
+
+		assertHttpResponseStatusCode(
+			404,
+			reportEntryResource.getReportEntryHttpResponse(
+				exportImportReportEntry.getExportImportReportEntryId()));
+	}
+
 	@Inject
 	private BackgroundTaskLocalService _backgroundTaskLocalService;
+
+	@DeleteAfterTestRun
+	private Company _company;
 
 	@Inject
 	private CounterLocalService _counterLocalService;
@@ -467,6 +562,9 @@ public class ReportEntryResourceTest extends BaseReportEntryResourceTestCase {
 	private ExportImportReportEntryLocalService
 		_exportImportReportEntryLocalService;
 
+	@Inject
+	private GroupLocalService _groupLocalService;
+
 	@DeleteAfterTestRun
 	private BackgroundTask _importBackgroundTask;
 
@@ -478,5 +576,14 @@ public class ReportEntryResourceTest extends BaseReportEntryResourceTestCase {
 
 	@DeleteAfterTestRun
 	private ExportImportConfiguration _publishExportImportConfiguration;
+
+	@DeleteAfterTestRun
+	private Role _role;
+
+	@DeleteAfterTestRun
+	private User _user;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }

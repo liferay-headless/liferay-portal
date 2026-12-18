@@ -7,6 +7,7 @@ package com.liferay.exportimport.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.blogs.constants.BlogsPortletKeys;
+import com.liferay.exportimport.constants.ExportImportPortletKeys;
 import com.liferay.exportimport.kernel.background.task.BackgroundTaskExecutorNames;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.lar.ExportImportGroup;
@@ -59,21 +60,29 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -163,11 +172,13 @@ public class ExportProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-121048")
 	public void testGetExportProcess() throws Exception {
 		super.testGetExportProcess();
 
 		_testGetExportProcessErrorMessageWhenStatusIsSuccessful();
 		_testGetExportProcessErrorMessageWhenStatusMessageIsNotJSON();
+		_testGetExportProcessWithOtherCompanyGroup();
 	}
 
 	@Override
@@ -971,6 +982,67 @@ public class ExportProcessResourceTest
 		Assert.assertFalse(errorMessage, errorMessage.contains(".java:"));
 		Assert.assertFalse(errorMessage, errorMessage.contains("\tat "));
 		Assert.assertFalse(errorMessage, errorMessage.contains("java.lang."));
+	}
+
+	private void _testGetExportProcessWithOtherCompanyGroup() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+
+		BackgroundTask backgroundTask = null;
+
+		try (LogCapture logCapture1 = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.exportimport.internal.staging.StagingImpl",
+				LoggerTestUtil.WARN);
+			LogCapture logCapture2 = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.background.task.internal.messaging." +
+					"BackgroundTaskMessageListener",
+				LoggerTestUtil.WARN);
+			SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_company.getCompanyId())) {
+
+			Group companyGroup = _stagingGroupHelper.fetchCompanyGroup(
+				_company.getCompanyId());
+			User user = UserTestUtil.getAdminUser(_company.getCompanyId());
+
+			backgroundTask = _backgroundTaskLocalService.addBackgroundTask(
+				user.getUserId(), companyGroup.getGroupId(),
+				RandomTestUtil.randomString(),
+				BackgroundTaskExecutorNames.
+					LAYOUT_EXPORT_BACKGROUND_TASK_EXECUTOR,
+				HashMapBuilder.<String, Serializable>put(
+					"exportImportConfigurationId", RandomTestUtil.randomLong()
+				).build(),
+				null);
+		}
+
+		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_userLocalService.addRoleUser(_role.getRoleId(), _user.getUserId());
+
+		RoleTestUtil.addResourcePermission(
+			_role, ExportImportPortletKeys.EXPORT,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()),
+			ActionKeys.ACCESS_IN_CONTROL_PANEL);
+
+		long exportProcessId = backgroundTask.getBackgroundTaskId();
+
+		assertHttpResponseStatusCode(
+			404,
+			_exportProcessResource.deleteExportProcessHttpResponse(
+				exportProcessId));
+		assertHttpResponseStatusCode(
+			404,
+			_exportProcessResource.getExportProcessHttpResponse(
+				exportProcessId));
+		assertHttpResponseStatusCode(
+			404,
+			_exportProcessResource.getExportProcessProgressHttpResponse(
+				exportProcessId));
+		assertHttpResponseStatusCode(
+			404,
+			_exportProcessResource.postExportProcessRelaunchHttpResponse(
+				exportProcessId));
 	}
 
 	@TestInfo("LPD-117648")
@@ -1924,6 +1996,9 @@ public class ExportProcessResourceTest
 	@Inject
 	private BackgroundTaskLocalService _backgroundTaskLocalService;
 
+	@DeleteAfterTestRun
+	private Company _company;
+
 	@Inject
 	private ExportImportConfigurationLocalService
 		_exportImportConfigurationLocalService;
@@ -1948,6 +2023,9 @@ public class ExportProcessResourceTest
 	@Inject
 	private ObjectDefinitionSettingLocalService
 		_objectDefinitionSettingLocalService;
+
+	@DeleteAfterTestRun
+	private Role _role;
 
 	@Inject
 	private StagingGroupHelper _stagingGroupHelper;

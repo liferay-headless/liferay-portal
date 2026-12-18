@@ -73,9 +73,10 @@ public class ExportImportServiceTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-78893", "LPD-118092"})
+	@TestInfo({"LPD-78893", "LPD-118092", "LPD-121048"})
 	public void testExportLayoutsAsFileInBackground() throws Exception {
 		_testExportLayoutsAsFileInBackgroundWithControlPanelPermission();
+		_testExportLayoutsAsFileInBackgroundWithOtherCompanyGroup();
 		_testExportLayoutsAsFileInBackgroundWithOtherGroupConfiguration();
 		_testExportLayoutsAsFileInBackgroundWithoutPermission();
 	}
@@ -115,39 +116,10 @@ public class ExportImportServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-118092")
+	@TestInfo({"LPD-118092", "LPD-121048"})
 	public void testImportLayoutsInBackground() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-		Group otherGroup = GroupTestUtil.addGroup();
-
-		ExportImportConfiguration exportImportConfiguration =
-			_copyExportImportConfiguration(
-				_addExportImportConfiguration(
-					otherGroup,
-					ExportImportConfigurationSettingsMapFactoryUtil.
-						buildImportLayoutSettingsMap(
-							TestPropsValues.getUser(), otherGroup.getGroupId(),
-							false, new long[0], new HashMap<>()),
-					ExportImportConfigurationConstants.TYPE_IMPORT_LAYOUT),
-				ExportImportConfigurationSettingsMapFactoryUtil.
-					buildImportLayoutSettingsMap(
-						TestPropsValues.getUser(), group.getGroupId(), false,
-						new long[0], new HashMap<>()));
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				UserTestUtil.addGroupAdminUser(group))) {
-
-			Assert.assertThrows(
-				PrincipalException.class,
-				() -> ExportImportServiceUtil.importLayoutsInBackground(
-					exportImportConfiguration,
-					FileUtil.createTempFile(new byte[0])));
-			Assert.assertThrows(
-				PrincipalException.class,
-				() -> ExportImportServiceUtil.importLayoutsInBackground(
-					exportImportConfiguration,
-					new UnsyncByteArrayInputStream(new byte[0])));
-		}
+		_testImportLayoutsInBackgroundWithOtherCompanyGroup();
+		_testImportLayoutsInBackgroundWithOtherGroupConfiguration();
 	}
 
 	@Test
@@ -286,6 +258,34 @@ public class ExportImportServiceTest {
 		}
 	}
 
+	private void _testExportLayoutsAsFileInBackgroundWithOtherCompanyGroup()
+		throws Exception {
+
+		Company company = CompanyTestUtil.addCompany();
+
+		Group companyGroup = GroupLocalServiceUtil.getCompanyGroup(
+			company.getCompanyId());
+
+		ExportImportConfiguration exportImportConfiguration =
+			_addExportImportConfiguration(
+				_group,
+				ExportImportConfigurationSettingsMapFactoryUtil.
+					buildExportLayoutSettingsMap(
+						TestPropsValues.getUser(), companyGroup.getGroupId(),
+						false, new long[0], new HashMap<>()),
+				ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_addUserWithControlPanelPermission(
+					PortletKeys.COMPANY_EXPORT))) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.exportLayoutsAsFileInBackground(
+					exportImportConfiguration));
+		}
+	}
+
 	private void _testExportLayoutsAsFileInBackgroundWithOtherGroupConfiguration()
 		throws Exception {
 
@@ -331,6 +331,76 @@ public class ExportImportServiceTest {
 				PrincipalException.class,
 				() -> ExportImportServiceUtil.exportLayoutsAsFileInBackground(
 					exportImportConfiguration));
+		}
+	}
+
+	private void _testImportLayoutsInBackgroundWithOtherCompanyGroup()
+		throws Exception {
+
+		Company company = CompanyTestUtil.addCompany();
+
+		Group companyGroup = GroupLocalServiceUtil.getCompanyGroup(
+			company.getCompanyId());
+
+		ExportImportConfiguration exportImportConfiguration =
+			_addExportImportConfiguration(
+				_group,
+				ExportImportConfigurationSettingsMapFactoryUtil.
+					buildImportLayoutSettingsMap(
+						TestPropsValues.getUser(), companyGroup.getGroupId(),
+						false, new long[0], new HashMap<>()),
+				ExportImportConfigurationConstants.TYPE_IMPORT_LAYOUT);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_addUserWithControlPanelPermission(
+					PortletKeys.COMPANY_IMPORT))) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.importLayoutsInBackground(
+					exportImportConfiguration,
+					FileUtil.createTempFile(new byte[0])));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.importLayoutsInBackground(
+					exportImportConfiguration,
+					new UnsyncByteArrayInputStream(new byte[0])));
+		}
+	}
+
+	private void _testImportLayoutsInBackgroundWithOtherGroupConfiguration()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+		Group otherGroup = GroupTestUtil.addGroup();
+
+		ExportImportConfiguration exportImportConfiguration =
+			_copyExportImportConfiguration(
+				_addExportImportConfiguration(
+					otherGroup,
+					ExportImportConfigurationSettingsMapFactoryUtil.
+						buildImportLayoutSettingsMap(
+							TestPropsValues.getUser(), otherGroup.getGroupId(),
+							false, new long[0], new HashMap<>()),
+					ExportImportConfigurationConstants.TYPE_IMPORT_LAYOUT),
+				ExportImportConfigurationSettingsMapFactoryUtil.
+					buildImportLayoutSettingsMap(
+						TestPropsValues.getUser(), group.getGroupId(), false,
+						new long[0], new HashMap<>()));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupAdminUser(group))) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.importLayoutsInBackground(
+					exportImportConfiguration,
+					FileUtil.createTempFile(new byte[0])));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.importLayoutsInBackground(
+					exportImportConfiguration,
+					new UnsyncByteArrayInputStream(new byte[0])));
 		}
 	}
 
