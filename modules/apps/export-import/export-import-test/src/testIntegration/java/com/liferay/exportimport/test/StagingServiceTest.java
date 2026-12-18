@@ -293,16 +293,16 @@ public class StagingServiceTest {
 	private void _testPublishPortletFromAnotherGroupChecksSourceGroup()
 		throws Exception {
 
-		Group sourceGroup = GroupTestUtil.addGroup();
-
-		Layout sourceLayout = LayoutTestUtil.addTypePortletLayout(sourceGroup);
-
 		Role role = RoleLocalServiceUtil.getRole(
 			_targetGroup.getCompanyId(), RoleConstants.SITE_ADMINISTRATOR);
 
 		UserGroupRoleLocalServiceUtil.addUserGroupRoles(
 			new long[] {_user.getUserId()}, _targetGroup.getGroupId(),
 			role.getRoleId());
+
+		Group sourceGroup = GroupTestUtil.addGroup();
+
+		Layout sourceLayout = LayoutTestUtil.addTypePortletLayout(sourceGroup);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
