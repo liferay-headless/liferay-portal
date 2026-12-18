@@ -621,4 +621,4 @@ public interface ProductTaxConfigurationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:4326357
+// LIFERAY-REST-BUILDER-HASH:-142870413

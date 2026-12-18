@@ -1801,4 +1801,4 @@ public interface CartCommentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:306294082
+// LIFERAY-REST-BUILDER-HASH:-1424628588

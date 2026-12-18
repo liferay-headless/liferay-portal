@@ -300,4 +300,4 @@ public interface AssigneeMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:542585450
+// LIFERAY-REST-BUILDER-HASH:1757058275

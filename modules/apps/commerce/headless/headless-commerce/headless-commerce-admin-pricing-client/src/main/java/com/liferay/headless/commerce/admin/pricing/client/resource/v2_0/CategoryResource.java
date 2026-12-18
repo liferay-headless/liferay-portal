@@ -394,4 +394,4 @@ public interface CategoryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1344331170
+// LIFERAY-REST-BUILDER-HASH:-997773862

@@ -263,6 +263,8 @@ public interface EventMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -270,8 +272,6 @@ public interface EventMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (interval != null) {
 				httpInvoker.parameter("interval", String.valueOf(interval));
@@ -404,6 +404,8 @@ public interface EventMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -411,8 +413,6 @@ public interface EventMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (interval != null) {
 				httpInvoker.parameter("interval", String.valueOf(interval));
@@ -467,4 +467,4 @@ public interface EventMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-216167269
+// LIFERAY-REST-BUILDER-HASH:-131121261

@@ -2820,4 +2820,4 @@ public interface WorkflowTaskResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1191714974
+// LIFERAY-REST-BUILDER-HASH:-710427849

@@ -1550,4 +1550,4 @@ public interface OptionCategoryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1576896819
+// LIFERAY-REST-BUILDER-HASH:932230060

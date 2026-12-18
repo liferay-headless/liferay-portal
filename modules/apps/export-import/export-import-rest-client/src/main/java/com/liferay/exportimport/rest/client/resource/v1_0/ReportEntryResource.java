@@ -848,4 +848,4 @@ public interface ReportEntryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:432230163
+// LIFERAY-REST-BUILDER-HASH:1101655736

@@ -1493,4 +1493,4 @@ public interface ObjectLayoutResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-113010250
+// LIFERAY-REST-BUILDER-HASH:719058443

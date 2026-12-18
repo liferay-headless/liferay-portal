@@ -510,4 +510,4 @@ public interface InvitedMemberResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-771459431
+// LIFERAY-REST-BUILDER-HASH:1133513150

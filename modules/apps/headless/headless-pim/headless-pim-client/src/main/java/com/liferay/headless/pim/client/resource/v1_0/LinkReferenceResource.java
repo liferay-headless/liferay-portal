@@ -305,4 +305,4 @@ public interface LinkReferenceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1518253559
+// LIFERAY-REST-BUILDER-HASH:-2089138632

@@ -1647,4 +1647,4 @@ public interface ObjectValidationRuleResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1919984683
+// LIFERAY-REST-BUILDER-HASH:848861235

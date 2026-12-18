@@ -1317,4 +1317,4 @@ public interface PortalInstanceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1113522767
+// LIFERAY-REST-BUILDER-HASH:-1875553774

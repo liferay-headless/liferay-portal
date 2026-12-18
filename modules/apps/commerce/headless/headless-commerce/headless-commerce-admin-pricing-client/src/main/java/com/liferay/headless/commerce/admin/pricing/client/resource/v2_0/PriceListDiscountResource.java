@@ -1001,4 +1001,4 @@ public interface PriceListDiscountResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1171528322
+// LIFERAY-REST-BUILDER-HASH:-478570897

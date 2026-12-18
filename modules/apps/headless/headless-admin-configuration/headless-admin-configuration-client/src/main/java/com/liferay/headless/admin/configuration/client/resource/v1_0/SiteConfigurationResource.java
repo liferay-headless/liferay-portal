@@ -917,4 +917,4 @@ public interface SiteConfigurationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:400053415
+// LIFERAY-REST-BUILDER-HASH:258532965

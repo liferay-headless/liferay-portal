@@ -2166,4 +2166,4 @@ public interface PageTemplateSetResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-765081356
+// LIFERAY-REST-BUILDER-HASH:354385539

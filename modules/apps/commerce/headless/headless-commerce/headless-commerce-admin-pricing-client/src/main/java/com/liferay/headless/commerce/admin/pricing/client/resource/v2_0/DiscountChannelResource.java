@@ -1010,4 +1010,4 @@ public interface DiscountChannelResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-660398507
+// LIFERAY-REST-BUILDER-HASH:-1887784448

@@ -529,4 +529,4 @@ public interface SegmentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:699490600
+// LIFERAY-REST-BUILDER-HASH:-1948581196

@@ -297,4 +297,4 @@ public interface AssetUsageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-913934321
+// LIFERAY-REST-BUILDER-HASH:292541730

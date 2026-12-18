@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.URLCodec;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -52,10 +51,9 @@ public class SiteScopeResourceTest extends BaseSiteScopeResourceTestCase {
 		_testGetPlanInternalClassNameKeySiteScopesPageNotFound(
 			true, internalClassNameKey);
 
-		internalClassNameKey = URLCodec.encodeURL(
-			TaskItemUtil.getInternalClassNameKey(
-				"com.liferay.object.rest.dto.v1_0.ObjectEntry",
-				RandomTestUtil.randomString()));
+		internalClassNameKey = TaskItemUtil.getInternalClassNameKey(
+			"com.liferay.object.rest.dto.v1_0.ObjectEntry",
+			RandomTestUtil.randomString());
 
 		_testGetPlanInternalClassNameKeySiteScopesPageNotFound(
 			null, internalClassNameKey);
@@ -146,10 +144,9 @@ public class SiteScopeResourceTest extends BaseSiteScopeResourceTestCase {
 	}
 
 	private String _getInternalClassNameKey(ObjectDefinition objectDefinition) {
-		return URLCodec.encodeURL(
-			TaskItemUtil.getInternalClassNameKey(
-				"com.liferay.object.rest.dto.v1_0.ObjectEntry",
-				objectDefinition.getName()));
+		return TaskItemUtil.getInternalClassNameKey(
+			"com.liferay.object.rest.dto.v1_0.ObjectEntry",
+			objectDefinition.getName());
 	}
 
 	private SiteScope _getSiteScope(String name, Page<SiteScope> page) {

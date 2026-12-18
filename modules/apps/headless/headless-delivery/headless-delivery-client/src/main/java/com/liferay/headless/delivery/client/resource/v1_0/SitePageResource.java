@@ -326,7 +326,7 @@ public interface SitePageResource {
 						"/o/headless-delivery/v1.0/sites/{siteId}/site-pages/{friendlyUrlPath}");
 
 			httpInvoker.path("siteId", siteId);
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
 				httpInvoker.userNameAndPassword(
@@ -437,7 +437,7 @@ public interface SitePageResource {
 						"/o/headless-delivery/v1.0/sites/{siteId}/site-pages/{friendlyUrlPath}/experiences/{experienceKey}");
 
 			httpInvoker.path("siteId", siteId);
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 			httpInvoker.path("experienceKey", experienceKey);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
@@ -549,7 +549,7 @@ public interface SitePageResource {
 						"/o/headless-delivery/v1.0/sites/{siteId}/site-pages/{friendlyUrlPath}/experiences/{experienceKey}/rendered-page");
 
 			httpInvoker.path("siteId", siteId);
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 			httpInvoker.path("experienceKey", experienceKey);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
@@ -660,7 +660,7 @@ public interface SitePageResource {
 						"/o/headless-delivery/v1.0/sites/{siteId}/site-pages/{friendlyUrlPath}/rendered-page");
 
 			httpInvoker.path("siteId", siteId);
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
 				httpInvoker.userNameAndPassword(
@@ -771,7 +771,7 @@ public interface SitePageResource {
 						"/o/headless-delivery/v1.0/sites/{siteId}/site-pages/{friendlyUrlPath}/experiences");
 
 			httpInvoker.path("siteId", siteId);
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
 				httpInvoker.userNameAndPassword(
@@ -1269,4 +1269,4 @@ public interface SitePageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1429489892
+// LIFERAY-REST-BUILDER-HASH:520991524

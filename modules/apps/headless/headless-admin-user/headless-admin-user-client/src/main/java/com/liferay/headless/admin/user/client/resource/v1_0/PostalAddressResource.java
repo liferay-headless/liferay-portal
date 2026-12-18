@@ -2646,4 +2646,4 @@ public interface PostalAddressResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1233609938
+// LIFERAY-REST-BUILDER-HASH:-870623395

@@ -3235,4 +3235,4 @@ public interface ERCScopedTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:531976126
+// LIFERAY-REST-BUILDER-HASH:-222365731

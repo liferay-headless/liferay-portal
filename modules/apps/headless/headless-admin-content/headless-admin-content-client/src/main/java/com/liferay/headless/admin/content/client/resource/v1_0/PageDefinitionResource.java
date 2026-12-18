@@ -268,4 +268,4 @@ public interface PageDefinitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:398804173
+// LIFERAY-REST-BUILDER-HASH:1284321168

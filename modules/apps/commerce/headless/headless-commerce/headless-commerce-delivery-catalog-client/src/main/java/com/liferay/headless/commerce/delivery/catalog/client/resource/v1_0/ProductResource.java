@@ -394,7 +394,7 @@ public interface ProductResource {
 						"/o/headless-commerce-delivery-catalog/v1.0/channels/{channelId}/products/by-friendly-url-path/{friendlyUrlPath}");
 
 			httpInvoker.path("channelId", channelId);
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
 				httpInvoker.userNameAndPassword(
@@ -551,4 +551,4 @@ public interface ProductResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1325434812
+// LIFERAY-REST-BUILDER-HASH:-362984741

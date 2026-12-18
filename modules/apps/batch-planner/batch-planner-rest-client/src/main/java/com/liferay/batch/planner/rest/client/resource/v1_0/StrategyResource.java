@@ -279,4 +279,4 @@ public interface StrategyResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1861921663
+// LIFERAY-REST-BUILDER-HASH:-709485860

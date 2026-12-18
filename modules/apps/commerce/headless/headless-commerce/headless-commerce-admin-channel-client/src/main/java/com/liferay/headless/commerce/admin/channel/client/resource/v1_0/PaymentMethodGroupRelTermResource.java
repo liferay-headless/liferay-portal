@@ -664,4 +664,4 @@ public interface PaymentMethodGroupRelTermResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1613265550
+// LIFERAY-REST-BUILDER-HASH:-1920927627

@@ -1527,4 +1527,4 @@ public abstract class BaseAccountLifecycleStageTransitionResourceTestCase {
 			_accountLifecycleStageTransitionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2001991857
+// LIFERAY-REST-BUILDER-HASH:2010875619

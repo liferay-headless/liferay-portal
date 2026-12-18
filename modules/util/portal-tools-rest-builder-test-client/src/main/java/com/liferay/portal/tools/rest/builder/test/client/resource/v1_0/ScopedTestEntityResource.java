@@ -2109,4 +2109,4 @@ public interface ScopedTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-417930447
+// LIFERAY-REST-BUILDER-HASH:-1132760771

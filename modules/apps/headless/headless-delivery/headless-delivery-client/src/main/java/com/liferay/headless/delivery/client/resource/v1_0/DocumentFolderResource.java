@@ -4239,4 +4239,4 @@ public interface DocumentFolderResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2114030933
+// LIFERAY-REST-BUILDER-HASH:473073391

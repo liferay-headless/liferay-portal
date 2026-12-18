@@ -1744,4 +1744,4 @@ public interface ScheduledPublishProcessResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-817990298
+// LIFERAY-REST-BUILDER-HASH:-36039010

@@ -492,4 +492,4 @@ public interface FormDocumentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1868111854
+// LIFERAY-REST-BUILDER-HASH:1435926380

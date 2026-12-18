@@ -378,7 +378,11 @@ public interface ${schemaName}Resource {
 				httpInvoker.path(_builder._scheme + "://" + _builder._host + ":" + _builder._port + _builder._contextPath + "/o${configYAML.application.baseURI}/${openAPIYAML.info.version}${javaMethodSignature.path}");
 
 				<#list javaMethodSignature.pathJavaMethodParameters as javaMethodParameter>
-					httpInvoker.path("${javaMethodParameter.parameterName}", ${javaMethodParameter.parameterName});
+					<#if javaMethodParameter.parameterName?ends_with("Path") && stringUtil.equals(javaMethodParameter.parameterType, "java.lang.String")>
+						httpInvoker.multiSegmentPath("${javaMethodParameter.parameterName}", ${javaMethodParameter.parameterName});
+					<#else>
+						httpInvoker.path("${javaMethodParameter.parameterName}", ${javaMethodParameter.parameterName});
+					</#if>
 				</#list>
 
 				if ((_builder._login != null) && (_builder._password != null)) {

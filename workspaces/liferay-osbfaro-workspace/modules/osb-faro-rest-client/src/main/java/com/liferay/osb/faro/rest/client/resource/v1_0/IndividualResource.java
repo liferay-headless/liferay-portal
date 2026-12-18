@@ -269,6 +269,8 @@ public interface IndividualResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -276,8 +278,6 @@ public interface IndividualResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (accountId != null) {
 				httpInvoker.parameter("accountId", String.valueOf(accountId));
@@ -430,6 +430,8 @@ public interface IndividualResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -437,8 +439,6 @@ public interface IndividualResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (channelId != null) {
 				httpInvoker.parameter("channelId", String.valueOf(channelId));
@@ -472,4 +472,4 @@ public interface IndividualResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1772232294
+// LIFERAY-REST-BUILDER-HASH:-1747568826

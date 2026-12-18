@@ -409,4 +409,4 @@ public interface DisplayPageTemplateResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1848267321
+// LIFERAY-REST-BUILDER-HASH:-1773106916

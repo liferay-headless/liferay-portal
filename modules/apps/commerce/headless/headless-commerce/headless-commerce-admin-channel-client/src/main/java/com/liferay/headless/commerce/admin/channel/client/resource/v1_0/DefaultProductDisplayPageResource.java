@@ -885,4 +885,4 @@ public interface DefaultProductDisplayPageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1285388842
+// LIFERAY-REST-BUILDER-HASH:-873765744

@@ -531,4 +531,4 @@ public interface PlacedOrderItemShipmentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1171310740
+// LIFERAY-REST-BUILDER-HASH:475952079

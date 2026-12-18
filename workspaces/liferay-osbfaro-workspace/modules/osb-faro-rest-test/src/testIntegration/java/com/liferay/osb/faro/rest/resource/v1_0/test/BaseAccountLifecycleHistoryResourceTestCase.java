@@ -1018,4 +1018,4 @@ public abstract class BaseAccountLifecycleHistoryResourceTestCase {
 			_accountLifecycleHistoryResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1760939390
+// LIFERAY-REST-BUILDER-HASH:-543583180

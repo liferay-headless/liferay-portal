@@ -281,4 +281,4 @@ public interface EntityModelResourceTestEntity2Resource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1449801195
+// LIFERAY-REST-BUILDER-HASH:-575036302

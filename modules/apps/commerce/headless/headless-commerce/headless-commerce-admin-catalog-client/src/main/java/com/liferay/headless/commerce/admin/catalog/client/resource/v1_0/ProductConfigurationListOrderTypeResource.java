@@ -1051,4 +1051,4 @@ public interface ProductConfigurationListOrderTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1802787862
+// LIFERAY-REST-BUILDER-HASH:-61449497

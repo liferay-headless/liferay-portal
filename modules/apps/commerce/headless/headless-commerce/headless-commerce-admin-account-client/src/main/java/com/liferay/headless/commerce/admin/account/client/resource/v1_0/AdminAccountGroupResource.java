@@ -1321,4 +1321,4 @@ public interface AdminAccountGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:964638071
+// LIFERAY-REST-BUILDER-HASH:-1333299675

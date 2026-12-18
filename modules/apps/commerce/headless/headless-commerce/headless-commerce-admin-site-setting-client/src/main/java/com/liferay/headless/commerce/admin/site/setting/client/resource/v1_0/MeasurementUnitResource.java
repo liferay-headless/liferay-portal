@@ -2018,4 +2018,4 @@ public interface MeasurementUnitResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1987613447
+// LIFERAY-REST-BUILDER-HASH:893581940

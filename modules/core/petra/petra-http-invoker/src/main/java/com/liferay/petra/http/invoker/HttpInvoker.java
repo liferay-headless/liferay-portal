@@ -129,9 +129,19 @@ public class HttpInvoker {
 	}
 
 	public HttpInvoker path(String name, Object value) {
+		String valueString = String.valueOf(value);
+
+		if (valueString.equals(".") || valueString.equals("..")) {
+			throw new IllegalArgumentException(
+				"Invalid path parameter value " + valueString);
+		}
+
+		String encodedValue = URLEncoder.encode(
+			valueString, StandardCharsets.UTF_8);
+
 		_path = _path.replaceFirst(
 			"\\{" + name + "\\}",
-			Matcher.quoteReplacement(String.valueOf(value)));
+			Matcher.quoteReplacement(encodedValue.replace("+", "%20")));
 
 		return this;
 	}

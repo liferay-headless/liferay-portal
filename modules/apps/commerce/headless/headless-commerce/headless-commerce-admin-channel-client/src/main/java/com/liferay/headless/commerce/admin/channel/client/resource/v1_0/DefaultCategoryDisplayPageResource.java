@@ -887,4 +887,4 @@ public interface DefaultCategoryDisplayPageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-644502405
+// LIFERAY-REST-BUILDER-HASH:-1462306939

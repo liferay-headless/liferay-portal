@@ -1717,4 +1717,4 @@ public interface ListTypeDefinitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1924428418
+// LIFERAY-REST-BUILDER-HASH:518769679

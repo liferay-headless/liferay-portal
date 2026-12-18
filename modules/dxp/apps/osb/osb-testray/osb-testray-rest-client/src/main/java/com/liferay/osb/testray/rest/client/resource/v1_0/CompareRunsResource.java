@@ -274,4 +274,4 @@ public interface CompareRunsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-660953415
+// LIFERAY-REST-BUILDER-HASH:1046583999

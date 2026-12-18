@@ -283,4 +283,4 @@ public interface SiteScopeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:509824139
+// LIFERAY-REST-BUILDER-HASH:-619872026

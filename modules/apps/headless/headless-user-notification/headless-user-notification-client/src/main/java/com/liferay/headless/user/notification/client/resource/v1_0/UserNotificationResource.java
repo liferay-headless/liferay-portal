@@ -789,4 +789,4 @@ public interface UserNotificationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:48618492
+// LIFERAY-REST-BUILDER-HASH:167587266

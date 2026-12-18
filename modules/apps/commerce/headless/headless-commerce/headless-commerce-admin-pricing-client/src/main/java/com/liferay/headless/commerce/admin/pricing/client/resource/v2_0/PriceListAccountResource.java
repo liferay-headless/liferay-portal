@@ -1013,4 +1013,4 @@ public interface PriceListAccountResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1691254577
+// LIFERAY-REST-BUILDER-HASH:184914888

@@ -404,4 +404,4 @@ public interface ProcessVersionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-363110058
+// LIFERAY-REST-BUILDER-HASH:1441016610

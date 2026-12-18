@@ -279,4 +279,4 @@ public interface SearchableAssetNameDisplayResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:177366512
+// LIFERAY-REST-BUILDER-HASH:-610377139

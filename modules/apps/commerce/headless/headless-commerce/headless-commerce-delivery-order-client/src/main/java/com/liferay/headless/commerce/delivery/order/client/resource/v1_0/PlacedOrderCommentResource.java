@@ -778,4 +778,4 @@ public interface PlacedOrderCommentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:230518344
+// LIFERAY-REST-BUILDER-HASH:132580393

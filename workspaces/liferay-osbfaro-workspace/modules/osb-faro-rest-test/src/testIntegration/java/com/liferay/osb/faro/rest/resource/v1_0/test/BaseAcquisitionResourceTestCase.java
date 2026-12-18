@@ -1047,4 +1047,4 @@ public abstract class BaseAcquisitionResourceTestCase {
 		_acquisitionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1681112211
+// LIFERAY-REST-BUILDER-HASH:1321119099

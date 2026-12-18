@@ -1046,4 +1046,4 @@ public interface WorkflowDefinitionLinkResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:853369717
+// LIFERAY-REST-BUILDER-HASH:-1591100210

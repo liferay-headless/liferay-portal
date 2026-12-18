@@ -993,4 +993,4 @@ public interface PriceListAccountGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-303995442
+// LIFERAY-REST-BUILDER-HASH:-1857175171

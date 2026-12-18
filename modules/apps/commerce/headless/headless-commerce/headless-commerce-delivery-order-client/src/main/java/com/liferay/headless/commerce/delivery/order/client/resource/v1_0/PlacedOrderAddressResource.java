@@ -643,4 +643,4 @@ public interface PlacedOrderAddressResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:966040646
+// LIFERAY-REST-BUILDER-HASH:-1854004442

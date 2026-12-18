@@ -770,4 +770,4 @@ public interface WishListItemResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-986035919
+// LIFERAY-REST-BUILDER-HASH:445182285

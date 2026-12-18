@@ -2132,4 +2132,4 @@ public interface ImportUploadResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-77017387
+// LIFERAY-REST-BUILDER-HASH:86509793

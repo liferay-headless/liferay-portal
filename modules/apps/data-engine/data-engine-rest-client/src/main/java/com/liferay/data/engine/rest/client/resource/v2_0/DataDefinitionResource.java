@@ -2346,4 +2346,4 @@ public interface DataDefinitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1841515183
+// LIFERAY-REST-BUILDER-HASH:1984106188

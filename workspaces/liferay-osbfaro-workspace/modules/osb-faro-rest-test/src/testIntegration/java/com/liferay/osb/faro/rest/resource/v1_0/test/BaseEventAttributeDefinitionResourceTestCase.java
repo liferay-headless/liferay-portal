@@ -1584,4 +1584,4 @@ public abstract class BaseEventAttributeDefinitionResourceTestCase {
 			_eventAttributeDefinitionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1242752701
+// LIFERAY-REST-BUILDER-HASH:-1548592145

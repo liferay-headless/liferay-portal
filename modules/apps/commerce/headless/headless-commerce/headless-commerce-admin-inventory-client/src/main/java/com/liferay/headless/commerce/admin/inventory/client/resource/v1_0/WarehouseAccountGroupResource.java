@@ -1025,4 +1025,4 @@ public interface WarehouseAccountGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-539666557
+// LIFERAY-REST-BUILDER-HASH:-563746836

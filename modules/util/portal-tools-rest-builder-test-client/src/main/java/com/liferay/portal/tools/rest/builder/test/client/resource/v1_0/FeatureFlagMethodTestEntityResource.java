@@ -1847,4 +1847,4 @@ public interface FeatureFlagMethodTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1367845472
+// LIFERAY-REST-BUILDER-HASH:1014403610

@@ -984,4 +984,4 @@ public interface TermOrderTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-526561823
+// LIFERAY-REST-BUILDER-HASH:1717364474

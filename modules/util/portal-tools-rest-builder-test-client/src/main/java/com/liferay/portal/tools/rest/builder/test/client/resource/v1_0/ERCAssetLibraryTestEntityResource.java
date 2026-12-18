@@ -1349,4 +1349,4 @@ public interface ERCAssetLibraryTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2115568718
+// LIFERAY-REST-BUILDER-HASH:1956116616

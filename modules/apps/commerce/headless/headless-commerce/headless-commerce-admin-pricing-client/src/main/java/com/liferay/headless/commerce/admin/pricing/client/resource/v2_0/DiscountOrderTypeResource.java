@@ -1016,4 +1016,4 @@ public interface DiscountOrderTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2084079086
+// LIFERAY-REST-BUILDER-HASH:648852519

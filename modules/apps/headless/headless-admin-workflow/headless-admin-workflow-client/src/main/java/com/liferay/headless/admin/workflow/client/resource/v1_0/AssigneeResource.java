@@ -287,4 +287,4 @@ public interface AssigneeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1379913289
+// LIFERAY-REST-BUILDER-HASH:-72555034

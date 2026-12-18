@@ -165,7 +165,6 @@ import jakarta.ws.rs.core.UriInfo;
 import java.io.Serializable;
 
 import java.net.URI;
-import java.net.URLEncoder;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -260,6 +259,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		_testGetSiteSitePageTaxonomyCategoryBriefsWithoutViewPermission();
 		_testGetSiteSitePageWithContentPage();
 		_testGetSiteSitePageWithDesignLibraryMasterPage();
+		_testGetSiteSitePageWithInnerSlashFriendlyURL();
 		_testGetSiteSitePageWithInvalidFriendlyURL();
 		_testGetSiteSitePageWithLocalization();
 		_testGetSiteSitePageWithMasterPage();
@@ -1128,11 +1128,33 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		_assertMasterPage(layout.getFriendlyURL(), null, null);
 	}
 
+	private void _testGetSiteSitePageWithInnerSlashFriendlyURL()
+		throws Exception {
+
+		SitePage randomSitePage = randomSitePage();
+
+		randomSitePage.setFriendlyUrlPath(
+			_getRandomFriendlyURL() + _getRandomFriendlyURL());
+
+		SitePage postSitePage = sitePageResource.postSiteSitePage(
+			testGroup.getGroupId(), randomSitePage);
+
+		String friendlyUrlPath = postSitePage.getFriendlyUrlPath();
+
+		Assert.assertEquals(
+			randomSitePage.getFriendlyUrlPath(), friendlyUrlPath);
+
+		assertEquals(
+			postSitePage,
+			sitePageResource.getSiteSitePage(
+				testGroup.getGroupId(), friendlyUrlPath.substring(1)));
+	}
+
 	private void _testGetSiteSitePageWithInvalidFriendlyURL() throws Exception {
 		_assertProblemException(
 			"400", null,
 			() -> sitePageResource.getSiteSitePage(
-				testGroup.getGroupId(), URLEncoder.encode("aaa/bbb")));
+				testGroup.getGroupId(), "aaa\\bbb"));
 	}
 
 	private void _testGetSiteSitePageWithLocalization() throws Exception {

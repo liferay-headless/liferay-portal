@@ -1033,4 +1033,4 @@ public interface PriceModifierProductGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:322504022
+// LIFERAY-REST-BUILDER-HASH:871026459

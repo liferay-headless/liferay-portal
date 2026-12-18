@@ -277,4 +277,4 @@ public interface SyncProcessResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:728094838
+// LIFERAY-REST-BUILDER-HASH:1438963319

@@ -1929,4 +1929,4 @@ public interface WarehouseItemResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1912507774
+// LIFERAY-REST-BUILDER-HASH:-916793132

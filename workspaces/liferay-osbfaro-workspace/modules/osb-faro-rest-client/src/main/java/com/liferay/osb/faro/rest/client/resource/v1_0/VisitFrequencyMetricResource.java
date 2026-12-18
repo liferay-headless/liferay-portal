@@ -247,6 +247,8 @@ public interface VisitFrequencyMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -254,8 +256,6 @@ public interface VisitFrequencyMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (rangeEnd != null) {
 				httpInvoker.parameter("rangeEnd", String.valueOf(rangeEnd));
@@ -297,4 +297,4 @@ public interface VisitFrequencyMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:675974325
+// LIFERAY-REST-BUILDER-HASH:-1363898447

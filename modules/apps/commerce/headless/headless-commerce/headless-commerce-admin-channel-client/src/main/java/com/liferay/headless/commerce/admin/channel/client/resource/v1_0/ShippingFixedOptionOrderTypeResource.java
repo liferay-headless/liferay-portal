@@ -669,4 +669,4 @@ public interface ShippingFixedOptionOrderTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1713399188
+// LIFERAY-REST-BUILDER-HASH:-1103527357

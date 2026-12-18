@@ -389,4 +389,4 @@ public interface StatusResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1333661500
+// LIFERAY-REST-BUILDER-HASH:-845701640

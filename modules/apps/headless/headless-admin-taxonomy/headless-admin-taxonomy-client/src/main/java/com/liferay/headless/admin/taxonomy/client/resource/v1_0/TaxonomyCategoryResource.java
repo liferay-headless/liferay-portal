@@ -4184,4 +4184,4 @@ public interface TaxonomyCategoryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:119960020
+// LIFERAY-REST-BUILDER-HASH:-1852665808

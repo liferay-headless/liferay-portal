@@ -987,4 +987,4 @@ public interface SystemConfigurationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:910022991
+// LIFERAY-REST-BUILDER-HASH:-1350945997

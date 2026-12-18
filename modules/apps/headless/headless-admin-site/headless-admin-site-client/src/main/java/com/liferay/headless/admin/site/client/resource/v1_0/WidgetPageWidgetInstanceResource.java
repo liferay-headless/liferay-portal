@@ -970,4 +970,4 @@ public interface WidgetPageWidgetInstanceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1691268390
+// LIFERAY-REST-BUILDER-HASH:-310524062

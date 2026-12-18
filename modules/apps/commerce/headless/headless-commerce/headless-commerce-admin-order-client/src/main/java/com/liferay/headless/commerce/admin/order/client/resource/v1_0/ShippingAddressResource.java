@@ -726,4 +726,4 @@ public interface ShippingAddressResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-853356411
+// LIFERAY-REST-BUILDER-HASH:-1491295288

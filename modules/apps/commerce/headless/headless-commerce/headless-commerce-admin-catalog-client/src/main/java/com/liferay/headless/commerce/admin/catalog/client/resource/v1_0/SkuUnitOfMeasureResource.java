@@ -1211,4 +1211,4 @@ public interface SkuUnitOfMeasureResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:464523110
+// LIFERAY-REST-BUILDER-HASH:-655656161
