@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.exportimport.kernel.service.permission.test;
+package com.liferay.exportimport.service.permission.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.model.Company;
@@ -52,17 +52,16 @@ public class GroupPermissionUtilTest {
 		PermissionChecker permissionChecker =
 			PermissionCheckerFactoryUtil.create(_user);
 
+		Assert.assertTrue(
+			GroupPermissionUtil.contains(
+				permissionChecker,
+				_groupLocalService.getCompanyGroup(_company.getCompanyId()),
+				ActionKeys.EXPORT_IMPORT_LAYOUTS));
 		Assert.assertFalse(
 			GroupPermissionUtil.contains(
 				permissionChecker,
 				_groupLocalService.getCompanyGroup(
 					TestPropsValues.getCompanyId()),
-				ActionKeys.EXPORT_IMPORT_LAYOUTS));
-
-		Assert.assertTrue(
-			GroupPermissionUtil.contains(
-				permissionChecker,
-				_groupLocalService.getCompanyGroup(_company.getCompanyId()),
 				ActionKeys.EXPORT_IMPORT_LAYOUTS));
 	}
 
