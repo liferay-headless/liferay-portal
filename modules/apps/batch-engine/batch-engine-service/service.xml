@@ -110,6 +110,7 @@
 		</finder>
 	</entity>
 	<exceptions>
+		<exception>BatchEngineImportTaskLimit</exception>
 		<exception>BatchEngineImportTaskParameters</exception>
 	</exceptions>
 </service-builder>

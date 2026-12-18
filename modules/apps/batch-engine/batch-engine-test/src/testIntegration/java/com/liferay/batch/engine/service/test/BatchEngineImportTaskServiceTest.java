@@ -9,14 +9,21 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.batch.engine.BatchEngineTaskExecuteStatus;
 import com.liferay.batch.engine.BatchEngineTaskOperation;
 import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
+import com.liferay.batch.engine.exception.BatchEngineImportTaskLimitException;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.BatchEngineImportTaskLocalService;
 import com.liferay.batch.engine.service.BatchEngineImportTaskService;
+import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.Inject;
 
 import java.util.HashMap;
@@ -68,12 +75,26 @@ public class BatchEngineImportTaskServiceTest
 				BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
 				BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null));
 
-		_batchEngineImportTaskService.addBatchEngineImportTask(
-			null, company.getCompanyId(), user.getUserId(), 10, null,
-			"com.liferay.headless.admin.user.dto.v1_0.UserAccount", new byte[0],
-			"JSON", BatchEngineTaskExecuteStatus.INITIAL.name(), null,
-			BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
-			BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+		BatchEngineImportTask batchEngineImportTask =
+			_batchEngineImportTaskService.addBatchEngineImportTask(
+				null, company.getCompanyId(), user.getUserId(), 10, null,
+				"com.liferay.headless.admin.user.dto.v1_0.UserAccount",
+				new byte[0], "JSON",
+				BatchEngineTaskExecuteStatus.INITIAL.name(), null,
+				BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
+				BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+
+		_batchEngineImportTaskLocalService.deleteBatchEngineImportTask(
+			batchEngineImportTask.getBatchEngineImportTaskId());
+
+		UserTestUtil.setUser(companyAdminUser);
+
+		_testAddBatchEngineImportTaskWithPendingBatchEngineImportTasks(
+			0, 1,
+			"Import task limit was reached for user " +
+				companyAdminUser.getUserId());
+		_testAddBatchEngineImportTaskWithPendingBatchEngineImportTasks(
+			1, 0, "Import task limit was reached");
 	}
 
 	@Test
@@ -276,6 +297,68 @@ public class BatchEngineImportTaskServiceTest
 			"JSON", BatchEngineTaskExecuteStatus.COMPLETED.name(), null,
 			BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
 			BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+	}
+
+	private void _testAddBatchEngineImportTaskWithPendingBatchEngineImportTasks(
+			int maxPendingImportTasks, int maxPendingImportTasksPerUser,
+			String message)
+		throws Exception {
+
+		UnsafeSupplier<BatchEngineImportTask, Exception> unsafeSupplier =
+			() -> _batchEngineImportTaskService.addBatchEngineImportTask(
+				null, companyAdminUser.getCompanyId(),
+				companyAdminUser.getUserId(), 10, null,
+				"com.liferay.headless.admin.user.dto.v1_0.UserAccount",
+				new byte[0], "JSON",
+				BatchEngineTaskExecuteStatus.INITIAL.name(), null,
+				BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
+				BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null);
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					"com.liferay.batch.engine.configuration." +
+						"BatchEngineTaskConfiguration",
+					HashMapDictionaryBuilder.<String, Object>put(
+						"maxPendingImportTasks", maxPendingImportTasks
+					).put(
+						"maxPendingImportTasksPerUser",
+						maxPendingImportTasksPerUser
+					).build())) {
+
+			BatchEngineImportTask batchEngineImportTask = unsafeSupplier.get();
+
+			try {
+				AssertUtils.assertFailure(
+					BatchEngineImportTaskLimitException.class, message,
+					unsafeSupplier::get);
+			}
+			finally {
+				_batchEngineImportTaskLocalService.deleteBatchEngineImportTask(
+					batchEngineImportTask.getBatchEngineImportTaskId());
+			}
+
+			try {
+				TransactionInvokerUtil.invoke(
+					TransactionConfig.Factory.create(
+						Propagation.REQUIRED, new Class<?>[] {Exception.class}),
+					() -> {
+						unsafeSupplier.get();
+
+						throw new IllegalStateException();
+					});
+
+				Assert.fail();
+			}
+			catch (Throwable throwable) {
+				Assert.assertSame(
+					IllegalStateException.class, throwable.getClass());
+			}
+
+			batchEngineImportTask = unsafeSupplier.get();
+
+			_batchEngineImportTaskLocalService.deleteBatchEngineImportTask(
+				batchEngineImportTask.getBatchEngineImportTaskId());
+		}
 	}
 
 	@Inject
