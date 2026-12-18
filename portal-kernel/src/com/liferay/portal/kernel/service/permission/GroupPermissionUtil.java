@@ -170,6 +170,7 @@ public class GroupPermissionUtil {
 		}
 		else if (actionId.equals(ActionKeys.EXPORT_IMPORT_LAYOUTS) &&
 				 group.isCompany() &&
+				 (group.getCompanyId() == permissionChecker.getCompanyId()) &&
 				 (PortletPermissionUtil.contains(
 					 permissionChecker, PortletKeys.COMPANY_EXPORT,
 					 ActionKeys.ACCESS_IN_CONTROL_PANEL) ||
