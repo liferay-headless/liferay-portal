@@ -54,14 +54,20 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessor
 		while (index != -1) {
 			int valueBeginIndex = index + _PARAMETER_NAME.length();
 
-			int valueEndIndex = _getValueEndIndex(valueBeginIndex, content);
+			int valueEndIndex = StringUtil.indexOfAny(
+				content, "\t\n\r \"#&'()<>[\\]{|}".toCharArray(),
+				valueBeginIndex);
 
-			String groupExternalReferenceCode = content.substring(
-				valueBeginIndex, valueEndIndex);
+			if (valueEndIndex == -1) {
+				valueEndIndex = content.length();
+			}
 
 			sb.append(content.substring(beginIndex, valueBeginIndex));
 
 			Group group = null;
+
+			String groupExternalReferenceCode = content.substring(
+				valueBeginIndex, valueEndIndex);
 
 			if (Validator.isNotNull(groupExternalReferenceCode)) {
 				group = _groupLocalService.fetchGroupByExternalReferenceCode(
@@ -184,16 +190,6 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessor
 		}
 
 		return -1;
-	}
-
-	private int _getValueEndIndex(int beginIndex, String content) {
-		for (int i = beginIndex; i < content.length(); i++) {
-			if ("\t\n\r \"#&'()<>[\\]{|}".indexOf(content.charAt(i)) != -1) {
-				return i;
-			}
-		}
-
-		return content.length();
 	}
 
 	private static final String _PARAMETER_NAME = "groupExternalReferenceCode=";
