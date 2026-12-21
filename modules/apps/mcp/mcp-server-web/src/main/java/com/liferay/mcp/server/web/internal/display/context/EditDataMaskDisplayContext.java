@@ -5,11 +5,14 @@
 
 package com.liferay.mcp.server.web.internal.display.context;
 
+import com.liferay.mcp.server.web.internal.util.MCPServerPermissionUtil;
+import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.portlet.RenderRequest;
 
@@ -43,6 +46,19 @@ public class EditDataMaskDisplayContext {
 			"backURL", getBackURL()
 		).put(
 			"dataMaskId", ParamUtil.getLong(_renderRequest, "dataMaskId")
+		).put(
+			"showRegexTester",
+			() -> {
+				HttpServletRequest httpServletRequest =
+					PortalUtil.getHttpServletRequest(_renderRequest);
+
+				return MCPServerPermissionUtil.hasAddObjectEntryPermission(
+					httpServletRequest,
+					ObjectDefinitionLocalServiceUtil.
+						getObjectDefinitionByExternalReferenceCode(
+							"L_DATA_MASK",
+							PortalUtil.getCompanyId(httpServletRequest)));
+			}
 		).build();
 	}
 
