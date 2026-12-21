@@ -871,10 +871,6 @@ public class DLReferencesExportImportContentProcessor
 			return _referenceString;
 		}
 
-		public String getUuid() {
-			return _uuid;
-		}
-
 		@Override
 		public String toString() {
 			return StringBundler.concat(
