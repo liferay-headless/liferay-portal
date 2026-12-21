@@ -14,6 +14,7 @@ import com.liferay.batch.engine.constants.DeleteStrategy;
 import com.liferay.batch.engine.exception.BatchEngineImportTaskParametersException;
 import com.liferay.batch.engine.internal.sanitizer.BatchEngineTaskContentSanitizer;
 import com.liferay.batch.engine.internal.util.PasswordFieldUtil;
+import com.liferay.batch.engine.internal.util.PendingBatchEngineImportTaskUtil;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.base.BatchEngineImportTaskLocalServiceBaseImpl;
 import com.liferay.batch.engine.service.persistence.BatchEngineImportTaskErrorPersistence;
@@ -31,6 +32,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -153,7 +155,12 @@ public class BatchEngineImportTaskLocalServiceImpl
 		_batchEngineImportTaskErrorPersistence.removeByBatchEngineImportTaskId(
 			batchEngineImportTaskId);
 
-		return batchEngineImportTaskPersistence.remove(batchEngineImportTaskId);
+		BatchEngineImportTask batchEngineImportTask =
+			batchEngineImportTaskPersistence.remove(batchEngineImportTaskId);
+
+		_removePendingBatchEngineImportTask(batchEngineImportTaskId);
+
+		return batchEngineImportTask;
 	}
 
 	@Override
@@ -256,6 +263,18 @@ public class BatchEngineImportTaskLocalServiceImpl
 		}
 	}
 
+	private void _removePendingBatchEngineImportTask(
+		long batchEngineImportTaskId) {
+
+		TransactionCallbackUtil.registerCommitCallback(
+			() -> {
+				PendingBatchEngineImportTaskUtil.remove(
+					batchEngineImportTaskId);
+
+				return null;
+			});
+	}
+
 	private BatchEngineImportTask _updateBatchEngineImportTask(
 		BatchEngineImportTask batchEngineImportTask, Blob blob) {
 
@@ -288,6 +307,9 @@ public class BatchEngineImportTaskLocalServiceImpl
 
 			return super.updateBatchEngineImportTask(batchEngineImportTask);
 		}
+
+		_removePendingBatchEngineImportTask(
+			batchEngineImportTask.getBatchEngineImportTaskId());
 
 		Blob blob = null;
 

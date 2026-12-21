@@ -9,6 +9,7 @@ import com.liferay.batch.engine.BatchEngineExportTaskExecutor;
 import com.liferay.batch.engine.BatchEngineImportTaskExecutor;
 import com.liferay.batch.engine.BatchEngineTaskExecuteStatus;
 import com.liferay.batch.engine.configuration.BatchEngineTaskConfiguration;
+import com.liferay.batch.engine.internal.util.PendingBatchEngineImportTaskUtil;
 import com.liferay.batch.engine.model.BatchEngineExportTask;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.BatchEngineExportTaskLocalService;
@@ -77,6 +78,10 @@ public class BatchEngineTaskOrphanScannerSchedulerJobConfiguration
 				if ((time - modifiedDate.getTime()) <= _orphanageThreshold) {
 					continue;
 				}
+
+				PendingBatchEngineImportTaskUtil.add(
+					batchEngineImportTask.getBatchEngineImportTaskId(),
+					batchEngineImportTask.getUserId());
 
 				noticeableExecutorService.submit(
 					() -> _batchEngineImportTaskExecutor.execute(

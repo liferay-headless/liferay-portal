@@ -17,15 +17,30 @@ public class BatchEngineThreadLocal {
 		return _batchImportInProcess.get();
 	}
 
+	public static boolean isImportTaskLimitEnabled() {
+		return _importTaskLimitEnabled.get();
+	}
+
 	public static SafeCloseable setBatchImportInProcessWithSafeCloseable(
 		boolean batchImportInProcess) {
 
 		return _batchImportInProcess.setWithSafeCloseable(batchImportInProcess);
 	}
 
+	public static SafeCloseable setImportTaskLimitEnabledWithSafeCloseable(
+		boolean importTaskLimitEnabled) {
+
+		return _importTaskLimitEnabled.setWithSafeCloseable(
+			importTaskLimitEnabled);
+	}
+
 	private static final CentralizedThreadLocal<Boolean> _batchImportInProcess =
 		new CentralizedThreadLocal<>(
 			BatchEngineThreadLocal.class + "._batchImportInProcess",
 			() -> Boolean.FALSE);
+	private static final CentralizedThreadLocal<Boolean>
+		_importTaskLimitEnabled = new CentralizedThreadLocal<>(
+			BatchEngineThreadLocal.class + "._importTaskLimitEnabled",
+			() -> Boolean.TRUE);
 
 }
