@@ -8196,27 +8196,27 @@ public class BatchEnginePortletDataHandlerTest {
 
 	private void
 			_testExportImportSiteObjectEntriesWithRichTextAndAttachmentURLs(
-				boolean expectedRecalculateURL, Group group,
+				boolean expectedRecalculateURL, Group fileEntryGroup,
 				ObjectDefinition objectDefinition, Group sourceGroup)
 		throws Exception {
 
 		Map<String, FileEntry> fileEntries =
 			HashMapBuilder.<String, FileEntry>put(
 				LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
-				_addImageFileEntry(group.getGroupId())
+				_addImageFileEntry(fileEntryGroup.getGroupId())
 			).put(
 				LocaleUtil.toLanguageId(LocaleUtil.US),
-				_addImageFileEntry(group.getGroupId())
+				_addImageFileEntry(fileEntryGroup.getGroupId())
 			).put(
 				_OBJECT_FIELD_NAME_RICH_TEXT,
-				_addImageFileEntry(group.getGroupId())
+				_addImageFileEntry(fileEntryGroup.getGroupId())
 			).build();
 
 		String objectEntryExternalReferenceCode = RandomTestUtil.randomString();
 		String objectFieldExternalReferenceCode = RandomTestUtil.randomString();
 		Group targetGroup = GroupTestUtil.addGroup();
 
-		Group expectedGroup = group;
+		Group expectedGroup = fileEntryGroup;
 
 		if (expectedRecalculateURL) {
 			expectedGroup = targetGroup;
@@ -8251,7 +8251,7 @@ public class BatchEnginePortletDataHandlerTest {
 							_dlURLHelper.getDownloadURL(
 								fileEntry, fileEntry.getFileVersion(), null,
 								StringPool.BLANK, false, false, true),
-							group, objectDefinition,
+							fileEntryGroup, objectDefinition,
 							objectEntryExternalReferenceCode,
 							objectFieldExternalReferenceCode)),
 					sourceGroup, objectDefinition));
