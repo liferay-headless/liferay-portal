@@ -5,10 +5,13 @@
 
 import ClayButton from '@clayui/button';
 import ClayProgressBar from '@clayui/progress-bar';
-import {LabelRenderer} from '@liferay/frontend-data-set-web';
+import {
+	FrontendDataSetContext,
+	LabelRenderer,
+} from '@liferay/frontend-data-set-web';
 import {openModal} from 'frontend-js-components-web';
 import {escapeHTML, fetch} from 'frontend-js-web';
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 
 import {publishLiveProcess, useLiveProcess} from '../liveProcesses';
 
@@ -61,6 +64,8 @@ export default function ProcessStatusRenderer({
 }) {
 	const id = itemData?.id;
 
+	const {loadData} = useContext(FrontendDataSetContext);
+
 	const liveProcess = useLiveProcess(id);
 
 	const dateCompleted = liveProcess?.dateCompleted ?? itemData?.dateCompleted;
@@ -110,6 +115,12 @@ export default function ProcessStatusRenderer({
 			window.clearInterval(interval);
 		};
 	}, [dateCompleted, id, progressEndpoint]);
+
+	useEffect(() => {
+		if (liveProcess?.dateCompleted && !itemData?.dateCompleted) {
+			loadData(undefined, {background: true});
+		}
+	}, [itemData?.dateCompleted, liveProcess?.dateCompleted, loadData]);
 
 	if (!status) {
 		return null;
