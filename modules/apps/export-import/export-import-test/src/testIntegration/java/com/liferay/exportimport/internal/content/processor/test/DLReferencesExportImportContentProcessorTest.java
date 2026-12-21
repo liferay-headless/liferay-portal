@@ -24,6 +24,7 @@ import com.liferay.exportimport.test.util.ExportImportConfigurationTemporarySwap
 import com.liferay.exportimport.test.util.TestUserIdStrategy;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Group;
@@ -40,6 +41,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
@@ -381,10 +383,12 @@ public class DLReferencesExportImportContentProcessorTest {
 
 		groupIds.put(_sourceGroup.getGroupId(), _targetGroup.getGroupId());
 
+		String previewURL = _dlURLHelper.getPreviewURL(
+			targetFileEntry, targetFileEntry.getFileVersion(), null,
+			StringPool.BLANK, false, false);
+
 		Assert.assertEquals(
-			_dlURLHelper.getPreviewURL(
-				targetFileEntry, targetFileEntry.getFileVersion(), null,
-				StringPool.BLANK, false, false),
+			previewURL,
 			_dlReferencesExportImportContentProcessor.
 				replaceImportContentReferences(
 					_dlReferencesExportImportContentProcessor.
@@ -393,6 +397,21 @@ public class DLReferencesExportImportContentProcessorTest {
 								sourceFileEntry,
 								sourceFileEntry.getFileVersion(), null,
 								StringPool.BLANK, false, false),
+							_portletDataContextExport),
+					_portletDataContextImport));
+		Assert.assertEquals(
+			previewURL + "?download=true",
+			_dlReferencesExportImportContentProcessor.
+				replaceImportContentReferences(
+					_dlReferencesExportImportContentProcessor.
+						replaceExportContentReferences(
+							StringUtil.replace(
+								_dlURLHelper.getDownloadURL(
+									sourceFileEntry,
+									sourceFileEntry.getFileVersion(), null,
+									StringPool.BLANK, false, true, true),
+								CharPool.AMPERSAND,
+								StringPool.AMPERSAND_ENCODED),
 							_portletDataContextExport),
 					_portletDataContextImport));
 	}
