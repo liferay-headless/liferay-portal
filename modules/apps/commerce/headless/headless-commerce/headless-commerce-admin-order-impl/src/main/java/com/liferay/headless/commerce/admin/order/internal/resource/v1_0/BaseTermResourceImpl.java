@@ -239,9 +239,9 @@ public abstract class BaseTermResourceImpl
 		Term getTerm = doGetTerm(id);
 
 		getTerm.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage = getTermPermissionsPage(
 						getTerm.getId(), null);
 
@@ -300,9 +300,9 @@ public abstract class BaseTermResourceImpl
 		Term getTerm = doGetTermByExternalReferenceCode(externalReferenceCode);
 
 		getTerm.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage = getTermPermissionsPage(
 						getTerm.getId(), null);
 
@@ -456,9 +456,9 @@ public abstract class BaseTermResourceImpl
 
 		for (Term term : termsPage.getItems()) {
 			term.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getTermPermissionsPage(term.getId(), null);
 
@@ -634,9 +634,9 @@ public abstract class BaseTermResourceImpl
 				postTerm.getId(), permissions);
 
 			postTerm.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -823,9 +823,9 @@ public abstract class BaseTermResourceImpl
 				putTerm.getId(), permissions);
 
 			putTerm.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1880,4 +1880,4 @@ public abstract class BaseTermResourceImpl
 		LogFactoryUtil.getLog(BaseTermResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1968768518
+// LIFERAY-REST-BUILDER-HASH:-906044917

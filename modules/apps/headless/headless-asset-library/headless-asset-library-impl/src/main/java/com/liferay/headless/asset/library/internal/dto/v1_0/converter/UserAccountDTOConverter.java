@@ -66,9 +66,9 @@ public class UserAccountDTOConverter
 					});
 				setName(user::getFullName);
 				setRoles(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"roles",
-						nestedFieldNames -> {
+						() -> {
 
 							// Use the local service. See LPD-62456.
 

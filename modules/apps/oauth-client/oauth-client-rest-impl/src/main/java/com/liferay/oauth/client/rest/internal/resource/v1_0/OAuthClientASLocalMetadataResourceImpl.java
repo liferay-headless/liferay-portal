@@ -285,9 +285,9 @@ public class OAuthClientASLocalMetadataResourceImpl
 					serviceBuilderOAuthClientASLocalMetadata.getUserId()));
 
 		oAuthClientASLocalMetadata.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				fieldName -> _toPermissions(
+				() -> _toPermissions(
 					serviceBuilderOAuthClientASLocalMetadata)));
 
 		return oAuthClientASLocalMetadata;

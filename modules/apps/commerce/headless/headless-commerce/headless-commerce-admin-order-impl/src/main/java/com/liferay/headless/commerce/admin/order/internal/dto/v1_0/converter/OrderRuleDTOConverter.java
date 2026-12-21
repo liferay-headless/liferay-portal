@@ -52,9 +52,9 @@ public class OrderRuleDTOConverter
 				setActions(dtoConverterContext::getActions);
 				setActive(corEntry::isActive);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								corEntry.getUserId()))));

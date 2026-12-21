@@ -79,9 +79,9 @@ public class AccountGroupResourceDTOConverter
 		return new AccountGroup() {
 			{
 				setAccountBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"accountBriefs",
-						fieldName -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_accountGroupRelLocalService.getAccountGroupRels(
 								accountGroup.getAccountGroupId(),
 								AccountEntry.class.getName()),
@@ -90,9 +90,9 @@ public class AccountGroupResourceDTOConverter
 									accountGroupRel.getClassPK())),
 							AccountBrief.class)));
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								accountGroup.getUserId()))));
@@ -111,9 +111,9 @@ public class AccountGroupResourceDTOConverter
 				setId(accountGroup::getAccountGroupId);
 				setName(accountGroup::getName);
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> {
+						() -> {
 							Company company = _companyLocalService.getCompany(
 								accountGroup.getCompanyId());
 

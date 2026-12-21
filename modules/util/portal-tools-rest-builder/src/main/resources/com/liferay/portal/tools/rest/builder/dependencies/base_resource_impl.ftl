@@ -246,7 +246,11 @@ public abstract class Base${schemaName}ResourceImpl
 						<#if properties?keys?seq_contains("permissions")>
 							for (${schemaName} ${schemaVarName} : ${schemaVarNames}Page.getItems()) {
 								${schemaVarName}.setPermissions(
-									() -> NestedFieldsSupplier.supply("permissions", nestedField -> {
+									<#if freeMarkerTool.isVersionCompatible(configYAML, 19)>
+										NestedFieldsSupplier.supplyUnsafeSupplier("permissions", () -> {
+									<#else>
+										() -> NestedFieldsSupplier.supply("permissions", nestedField -> {
+									</#if>
 										Page<Permission> permissionsPage =
 											<#if getPermissionsPageJavaMethodSignature?has_content>
 												${getPermissionsPageJavaMethodSignature.methodName}(
@@ -278,7 +282,11 @@ public abstract class Base${schemaName}ResourceImpl
 					<#else>
 						<#if properties?keys?seq_contains("permissions")>
 							${httpMethod}${schemaName}.setPermissions(
-								() -> NestedFieldsSupplier.supply("permissions", nestedField -> {
+								<#if freeMarkerTool.isVersionCompatible(configYAML, 19)>
+									NestedFieldsSupplier.supplyUnsafeSupplier("permissions", () -> {
+								<#else>
+									() -> NestedFieldsSupplier.supply("permissions", nestedField -> {
+								</#if>
 									Page<Permission> permissionsPage =
 										<#if getPermissionsPageJavaMethodSignature?has_content>
 											${getPermissionsPageJavaMethodSignature.methodName}(
@@ -342,7 +350,11 @@ public abstract class Base${schemaName}ResourceImpl
 							, permissions);
 
 						${httpMethod}${schemaName}.setPermissions(
-							() -> NestedFieldsSupplier.supply("permissions", nestedField -> {
+							<#if freeMarkerTool.isVersionCompatible(configYAML, 19)>
+								NestedFieldsSupplier.supplyUnsafeSupplier("permissions", () -> {
+							<#else>
+								() -> NestedFieldsSupplier.supply("permissions", nestedField -> {
+							</#if>
 								Collection<Permission> collection = permissionsPage.getItems();
 
 								return collection.toArray(new Permission[collection.size()]);

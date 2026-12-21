@@ -82,9 +82,9 @@ public class ResourceFileDTOConverter
 				setExternalReferenceCode(fileEntry::getExternalReferenceCode);
 				setFileURLReference(() -> _toFileURLReference(fileEntry));
 				setFragmentSet(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"fragmentSet",
-						fieldName -> _toFragmentSet(
+						() -> _toFragmentSet(
 							fragmentCollectionUnsafeSupplierValue.getValue())));
 				setFragmentSetExternalReferenceCode(
 					() -> {
@@ -113,9 +113,9 @@ public class ResourceFileDTOConverter
 					});
 				setName(fileEntry::getFileName);
 				setResourceFolder(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"resourceFolder",
-						fieldName -> {
+						() -> {
 							DLFolder resourceDLFolder =
 								resourceDLFolderUnsafeSupplierValue.getValue();
 
@@ -182,9 +182,9 @@ public class ResourceFileDTOConverter
 		return new FileURLReference() {
 			{
 				setFileBase64(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"fileURLReference.fileBase64",
-						fieldName -> Base64.encode(
+						() -> Base64.encode(
 							_file.getBytes(fileEntry.getContentStream()))));
 				setUrl(
 					() -> {

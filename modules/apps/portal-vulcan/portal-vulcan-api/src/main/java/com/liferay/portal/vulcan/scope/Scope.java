@@ -55,12 +55,11 @@ public class Scope implements Serializable {
 			{
 				setExternalReferenceCode(group::getExternalReferenceCode);
 				setKey(
-					() -> NestedFieldsSupplier.supply(
-						"scope.key", nestedField -> group.getGroupKey()));
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						"scope.key", group::getGroupKey));
 				setLabel(
-					() -> NestedFieldsSupplier.supply(
-						"scope.label",
-						nestedField -> _getGroupName(group, locale)));
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						"scope.label", () -> _getGroupName(group, locale)));
 				setType(() -> _getGroupType(group));
 			}
 		};

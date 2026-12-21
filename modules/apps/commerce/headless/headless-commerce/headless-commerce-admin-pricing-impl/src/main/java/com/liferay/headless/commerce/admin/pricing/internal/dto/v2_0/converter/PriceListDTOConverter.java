@@ -115,9 +115,9 @@ public class PriceListDTOConverter
 					});
 				setCreateDate(commercePriceList::getCreateDate);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commercePriceList.getUserId()))));

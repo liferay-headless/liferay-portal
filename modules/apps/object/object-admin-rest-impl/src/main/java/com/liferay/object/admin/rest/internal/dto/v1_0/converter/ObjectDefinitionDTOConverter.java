@@ -307,9 +307,9 @@ public class ObjectDefinitionDTOConverter
 				setParameterRequired(
 					() -> finalRESTContextPath.matches(".*/\\{\\w+}/.*"));
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> {
+						() -> {
 							String permissionName =
 								com.liferay.object.model.ObjectDefinition.class.
 									getName();

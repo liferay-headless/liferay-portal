@@ -155,9 +155,9 @@ public abstract class BaseTaxCategoryResourceImpl
 
 		for (TaxCategory taxCategory : taxCategoriesPage.getItems()) {
 			taxCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getTaxCategoryPermissionsPage(
 								taxCategory.getId(), null);
@@ -209,9 +209,9 @@ public abstract class BaseTaxCategoryResourceImpl
 		TaxCategory getTaxCategory = doGetTaxCategory(id);
 
 		getTaxCategory.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxCategoryPermissionsPage(
 							getTaxCategory.getId(), null);
@@ -267,9 +267,9 @@ public abstract class BaseTaxCategoryResourceImpl
 			externalReferenceCode);
 
 		getTaxCategory.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getTaxCategoryPermissionsPage(
 							getTaxCategory.getId(), null);
@@ -542,9 +542,9 @@ public abstract class BaseTaxCategoryResourceImpl
 				postTaxCategory.getId(), permissions);
 
 			postTaxCategory.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1607,4 +1607,4 @@ public abstract class BaseTaxCategoryResourceImpl
 		LogFactoryUtil.getLog(BaseTaxCategoryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:2081531161
+// LIFERAY-REST-BUILDER-HASH:-696904293

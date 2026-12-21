@@ -120,9 +120,9 @@ public class AccountResourceDTOConverter
 					() -> _toAccountContactInformation(
 						accountEntry, dtoConverterContext));
 				setAccountGroupBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"accountGroupBriefs",
-						nestedFieldNames -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_accountGroupService.
 								getAccountGroupsByAccountEntryId(
 									accountEntry.getAccountEntryId(),
@@ -130,9 +130,9 @@ public class AccountResourceDTOConverter
 							accountGroup -> _toAccountGroupBrief(accountGroup),
 							AccountGroupBrief.class)));
 				setAccountRoles(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"accountRoles",
-						fieldName -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_accountRoleLocalService.
 								getAccountRolesByAccountEntryIds(
 									accountEntry.getCompanyId(),
@@ -143,9 +143,9 @@ public class AccountResourceDTOConverter
 							AccountRole.class)));
 				setActions(dtoConverterContext::getActions);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								accountEntry.getUserId()))));
@@ -190,17 +190,17 @@ public class AccountResourceDTOConverter
 					accountEntry::getExternalReferenceCode);
 				setId(accountEntry::getAccountEntryId);
 				setKeywords(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"keywords",
-						nestedFieldNames -> ListUtil.toArray(
+						() -> ListUtil.toArray(
 							_assetTagLocalService.getTags(
 								AccountEntry.class.getName(),
 								accountEntry.getAccountEntryId()),
 							AssetTag.NAME_ACCESSOR)));
 				setLogoBase64(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"logoBase64",
-						nestedFieldNames -> {
+						() -> {
 							if (accountEntry.getLogoId() == 0) {
 								return null;
 							}
@@ -267,18 +267,18 @@ public class AccountResourceDTOConverter
 					});
 				setParentAccountId(accountEntry::getParentAccountEntryId);
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> PermissionUtil.toPermissions(
+						() -> PermissionUtil.toPermissions(
 							accountEntry.getCompanyId(),
 							accountEntry.getAccountEntryGroupId(),
 							accountEntry.getAccountEntryId(),
 							AccountEntry.class.getName(), _permissionService,
 							_resourceActionLocalService)));
 				setPostalAddresses(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"postalAddresses",
-						nestedFieldNames -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							accountEntry.getListTypeAddresses(
 								PostalAddressUtil.
 									getAccountEntryAddressListTypeIds(
@@ -296,9 +296,9 @@ public class AccountResourceDTOConverter
 				setStatus(accountEntry::getStatus);
 				setTaxId(accountEntry::getTaxIdNumber);
 				setTaxonomyCategoryBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"taxonomyCategoryBriefs",
-						nestedFieldNames -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_assetCategoryLocalService.getCategories(
 								AccountEntry.class.getName(),
 								accountEntry.getAccountEntryId()),

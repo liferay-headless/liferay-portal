@@ -135,7 +135,9 @@ public class SitePageDTOConverter implements DTOConverter<Layout, SitePage> {
 
 						return parentLayout.getExternalReferenceCode();
 					});
-				setPermissions(() -> _toPermissions(layout));
+				setPermissions(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						"permissions", () -> _toPermissions(layout)));
 				setStatus(
 					() -> {
 						if (LayoutUtil.isDraft(layout)) {
@@ -316,22 +318,16 @@ public class SitePageDTOConverter implements DTOConverter<Layout, SitePage> {
 	}
 
 	private Permission[] _toPermissions(Layout layout) throws Exception {
-		return NestedFieldsSupplier.supply(
-			"permissions",
-			nestedFieldNames -> {
-				_permissionService.checkPermission(
-					layout.getGroupId(), Layout.class.getName(),
-					layout.getPlid());
+		_permissionService.checkPermission(
+			layout.getGroupId(), Layout.class.getName(), layout.getPlid());
 
-				Collection<Permission> permissions =
-					PermissionUtil.getPermissions(
-						layout.getCompanyId(),
-						_resourceActionLocalService.getResourceActions(
-							Layout.class.getName()),
-						layout.getPlid(), Layout.class.getName(), null);
+		Collection<Permission> permissions = PermissionUtil.getPermissions(
+			layout.getCompanyId(),
+			_resourceActionLocalService.getResourceActions(
+				Layout.class.getName()),
+			layout.getPlid(), Layout.class.getName(), null);
 
-				return permissions.toArray(new Permission[0]);
-			});
+		return permissions.toArray(new Permission[0]);
 	}
 
 	private WidgetPageSettings _toWidgetPageSettings(Layout layout) {

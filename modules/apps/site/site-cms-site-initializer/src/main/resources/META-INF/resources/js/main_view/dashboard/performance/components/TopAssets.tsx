@@ -36,8 +36,9 @@ const TREND_RENDERER = 'TopAssetsTrendRenderer';
 const API_URL = '/o/analytics-cms-rest/v1.0/performance-top-asset';
 
 const NESTED_FIELDS =
-	'nestedFields=embedded,file.metadata,file.previewURL,file.thumbnailURL,' +
-	'systemProperties.objectDefinitionBrief';
+	'nestedFields=embedded,embedded.file.metadata,embedded.file.previewURL,' +
+	'embedded.file.thumbnailURL,' +
+	'embedded.systemProperties.objectDefinitionBrief&nestedFieldsDepth=2';
 
 function TitleCell({itemData, value}: {itemData: any; value: string}) {
 	const {additionalProps} = useContext(PerformanceContext);

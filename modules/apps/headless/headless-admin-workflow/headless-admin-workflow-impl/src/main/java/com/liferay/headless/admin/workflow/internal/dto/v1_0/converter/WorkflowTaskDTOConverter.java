@@ -217,10 +217,9 @@ public class WorkflowTaskDTOConverter
 						dtoConverterContext.getLocale(),
 						workflowTask.getOptionalAttributes()));
 				setSlaResults(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"slaResults",
-						nestedFieldNames -> _toSLAResults(
-							workflowTask.getWorkflowTaskId())));
+						() -> _toSLAResults(workflowTask.getWorkflowTaskId())));
 				setWorkflowDefinitionId(workflowTask::getWorkflowDefinitionId);
 				setWorkflowDefinitionName(
 					workflowTask::getWorkflowDefinitionName);

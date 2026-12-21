@@ -77,9 +77,9 @@ public class UserGroupResourceDTOConverter
 			{
 				setActions(dtoConverterContext::getActions);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								userGroup.getUserId()))));
@@ -90,25 +90,25 @@ public class UserGroupResourceDTOConverter
 				setId(userGroup::getUserGroupId);
 				setName(userGroup::getName);
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> PermissionUtil.toPermissions(
+						() -> PermissionUtil.toPermissions(
 							userGroup.getCompanyId(), userGroup.getGroupId(),
 							userGroup.getUserGroupId(),
 							UserGroup.class.getName(), _permissionService,
 							_resourceActionLocalService)));
 				setRoleBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"roleBriefs",
-						fieldName -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_roleService.getGroupRoles(userGroup.getGroupId()),
 							role -> RoleBriefUtil.toRoleBrief(
 								dtoConverterContext, role),
 							RoleBrief.class)));
 				setUserAccountBriefs(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"userAccountBriefs",
-						fieldName -> TransformUtil.transformToArray(
+						() -> TransformUtil.transformToArray(
 							_userLocalService.getUserGroupUsers(
 								userGroup.getUserGroupId()),
 							UserAccountBriefUtil::toUserAccountBrief,

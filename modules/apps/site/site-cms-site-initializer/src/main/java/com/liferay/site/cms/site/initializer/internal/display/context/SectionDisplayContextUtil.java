@@ -227,7 +227,7 @@ public class SectionDisplayContextUtil {
 			httpServletRequest.getAttribute(InfoDisplayWebKeys.INFO_ITEM),
 			rootObjectEntryFolderExternalReferenceCode);
 
-		StringBundler sb = new StringBundler(16);
+		StringBundler sb = new StringBundler(17);
 
 		sb.append("emptySearch=true&filter=");
 
@@ -253,17 +253,19 @@ public class SectionDisplayContextUtil {
 		}
 
 		sb.append("&nestedFields=embedded,embedded.images,");
-		sb.append("embeddedTaxonomyCategory,");
-		sb.append("file.metadata,file.previewURL,file.thumbnailURL,");
-		sb.append("modifiedBy,numberOfObjectEntries,");
-		sb.append("numberOfObjectEntryFolders,");
-		sb.append("systemProperties.collaboratorBrief,");
-		sb.append("systemProperties.objectDefinitionBrief");
+		sb.append("embedded.embeddedTaxonomyCategory,");
+		sb.append("embedded.file.metadata,embedded.file.previewURL,");
+		sb.append("embedded.file.thumbnailURL,embedded.modifiedBy,");
+		sb.append("embedded.numberOfObjectEntries,");
+		sb.append("embedded.numberOfObjectEntryFolders,");
+		sb.append("embedded.systemProperties.collaboratorBrief,");
+		sb.append("embedded.systemProperties.objectDefinitionBrief");
 
 		if (FeatureFlagManagerUtil.isEnabled(
 				themeDisplay.getCompanyId(), "LPD-103654")) {
 
-			sb.append(",systemProperties.subscribedObjectEntryFolderBrief");
+			sb.append(
+				",embedded.systemProperties.subscribedObjectEntryFolderBrief");
 		}
 
 		sb.append("&nestedFieldsDepth=2&sort=dateModified:desc");

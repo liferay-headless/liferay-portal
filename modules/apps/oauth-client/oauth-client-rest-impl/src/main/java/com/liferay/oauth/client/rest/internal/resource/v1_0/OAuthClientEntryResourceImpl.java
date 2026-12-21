@@ -336,10 +336,9 @@ public class OAuthClientEntryResourceImpl
 				setOidcUserInfoMapperJSON(
 					serviceBuilderOAuthClientEntry::getOIDCUserInfoMapperJSON);
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						fieldName -> _toPermissions(
-							serviceBuilderOAuthClientEntry)));
+						() -> _toPermissions(serviceBuilderOAuthClientEntry)));
 				setTokenConnectionTimeout(
 					serviceBuilderOAuthClientEntry::getTokenConnectionTimeout);
 				setTokenRequestParametersJSON(

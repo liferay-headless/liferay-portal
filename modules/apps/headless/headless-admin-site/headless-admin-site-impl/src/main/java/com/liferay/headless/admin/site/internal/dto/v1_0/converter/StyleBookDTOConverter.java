@@ -93,9 +93,9 @@ public class StyleBookDTOConverter
 						dtoConverterContext.getLocale(), scopeGroupId));
 				setThemeId(styleBookEntry::getThemeId);
 				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"thumbnailURLReference",
-						fieldName -> {
+						() -> {
 							long previewFileEntryId =
 								styleBookEntry.getPreviewFileEntryId();
 

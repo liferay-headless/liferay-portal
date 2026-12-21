@@ -80,7 +80,8 @@ const MAX_CONTRIBUTORS = 7;
 
 export const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
-const NESTED_FIELDS = 'embedded,systemProperties.objectDefinitionBrief';
+const NESTED_FIELDS =
+	'embedded,embedded.systemProperties.objectDefinitionBrief';
 
 const SEARCH_URL = '/o/search/v1.0/search';
 
@@ -314,6 +315,7 @@ function getAssetListURL(filter: string, sort: string, groupIds: number[]) {
 		emptySearch: 'true',
 		filter: getScopedFilter(filter, groupIds),
 		nestedFields: NESTED_FIELDS,
+		nestedFieldsDepth: '2',
 		pageSize: String(GOVERNANCE_ASSET_LIST_PAGE_SIZE),
 		sort,
 	});

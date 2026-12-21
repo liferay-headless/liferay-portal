@@ -29,6 +29,11 @@ public class NestedFieldsSupplier<T> {
 		}
 	}
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 *             #supplyUnsafeSupplier(String, UnsafeSupplier)}
+	 */
+	@Deprecated
 	public static <T> T supply(
 			String nestedField,
 			UnsafeFunction<String, T, Exception> unsafeFunction)
@@ -97,8 +102,35 @@ public class NestedFieldsSupplier<T> {
 			return () -> null;
 		}
 
+		try (SafeCloseable safeCloseable =
+				NestedFieldsContextThreadLocal.
+					setNestedFieldsContextWithSafeCloseable(
+						_createNestedFieldsContext(
+							nestedField, oldNestedFieldsContext))) {
+
+			return supplyUnsafeSupplier(nestedField, unsafeSupplier);
+		}
+	}
+
+	public static <T> UnsafeSupplier<T, Exception> supplyUnsafeSupplier(
+		String nestedField, UnsafeSupplier<T, Exception> unsafeSupplier) {
+
+		NestedFieldsContext oldNestedFieldsContext =
+			NestedFieldsContextThreadLocal.getNestedFieldsContext();
+
+		if (!_mustProcessNestedFields(oldNestedFieldsContext)) {
+			return () -> null;
+		}
+
+		List<String> nestedFields = oldNestedFieldsContext.getNestedFields();
+
+		if (!nestedFields.contains(nestedField)) {
+			return () -> null;
+		}
+
 		NestedFieldsContext nestedFieldsContext = _createNestedFieldsContext(
-			nestedField, oldNestedFieldsContext);
+			oldNestedFieldsContext.getCurrentDepth() + 1, nestedFields,
+			oldNestedFieldsContext);
 
 		return () -> {
 			try (SafeCloseable safeCloseable =
@@ -106,7 +138,7 @@ public class NestedFieldsSupplier<T> {
 						setNestedFieldsContextWithSafeCloseable(
 							nestedFieldsContext)) {
 
-				return supply(nestedField, __ -> unsafeSupplier.get());
+				return unsafeSupplier.get();
 			}
 		};
 	}
@@ -160,35 +192,43 @@ public class NestedFieldsSupplier<T> {
 	}
 
 	private static NestedFieldsContext _createNestedFieldsContext(
-		String nestedField, NestedFieldsContext nestedFieldsContext) {
+		int currentDepth, List<String> nestedFields,
+		NestedFieldsContext nestedFieldsContext) {
 
-		String prefix = nestedField + ".";
-
-		List<String> nestedFields = TransformUtil.transform(
-			nestedFieldsContext.getNestedFields(),
-			currentNestedField -> {
-				if (currentNestedField.equals(nestedField)) {
-					return nestedField;
-				}
-
-				if (currentNestedField.startsWith(prefix)) {
-					return currentNestedField.substring(prefix.length());
-				}
-
-				return null;
-			});
-
-		NestedFieldsContext scopedNestedFieldsContext = new NestedFieldsContext(
+		NestedFieldsContext newNestedFieldsContext = new NestedFieldsContext(
 			nestedFieldsContext.getDepth(), nestedFieldsContext.getMessage(),
 			nestedFields, nestedFieldsContext.getPathParameters(),
 			nestedFieldsContext.getQueryParameters(),
 			nestedFieldsContext.getResourceVersion());
 
-		for (int i = 0; i < nestedFieldsContext.getCurrentDepth(); i++) {
-			scopedNestedFieldsContext.incrementCurrentDepth();
+		for (int i = 0; i < currentDepth; i++) {
+			newNestedFieldsContext.incrementCurrentDepth();
 		}
 
-		return scopedNestedFieldsContext;
+		return newNestedFieldsContext;
+	}
+
+	private static NestedFieldsContext _createNestedFieldsContext(
+		String nestedField, NestedFieldsContext nestedFieldsContext) {
+
+		String prefix = nestedField + ".";
+
+		return _createNestedFieldsContext(
+			nestedFieldsContext.getCurrentDepth(),
+			TransformUtil.transform(
+				nestedFieldsContext.getNestedFields(),
+				currentNestedField -> {
+					if (currentNestedField.equals(nestedField)) {
+						return nestedField;
+					}
+
+					if (currentNestedField.startsWith(prefix)) {
+						return currentNestedField.substring(prefix.length());
+					}
+
+					return null;
+				}),
+			nestedFieldsContext);
 	}
 
 	private static boolean _mustProcessNestedFields(

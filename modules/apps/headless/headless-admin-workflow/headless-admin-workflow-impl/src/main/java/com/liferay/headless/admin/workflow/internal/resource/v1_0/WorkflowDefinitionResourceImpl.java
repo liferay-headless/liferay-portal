@@ -506,9 +506,9 @@ public class WorkflowDefinitionResourceImpl
 							workflowNode),
 						Node.class));
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> {
+						() -> {
 							KaleoDefinitionVersion kaleoDefinitionVersion =
 								_kaleoDefinitionVersionLocalService.
 									fetchKaleoDefinitionVersion(

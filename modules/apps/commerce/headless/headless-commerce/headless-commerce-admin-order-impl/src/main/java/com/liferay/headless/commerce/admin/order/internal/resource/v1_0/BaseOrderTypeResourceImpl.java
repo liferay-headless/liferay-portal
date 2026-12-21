@@ -280,9 +280,9 @@ public abstract class BaseOrderTypeResourceImpl
 		OrderType getOrderType = doGetOrderType(id);
 
 		getOrderType.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getOrderTypePermissionsPage(getOrderType.getId(), null);
 
@@ -342,9 +342,9 @@ public abstract class BaseOrderTypeResourceImpl
 			externalReferenceCode);
 
 		getOrderType.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getOrderTypePermissionsPage(getOrderType.getId(), null);
 
@@ -498,9 +498,9 @@ public abstract class BaseOrderTypeResourceImpl
 
 		for (OrderType orderType : orderTypesPage.getItems()) {
 			orderType.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getOrderTypePermissionsPage(
 								orderType.getId(), null);
@@ -705,9 +705,9 @@ public abstract class BaseOrderTypeResourceImpl
 				postOrderType.getId(), permissions);
 
 			postOrderType.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -894,9 +894,9 @@ public abstract class BaseOrderTypeResourceImpl
 				putOrderType.getId(), permissions);
 
 			putOrderType.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1967,4 +1967,4 @@ public abstract class BaseOrderTypeResourceImpl
 		LogFactoryUtil.getLog(BaseOrderTypeResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:55767686
+// LIFERAY-REST-BUILDER-HASH:-2097388713

@@ -405,9 +405,9 @@ public class ListTypeDefinitionResourceImpl
 					() -> LocalizedMapUtil.getI18nMap(
 						serviceBuilderListTypeDefinition.getNameMap()));
 				setPermissions(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"permissions",
-						nestedFieldNames -> {
+						() -> {
 							_permissionService.checkPermission(
 								contextCompany.getGroupId(), permissionName,
 								serviceBuilderListTypeDefinition.

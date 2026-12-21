@@ -71,7 +71,7 @@ public class ProductsSectionDisplayContextTest {
 				StringBundler.concat(
 					"emptySearch=true&filter=cmsRoot eq true and cmsSection ",
 					"eq 'products' and status in (0, 2, 3, 1, 7)&nestedFields=",
-					"embedded,embedded.images,systemProperties.",
+					"embedded,embedded.images,embedded.systemProperties.",
 					"objectDefinitionBrief&nestedFieldsDepth=2"),
 				additionalProps.get("additionalAPIURLParameters"));
 			Assert.assertFalse(

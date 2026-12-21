@@ -142,9 +142,9 @@ public class SharedAssetDTOConverter
 				setExternalReferenceCode(
 					sharingEntry::getExternalReferenceCode);
 				setFile(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"file",
-						fieldName -> _getFileEntry(sharingEntry.getClassPK())));
+						() -> _getFileEntry(sharingEntry.getClassPK())));
 				setFileTypeIcon(
 					() -> {
 						if (StringUtil.equals(

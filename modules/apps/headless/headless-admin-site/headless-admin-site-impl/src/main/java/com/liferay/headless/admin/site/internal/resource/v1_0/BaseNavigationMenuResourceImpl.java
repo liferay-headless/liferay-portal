@@ -190,9 +190,9 @@ public abstract class BaseNavigationMenuResourceImpl
 			siteExternalReferenceCode, navigationMenuExternalReferenceCode);
 
 		getNavigationMenu.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getSiteNavigationMenuPermissionsPage(
 							siteExternalReferenceCode,
@@ -373,9 +373,9 @@ public abstract class BaseNavigationMenuResourceImpl
 
 		for (NavigationMenu navigationMenu : navigationMenusPage.getItems()) {
 			navigationMenu.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getSiteNavigationMenuPermissionsPage(
 								siteExternalReferenceCode,
@@ -443,9 +443,9 @@ public abstract class BaseNavigationMenuResourceImpl
 					postNavigationMenu.getExternalReferenceCode(), permissions);
 
 			postNavigationMenu.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -668,9 +668,9 @@ public abstract class BaseNavigationMenuResourceImpl
 					putNavigationMenu.getExternalReferenceCode(), permissions);
 
 			putNavigationMenu.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1716,4 +1716,4 @@ public abstract class BaseNavigationMenuResourceImpl
 		LogFactoryUtil.getLog(BaseNavigationMenuResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2050310571
+// LIFERAY-REST-BUILDER-HASH:-1188176877

@@ -303,9 +303,9 @@ public class CurrencyResourceImpl
 				setActive(commerceCurrency::isActive);
 				setCode(commerceCurrency::getCode);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commerceCurrency.getUserId()))));

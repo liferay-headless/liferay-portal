@@ -301,9 +301,9 @@ public class AssetLibraryResourceImpl
 				updatedAssetLibrary.getExternalReferenceCode(), permissions);
 
 			updatedAssetLibrary.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 

@@ -165,17 +165,22 @@ public class AttachmentObjectFieldBusinessType
 						DLFileEntry::getExternalReferenceCode,
 						dlFileEntryUnsafeSupplierValue));
 				setFileBase64(
-					() -> _toValue(
-						dlFileEntry -> _getFileBase64(dlFileEntry, objectField),
-						dlFileEntryUnsafeSupplierValue));
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						objectField.getName() + ".fileBase64",
+						() -> _toValue(
+							dlFileEntry -> Base64.encode(
+								_file.getBytes(dlFileEntry.getContentStream())),
+							dlFileEntryUnsafeSupplierValue)));
 				setFileURL(
 					() -> _toValue(
 						dlFileEntry -> _getFileURL(dlFileEntry, objectField),
 						dlFileEntryUnsafeSupplierValue));
 				setFolder(
-					() -> _toValue(
-						dlFileEntry -> _getFolder(dlFileEntry, objectField),
-						dlFileEntryUnsafeSupplierValue));
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						objectField.getName() + ".folder",
+						() -> _toValue(
+							dlFileEntry -> _getFolder(dlFileEntry, objectField),
+							dlFileEntryUnsafeSupplierValue)));
 				setId(() -> fileEntryId);
 				setLink(
 					() -> _toValue(
@@ -187,11 +192,13 @@ public class AttachmentObjectFieldBusinessType
 							GuestOrUserUtil.getPermissionChecker(), _portal),
 						dlFileEntryUnsafeSupplierValue));
 				setMetadata(
-					() -> _toValue(
-						liferayFileEntry -> _getMetadata(
-							liferayFileEntry.getFileVersion(),
-							dtoConverterContext.getLocale(), objectField),
-						liferayFileEntryUnsafeSupplierValue));
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						objectField.getName() + ".metadata",
+						() -> _toValue(
+							liferayFileEntry -> _getMetadata(
+								liferayFileEntry.getFileVersion(),
+								dtoConverterContext.getLocale()),
+							liferayFileEntryUnsafeSupplierValue)));
 				setMimeType(
 					() -> _toValue(
 						DLFileEntry::getMimeType,
@@ -201,10 +208,20 @@ public class AttachmentObjectFieldBusinessType
 						DLFileEntry::getFileName,
 						dlFileEntryUnsafeSupplierValue));
 				setPreviewURL(
-					() -> _toValue(
-						liferayFileEntry -> _getPreviewURL(
-							liferayFileEntry, objectField),
-						liferayFileEntryUnsafeSupplierValue));
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						objectField.getName() + ".previewURL",
+						() -> _toValue(
+							liferayFileEntry -> {
+								String previewURL = _getPreviewURL(
+									liferayFileEntry);
+
+								if (Validator.isNull(previewURL)) {
+									return null;
+								}
+
+								return previewURL;
+							},
+							liferayFileEntryUnsafeSupplierValue)));
 				setScope(
 					() -> _toValue(
 						dlFileEntry -> _getScope(
@@ -217,10 +234,12 @@ public class AttachmentObjectFieldBusinessType
 							dtoConverterContext.getLocale()),
 						dlFileEntryUnsafeSupplierValue));
 				setThumbnailURL(
-					() -> _toValue(
-						liferayFileEntry -> _getThumbnailURL(
-							liferayFileEntry, objectField),
-						liferayFileEntryUnsafeSupplierValue));
+					NestedFieldsSupplier.supplyUnsafeSupplier(
+						objectField.getName() + ".thumbnailURL",
+						() -> _toValue(
+							AttachmentObjectFieldBusinessType.this::
+								_getThumbnailURL,
+							liferayFileEntryUnsafeSupplierValue)));
 			}
 		};
 	}
@@ -505,16 +524,6 @@ public class AttachmentObjectFieldBusinessType
 		return Long.valueOf(ddmFieldAttribute.getAttributeValue());
 	}
 
-	private String _getFileBase64(
-			DLFileEntry dlFileEntry, ObjectField objectField)
-		throws Exception {
-
-		return NestedFieldsSupplier.supply(
-			objectField.getName() + ".fileBase64",
-			fieldName -> Base64.encode(
-				_file.getBytes(dlFileEntry.getContentStream())));
-	}
-
 	private Object _getFileEntryId(Object value) throws PortalException {
 		if (value instanceof FileEntry fileEntry) {
 			long fileEntryId = GetterUtil.getLong(fileEntry.getId());
@@ -576,78 +585,68 @@ public class AttachmentObjectFieldBusinessType
 	private Folder _getFolder(DLFileEntry dlFileEntry, ObjectField objectField)
 		throws Exception {
 
-		return NestedFieldsSupplier.supply(
-			objectField.getName() + ".folder",
-			fieldName -> {
-				if (!Objects.equals(
-						ObjectFieldSettingConstants.VALUE_DOCS_AND_MEDIA,
-						ObjectFieldSettingUtil.getValue(
-							ObjectFieldSettingConstants.NAME_FILE_SOURCE,
-							objectField))) {
+		if (!Objects.equals(
+				ObjectFieldSettingConstants.VALUE_DOCS_AND_MEDIA,
+				ObjectFieldSettingUtil.getValue(
+					ObjectFieldSettingConstants.NAME_FILE_SOURCE,
+					objectField))) {
 
-					return null;
-				}
+			return null;
+		}
 
-				return new Folder() {
-					{
-						setExternalReferenceCode(
-							() -> {
-								if (dlFileEntry.getFolderId() == 0) {
-									return null;
-								}
-
-								DLFolder dlFolder = dlFileEntry.getFolder();
-
-								return dlFolder.getExternalReferenceCode();
-							});
-						setSiteId(dlFileEntry::getGroupId);
-					}
-				};
-			});
-	}
-
-	private Map<String, Object> _getMetadata(
-			FileVersion fileVersion, Locale locale, ObjectField objectField)
-		throws Exception {
-
-		return NestedFieldsSupplier.supply(
-			objectField.getName() + ".metadata",
-			fieldName -> {
-				if (fileVersion.getSize() == 0) {
-					return null;
-				}
-
-				List<DLFileEntryMetadata> dlFileEntryMetadatas =
-					_dlFileEntryMetadataLocalService.
-						getFileVersionFileEntryMetadatas(
-							fileVersion.getFileVersionId());
-
-				long tiffImageLength = _getDDMFormFieldsValueValue(
-					dlFileEntryMetadatas, "TIFF_IMAGE_LENGTH");
-				long tiffImageWidth = _getDDMFormFieldsValueValue(
-					dlFileEntryMetadatas, "TIFF_IMAGE_WIDTH");
-
-				return HashMapBuilder.<String, Object>put(
-					"aspectRatio",
-					_getAspectRatio(tiffImageLength, tiffImageWidth, locale)
-				).put(
-					"numberOfPages",
+		return new Folder() {
+			{
+				setExternalReferenceCode(
 					() -> {
-						if (!PDFProcessorUtil.hasImages(fileVersion) &&
-							!PDFProcessorUtil.isDocumentSupported(
-								fileVersion.getMimeType())) {
-
+						if (dlFileEntry.getFolderId() == 0) {
 							return null;
 						}
 
-						return PDFProcessorUtil.getPreviewFileCount(
-							fileVersion);
-					}
-				).put(
-					"resolution",
-					_getResolution(tiffImageLength, tiffImageWidth, locale)
-				).build();
-			});
+						DLFolder dlFolder = dlFileEntry.getFolder();
+
+						return dlFolder.getExternalReferenceCode();
+					});
+				setSiteId(dlFileEntry::getGroupId);
+			}
+		};
+	}
+
+	private Map<String, Object> _getMetadata(
+			FileVersion fileVersion, Locale locale)
+		throws Exception {
+
+		if (fileVersion.getSize() == 0) {
+			return null;
+		}
+
+		List<DLFileEntryMetadata> dlFileEntryMetadatas =
+			_dlFileEntryMetadataLocalService.getFileVersionFileEntryMetadatas(
+				fileVersion.getFileVersionId());
+
+		long tiffImageLength = _getDDMFormFieldsValueValue(
+			dlFileEntryMetadatas, "TIFF_IMAGE_LENGTH");
+		long tiffImageWidth = _getDDMFormFieldsValueValue(
+			dlFileEntryMetadatas, "TIFF_IMAGE_WIDTH");
+
+		return HashMapBuilder.<String, Object>put(
+			"aspectRatio",
+			_getAspectRatio(tiffImageLength, tiffImageWidth, locale)
+		).put(
+			"numberOfPages",
+			() -> {
+				if (!PDFProcessorUtil.hasImages(fileVersion) &&
+					!PDFProcessorUtil.isDocumentSupported(
+						fileVersion.getMimeType())) {
+
+					return null;
+				}
+
+				return PDFProcessorUtil.getPreviewFileCount(fileVersion);
+			}
+		).put(
+			"resolution",
+			_getResolution(tiffImageLength, tiffImageWidth, locale)
+		).build();
 	}
 
 	private String _getPreviewURL(LiferayFileEntry liferayFileEntry)
@@ -662,23 +661,6 @@ public class AttachmentObjectFieldBusinessType
 		return _dlURLHelper.getPreviewURL(
 			liferayFileEntry, liferayFileEntry.getFileVersion(), null,
 			StringPool.BLANK, false, false);
-	}
-
-	private String _getPreviewURL(
-			LiferayFileEntry liferayFileEntry, ObjectField objectField)
-		throws Exception {
-
-		return NestedFieldsSupplier.supply(
-			objectField.getName() + ".previewURL",
-			fieldName -> {
-				String previewURL = _getPreviewURL(liferayFileEntry);
-
-				if (Validator.isNull(previewURL)) {
-					return null;
-				}
-
-				return previewURL;
-			});
 	}
 
 	private String _getResolution(
@@ -733,22 +715,17 @@ public class AttachmentObjectFieldBusinessType
 			group.getExternalReferenceCode(), Scope.Type.SITE);
 	}
 
-	private String _getThumbnailURL(
-			LiferayFileEntry liferayFileEntry, ObjectField objectField)
+	private String _getThumbnailURL(LiferayFileEntry liferayFileEntry)
 		throws Exception {
 
-		return NestedFieldsSupplier.supply(
-			objectField.getName() + ".thumbnailURL",
-			fieldName -> {
-				String thumbnailURL = _dlURLHelper.getThumbnailSrc(
-					liferayFileEntry, null);
+		String thumbnailURL = _dlURLHelper.getThumbnailSrc(
+			liferayFileEntry, null);
 
-				if (Validator.isNull(thumbnailURL)) {
-					return null;
-				}
+		if (Validator.isNull(thumbnailURL)) {
+			return null;
+		}
 
-				return thumbnailURL;
-			});
+		return thumbnailURL;
 	}
 
 	private <S, T> T _toValue(

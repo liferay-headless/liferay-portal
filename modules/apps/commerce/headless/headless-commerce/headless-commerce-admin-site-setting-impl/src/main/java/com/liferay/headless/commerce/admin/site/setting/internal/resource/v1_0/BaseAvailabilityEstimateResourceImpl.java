@@ -255,9 +255,9 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 			doGetAvailabilityEstimate(id);
 
 		getAvailabilityEstimate.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getAvailabilityEstimatePermissionsPage(
 							getAvailabilityEstimate.getId(), null);
@@ -320,9 +320,9 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 				externalReferenceCode);
 
 		getAvailabilityEstimate.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getAvailabilityEstimatePermissionsPage(
 							getAvailabilityEstimate.getId(), null);
@@ -479,9 +479,9 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 				availabilityEstimatesPage.getItems()) {
 
 			availabilityEstimate.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getAvailabilityEstimatePermissionsPage(
 								availabilityEstimate.getId(), null);
@@ -793,9 +793,9 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 					putAvailabilityEstimate.getId(), permissions);
 
 			putAvailabilityEstimate.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -913,9 +913,9 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 					putAvailabilityEstimate.getId(), permissions);
 
 			putAvailabilityEstimate.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1994,4 +1994,4 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 		LogFactoryUtil.getLog(BaseAvailabilityEstimateResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:132487206
+// LIFERAY-REST-BUILDER-HASH:-665687177

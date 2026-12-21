@@ -434,9 +434,9 @@ public abstract class BasePageTemplateSetResourceImpl
 			siteExternalReferenceCode, pageTemplateSetExternalReferenceCode);
 
 		getPageTemplateSet.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getSitePageTemplateSetPermissionsPage(
 							siteExternalReferenceCode,
@@ -628,9 +628,9 @@ public abstract class BasePageTemplateSetResourceImpl
 				pageTemplateSetsPage.getItems()) {
 
 			pageTemplateSet.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getSitePageTemplateSetPermissionsPage(
 								siteExternalReferenceCode,
@@ -802,9 +802,9 @@ public abstract class BasePageTemplateSetResourceImpl
 					permissions);
 
 			postPageTemplateSet.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1084,9 +1084,9 @@ public abstract class BasePageTemplateSetResourceImpl
 					putPageTemplateSet.getExternalReferenceCode(), permissions);
 
 			putPageTemplateSet.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -2138,4 +2138,4 @@ public abstract class BasePageTemplateSetResourceImpl
 		LogFactoryUtil.getLog(BasePageTemplateSetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:904024881
+// LIFERAY-REST-BUILDER-HASH:518738415

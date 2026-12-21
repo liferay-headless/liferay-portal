@@ -71,9 +71,9 @@ public class ChannelDTOConverter
 					});
 				setAccountId(commerceChannel::getAccountEntryId);
 				setCreator(
-					() -> NestedFieldsSupplier.supply(
+					NestedFieldsSupplier.supplyUnsafeSupplier(
 						"creator",
-						fieldName -> CreatorUtil.toCreator(
+						() -> CreatorUtil.toCreator(
 							_portal,
 							_userLocalService.fetchUser(
 								commerceChannel.getUserId()))));

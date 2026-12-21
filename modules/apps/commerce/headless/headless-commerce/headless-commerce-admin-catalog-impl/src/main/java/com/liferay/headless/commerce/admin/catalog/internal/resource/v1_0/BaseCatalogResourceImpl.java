@@ -242,9 +242,9 @@ public abstract class BaseCatalogResourceImpl
 		Catalog getCatalog = doGetCatalog(id);
 
 		getCatalog.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getCatalogPermissionsPage(getCatalog.getId(), null);
 
@@ -299,9 +299,9 @@ public abstract class BaseCatalogResourceImpl
 			externalReferenceCode);
 
 		getCatalog.setPermissions(
-			() -> NestedFieldsSupplier.supply(
+			NestedFieldsSupplier.supplyUnsafeSupplier(
 				"permissions",
-				nestedField -> {
+				() -> {
 					Page<Permission> permissionsPage =
 						getCatalogPermissionsPage(getCatalog.getId(), null);
 
@@ -449,9 +449,9 @@ public abstract class BaseCatalogResourceImpl
 
 		for (Catalog catalog : catalogsPage.getItems()) {
 			catalog.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Page<Permission> permissionsPage =
 							getCatalogPermissionsPage(catalog.getId(), null);
 
@@ -664,9 +664,9 @@ public abstract class BaseCatalogResourceImpl
 				postCatalog.getId(), permissions);
 
 			postCatalog.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -853,9 +853,9 @@ public abstract class BaseCatalogResourceImpl
 				putCatalog.getId(), permissions);
 
 			putCatalog.setPermissions(
-				() -> NestedFieldsSupplier.supply(
+				NestedFieldsSupplier.supplyUnsafeSupplier(
 					"permissions",
-					nestedField -> {
+					() -> {
 						Collection<Permission> collection =
 							permissionsPage.getItems();
 
@@ -1930,4 +1930,4 @@ public abstract class BaseCatalogResourceImpl
 		LogFactoryUtil.getLog(BaseCatalogResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-966164026
+// LIFERAY-REST-BUILDER-HASH:-301896681
