@@ -1424,7 +1424,7 @@ public interface BlogPostingResource {
 						"/o/headless-delivery/v1.0/sites/{siteId}/blog-postings/by-friendly-url-path/{friendlyUrlPath}");
 
 			httpInvoker.path("siteId", siteId);
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
 				httpInvoker.userNameAndPassword(
@@ -3144,4 +3144,4 @@ public interface BlogPostingResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-236645073
+// LIFERAY-REST-BUILDER-HASH:-1595995825

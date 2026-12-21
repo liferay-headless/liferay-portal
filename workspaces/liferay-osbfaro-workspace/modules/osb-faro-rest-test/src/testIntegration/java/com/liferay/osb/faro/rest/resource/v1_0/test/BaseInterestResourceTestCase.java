@@ -1325,4 +1325,4 @@ public abstract class BaseInterestResourceTestCase {
 		_interestResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-323630542
+// LIFERAY-REST-BUILDER-HASH:924265152

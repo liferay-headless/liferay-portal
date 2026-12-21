@@ -696,4 +696,4 @@ public interface PageSpecificationVersionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1062844544
+// LIFERAY-REST-BUILDER-HASH:810449625

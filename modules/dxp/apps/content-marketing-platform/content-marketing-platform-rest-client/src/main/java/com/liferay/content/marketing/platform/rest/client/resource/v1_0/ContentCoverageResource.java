@@ -274,4 +274,4 @@ public interface ContentCoverageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-965598636
+// LIFERAY-REST-BUILDER-HASH:-1408820731

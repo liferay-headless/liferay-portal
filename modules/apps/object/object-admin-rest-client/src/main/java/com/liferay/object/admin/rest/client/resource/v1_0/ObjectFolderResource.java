@@ -1555,4 +1555,4 @@ public interface ObjectFolderResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:20075690
+// LIFERAY-REST-BUILDER-HASH:-2041458968

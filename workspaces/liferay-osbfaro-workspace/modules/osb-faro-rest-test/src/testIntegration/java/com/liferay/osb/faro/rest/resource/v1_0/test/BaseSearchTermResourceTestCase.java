@@ -1038,4 +1038,4 @@ public abstract class BaseSearchTermResourceTestCase {
 		_searchTermResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-595563410
+// LIFERAY-REST-BUILDER-HASH:-759260256

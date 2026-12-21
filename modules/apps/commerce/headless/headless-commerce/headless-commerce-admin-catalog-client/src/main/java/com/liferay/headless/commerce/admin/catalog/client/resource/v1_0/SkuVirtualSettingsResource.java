@@ -395,4 +395,4 @@ public interface SkuVirtualSettingsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:21537546
+// LIFERAY-REST-BUILDER-HASH:-2070496800

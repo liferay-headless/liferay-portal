@@ -2348,4 +2348,4 @@ public interface ImportProcessResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-544554093
+// LIFERAY-REST-BUILDER-HASH:-2078518308

@@ -2536,4 +2536,4 @@ public interface ShipmentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1160757343
+// LIFERAY-REST-BUILDER-HASH:-81996210

@@ -523,4 +523,4 @@ public interface PaymentMethodResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1510276478
+// LIFERAY-REST-BUILDER-HASH:878826945

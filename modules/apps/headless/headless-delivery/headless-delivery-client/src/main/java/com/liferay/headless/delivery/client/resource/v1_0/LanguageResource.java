@@ -643,4 +643,4 @@ public interface LanguageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1699605018
+// LIFERAY-REST-BUILDER-HASH:1353254036

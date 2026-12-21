@@ -1014,4 +1014,4 @@ public interface SignatureRequestResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1682064925
+// LIFERAY-REST-BUILDER-HASH:1789146806

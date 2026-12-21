@@ -622,4 +622,4 @@ public interface AddressResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-123540766
+// LIFERAY-REST-BUILDER-HASH:-759453986

@@ -1249,4 +1249,4 @@ public interface MultipartTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2086297866
+// LIFERAY-REST-BUILDER-HASH:-804156477

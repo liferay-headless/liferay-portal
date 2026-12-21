@@ -400,4 +400,4 @@ public interface SkuSubscriptionConfigurationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1233590326
+// LIFERAY-REST-BUILDER-HASH:-1749696872

@@ -524,4 +524,4 @@ public interface ShippingMethodResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:295148212
+// LIFERAY-REST-BUILDER-HASH:1340643559

@@ -527,4 +527,4 @@ public interface FormStructureResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-39395311
+// LIFERAY-REST-BUILDER-HASH:-1703174038

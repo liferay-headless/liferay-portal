@@ -937,4 +937,4 @@ public interface TaxCategoryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1396314853
+// LIFERAY-REST-BUILDER-HASH:1945901904

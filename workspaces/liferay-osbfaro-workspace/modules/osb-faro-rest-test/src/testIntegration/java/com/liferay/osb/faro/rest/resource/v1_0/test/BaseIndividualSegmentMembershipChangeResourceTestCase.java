@@ -1738,4 +1738,4 @@ public abstract class BaseIndividualSegmentMembershipChangeResourceTestCase {
 			_individualSegmentMembershipChangeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:839625531
+// LIFERAY-REST-BUILDER-HASH:1419318473

@@ -273,4 +273,4 @@ public interface AccountResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-870128149
+// LIFERAY-REST-BUILDER-HASH:285725958

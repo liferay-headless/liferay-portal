@@ -1370,4 +1370,4 @@ public abstract class BaseAccountLifecycleStageMetricResourceTestCase {
 				_accountLifecycleStageMetricResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-526379241
+// LIFERAY-REST-BUILDER-HASH:-2137584603

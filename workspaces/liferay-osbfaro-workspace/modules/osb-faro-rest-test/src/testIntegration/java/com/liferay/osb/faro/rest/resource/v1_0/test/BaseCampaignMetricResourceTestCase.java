@@ -1083,4 +1083,4 @@ public abstract class BaseCampaignMetricResourceTestCase {
 		_campaignMetricResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:417208887
+// LIFERAY-REST-BUILDER-HASH:-2010203671

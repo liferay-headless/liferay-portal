@@ -314,4 +314,4 @@ public interface MappedProductResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1571476378
+// LIFERAY-REST-BUILDER-HASH:498511488

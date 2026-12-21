@@ -286,4 +286,4 @@ public interface AssetLibraryScopeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-286706834
+// LIFERAY-REST-BUILDER-HASH:455830995

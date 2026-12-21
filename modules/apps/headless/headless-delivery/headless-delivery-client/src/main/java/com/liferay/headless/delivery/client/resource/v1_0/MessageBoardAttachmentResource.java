@@ -1807,4 +1807,4 @@ public interface MessageBoardAttachmentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1709036598
+// LIFERAY-REST-BUILDER-HASH:-238997652

@@ -1693,4 +1693,4 @@ public interface CompanyTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-618259286
+// LIFERAY-REST-BUILDER-HASH:1639351850

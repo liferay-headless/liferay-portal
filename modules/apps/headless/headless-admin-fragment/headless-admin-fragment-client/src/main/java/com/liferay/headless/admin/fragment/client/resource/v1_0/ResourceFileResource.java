@@ -1452,4 +1452,4 @@ public interface ResourceFileResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1158128140
+// LIFERAY-REST-BUILDER-HASH:-1846016090

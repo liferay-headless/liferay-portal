@@ -1089,4 +1089,4 @@ public interface BatchTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1140175862
+// LIFERAY-REST-BUILDER-HASH:955081992

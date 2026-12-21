@@ -1225,4 +1225,4 @@ public interface DiscountRuleResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-114621070
+// LIFERAY-REST-BUILDER-HASH:-1963458757

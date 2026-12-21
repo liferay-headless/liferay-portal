@@ -852,4 +852,4 @@ public interface DiagramResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-847650635
+// LIFERAY-REST-BUILDER-HASH:-1816897506

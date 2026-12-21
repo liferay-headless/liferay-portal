@@ -939,4 +939,4 @@ public interface PageExperienceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-109320127
+// LIFERAY-REST-BUILDER-HASH:-1631226699

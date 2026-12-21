@@ -529,4 +529,4 @@ public interface AssetLibraryTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1272863402
+// LIFERAY-REST-BUILDER-HASH:-1506330330

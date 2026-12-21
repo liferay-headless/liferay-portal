@@ -301,4 +301,4 @@ public interface HistogramMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1890637992
+// LIFERAY-REST-BUILDER-HASH:-1446705307

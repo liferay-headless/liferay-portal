@@ -1712,4 +1712,4 @@ public interface SiteTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1042283075
+// LIFERAY-REST-BUILDER-HASH:-592185422

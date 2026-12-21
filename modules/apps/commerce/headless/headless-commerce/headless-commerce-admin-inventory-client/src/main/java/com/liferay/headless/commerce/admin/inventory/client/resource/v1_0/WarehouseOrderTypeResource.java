@@ -1017,4 +1017,4 @@ public interface WarehouseOrderTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-80926253
+// LIFERAY-REST-BUILDER-HASH:-911393912

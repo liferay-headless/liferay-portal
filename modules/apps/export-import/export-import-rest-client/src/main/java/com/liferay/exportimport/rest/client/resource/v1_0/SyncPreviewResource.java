@@ -273,4 +273,4 @@ public interface SyncPreviewResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1656087648
+// LIFERAY-REST-BUILDER-HASH:-47320911

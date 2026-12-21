@@ -806,4 +806,4 @@ public interface WorkflowLogResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-177135716
+// LIFERAY-REST-BUILDER-HASH:1194648417

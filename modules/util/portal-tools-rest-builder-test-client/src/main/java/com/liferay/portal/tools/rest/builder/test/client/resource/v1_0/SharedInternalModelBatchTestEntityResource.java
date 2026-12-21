@@ -1014,4 +1014,4 @@ public interface SharedInternalModelBatchTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-83151113
+// LIFERAY-REST-BUILDER-HASH:723742812

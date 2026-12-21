@@ -994,7 +994,7 @@ public interface MessageBoardSectionResource {
 						"/o/headless-delivery/v1.0/sites/{siteId}/message-board-section/by-friendly-url-path/{friendlyUrlPath}");
 
 			httpInvoker.path("siteId", siteId);
-			httpInvoker.path("friendlyUrlPath", friendlyUrlPath);
+			httpInvoker.multiSegmentPath("friendlyUrlPath", friendlyUrlPath);
 
 			if ((_builder._login != null) && (_builder._password != null)) {
 				httpInvoker.userNameAndPassword(
@@ -2523,4 +2523,4 @@ public interface MessageBoardSectionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1649874119
+// LIFERAY-REST-BUILDER-HASH:882361285

@@ -804,4 +804,4 @@ public abstract class BaseEventMetricResourceTestCase {
 		_eventMetricResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-495613007
+// LIFERAY-REST-BUILDER-HASH:-2035044161

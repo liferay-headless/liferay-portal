@@ -265,6 +265,8 @@ public interface AccountLifecycleStageTransitionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -272,8 +274,6 @@ public interface AccountLifecycleStageTransitionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (country != null) {
 				httpInvoker.parameter("country", String.valueOf(country));
@@ -348,4 +348,4 @@ public interface AccountLifecycleStageTransitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2001122982
+// LIFERAY-REST-BUILDER-HASH:-793515690

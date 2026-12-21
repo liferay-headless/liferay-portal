@@ -730,4 +730,4 @@ public interface DispatchTriggerResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-594663018
+// LIFERAY-REST-BUILDER-HASH:240062593

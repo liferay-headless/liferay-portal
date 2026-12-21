@@ -1611,4 +1611,4 @@ public interface ObjectActionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:131432874
+// LIFERAY-REST-BUILDER-HASH:1367714010

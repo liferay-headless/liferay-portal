@@ -979,4 +979,4 @@ public interface DiscountProductResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:154926215
+// LIFERAY-REST-BUILDER-HASH:240632200

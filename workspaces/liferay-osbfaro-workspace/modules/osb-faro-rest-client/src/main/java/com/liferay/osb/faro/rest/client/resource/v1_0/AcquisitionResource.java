@@ -252,6 +252,8 @@ public interface AcquisitionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -259,8 +261,6 @@ public interface AcquisitionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (accountId != null) {
 				httpInvoker.parameter("accountId", String.valueOf(accountId));
@@ -321,4 +321,4 @@ public interface AcquisitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1669453797
+// LIFERAY-REST-BUILDER-HASH:1500222933

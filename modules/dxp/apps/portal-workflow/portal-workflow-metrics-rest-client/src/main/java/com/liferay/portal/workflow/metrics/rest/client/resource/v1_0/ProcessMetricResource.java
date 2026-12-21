@@ -567,4 +567,4 @@ public interface ProcessMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1582245305
+// LIFERAY-REST-BUILDER-HASH:1033605806

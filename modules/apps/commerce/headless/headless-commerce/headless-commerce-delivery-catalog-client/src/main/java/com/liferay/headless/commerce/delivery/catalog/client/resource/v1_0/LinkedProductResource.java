@@ -297,4 +297,4 @@ public interface LinkedProductResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1314326034
+// LIFERAY-REST-BUILDER-HASH:-2009882632

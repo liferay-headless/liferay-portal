@@ -2205,4 +2205,4 @@ public interface DisplayPageTemplateFolderResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1485356211
+// LIFERAY-REST-BUILDER-HASH:1920648124

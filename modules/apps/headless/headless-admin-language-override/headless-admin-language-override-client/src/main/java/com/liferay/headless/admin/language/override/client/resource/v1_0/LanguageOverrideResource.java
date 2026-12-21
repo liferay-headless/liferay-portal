@@ -1023,4 +1023,4 @@ public interface LanguageOverrideResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1799658330
+// LIFERAY-REST-BUILDER-HASH:-1887153283

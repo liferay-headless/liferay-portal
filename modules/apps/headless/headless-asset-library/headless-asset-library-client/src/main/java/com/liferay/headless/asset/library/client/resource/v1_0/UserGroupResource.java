@@ -835,4 +835,4 @@ public interface UserGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1416478161
+// LIFERAY-REST-BUILDER-HASH:-1631495083

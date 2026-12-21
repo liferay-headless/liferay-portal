@@ -280,4 +280,4 @@ public interface OrderAccountGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:459487703
+// LIFERAY-REST-BUILDER-HASH:341744362

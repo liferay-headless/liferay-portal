@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.vulcan.batch.engine.Field;
 import com.liferay.portal.vulcan.batch.engine.VulcanBatchEngineTaskItemDelegate;
@@ -213,8 +212,8 @@ public class PlanResourceTest extends BasePlanResourceTestCase {
 
 		HttpInvoker.HttpResponse httpResponse =
 			planResource.getPlanTemplateHttpResponse(
-				"com.liferay.object.rest.dto.v1_0.ObjectEntry" +
-					URLCodec.encodeURL("#") + objectDefinition.getName());
+				"com.liferay.object.rest.dto.v1_0.ObjectEntry#" +
+					objectDefinition.getName());
 
 		Assert.assertEquals(200, httpResponse.getStatusCode());
 

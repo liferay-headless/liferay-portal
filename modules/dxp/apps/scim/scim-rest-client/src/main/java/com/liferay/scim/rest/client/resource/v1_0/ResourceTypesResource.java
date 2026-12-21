@@ -375,4 +375,4 @@ public interface ResourceTypesResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-306335370
+// LIFERAY-REST-BUILDER-HASH:-1097125239

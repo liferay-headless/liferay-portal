@@ -671,4 +671,4 @@ public interface PaymentMethodGroupRelOrderTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-919942402
+// LIFERAY-REST-BUILDER-HASH:1329831353

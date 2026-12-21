@@ -1627,4 +1627,4 @@ public interface ObjectFieldResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:210351194
+// LIFERAY-REST-BUILDER-HASH:963598908

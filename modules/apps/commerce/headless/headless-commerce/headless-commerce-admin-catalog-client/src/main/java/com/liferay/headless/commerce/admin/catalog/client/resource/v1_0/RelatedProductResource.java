@@ -1095,4 +1095,4 @@ public interface RelatedProductResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-429018871
+// LIFERAY-REST-BUILDER-HASH:1026818135

@@ -1025,4 +1025,4 @@ public interface OrderRuleAccountGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1189637715
+// LIFERAY-REST-BUILDER-HASH:1820573326

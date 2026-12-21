@@ -1655,4 +1655,4 @@ public abstract class BaseCampaignResourceTestCase {
 		_campaignResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1964130161
+// LIFERAY-REST-BUILDER-HASH:228519325

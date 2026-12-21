@@ -854,4 +854,4 @@ public interface ContentTemplateResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:449569049
+// LIFERAY-REST-BUILDER-HASH:-2120048665

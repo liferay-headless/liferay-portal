@@ -249,6 +249,8 @@ public interface AccountLifecycleResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -256,8 +258,6 @@ public interface AccountLifecycleResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (search != null) {
 				httpInvoker.parameter("search", String.valueOf(search));
@@ -302,4 +302,4 @@ public interface AccountLifecycleResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1033454521
+// LIFERAY-REST-BUILDER-HASH:-48431959

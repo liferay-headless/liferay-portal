@@ -791,4 +791,4 @@ public interface StructuredContentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1164533287
+// LIFERAY-REST-BUILDER-HASH:313877072

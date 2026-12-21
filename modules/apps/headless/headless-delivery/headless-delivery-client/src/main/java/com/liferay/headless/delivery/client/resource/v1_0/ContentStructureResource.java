@@ -1605,4 +1605,4 @@ public interface ContentStructureResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-287066744
+// LIFERAY-REST-BUILDER-HASH:-1021400381

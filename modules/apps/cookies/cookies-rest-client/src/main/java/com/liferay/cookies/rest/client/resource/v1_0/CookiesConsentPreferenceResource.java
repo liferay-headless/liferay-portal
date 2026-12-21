@@ -616,4 +616,4 @@ public interface CookiesConsentPreferenceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1099254009
+// LIFERAY-REST-BUILDER-HASH:219351265

@@ -998,4 +998,4 @@ public interface DiscountSkuResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-878371231
+// LIFERAY-REST-BUILDER-HASH:-1865922524

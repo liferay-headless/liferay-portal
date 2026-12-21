@@ -1855,4 +1855,4 @@ public interface NotificationTemplateResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:613628428
+// LIFERAY-REST-BUILDER-HASH:-2053429048

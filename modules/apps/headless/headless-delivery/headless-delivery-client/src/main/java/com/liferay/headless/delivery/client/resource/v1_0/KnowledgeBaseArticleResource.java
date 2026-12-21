@@ -4041,4 +4041,4 @@ public interface KnowledgeBaseArticleResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1829823568
+// LIFERAY-REST-BUILDER-HASH:414225838

@@ -1457,4 +1457,4 @@ public interface ResourceFolderResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1225361342
+// LIFERAY-REST-BUILDER-HASH:-1851230708

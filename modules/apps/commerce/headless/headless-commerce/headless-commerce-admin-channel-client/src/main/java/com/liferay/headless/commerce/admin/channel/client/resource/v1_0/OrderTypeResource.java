@@ -402,4 +402,4 @@ public interface OrderTypeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:116095225
+// LIFERAY-REST-BUILDER-HASH:820437521

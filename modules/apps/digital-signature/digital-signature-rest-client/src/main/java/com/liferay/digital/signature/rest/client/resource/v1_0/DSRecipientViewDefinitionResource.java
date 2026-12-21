@@ -407,4 +407,4 @@ public interface DSRecipientViewDefinitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-100732366
+// LIFERAY-REST-BUILDER-HASH:729611262

@@ -2107,4 +2107,4 @@ public interface NavigationMenuResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1658399013
+// LIFERAY-REST-BUILDER-HASH:265839696

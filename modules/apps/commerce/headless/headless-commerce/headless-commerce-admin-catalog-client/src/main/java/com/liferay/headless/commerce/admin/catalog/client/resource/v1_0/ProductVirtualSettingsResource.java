@@ -397,4 +397,4 @@ public interface ProductVirtualSettingsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-650773694
+// LIFERAY-REST-BUILDER-HASH:-1519428968

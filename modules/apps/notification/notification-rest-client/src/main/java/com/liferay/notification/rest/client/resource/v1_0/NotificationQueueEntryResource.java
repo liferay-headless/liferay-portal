@@ -1136,4 +1136,4 @@ public interface NotificationQueueEntryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1830199502
+// LIFERAY-REST-BUILDER-HASH:-1291062189

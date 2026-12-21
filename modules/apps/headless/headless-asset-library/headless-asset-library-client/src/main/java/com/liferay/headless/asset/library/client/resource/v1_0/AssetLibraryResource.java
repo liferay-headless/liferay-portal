@@ -1987,4 +1987,4 @@ public interface AssetLibraryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2120516730
+// LIFERAY-REST-BUILDER-HASH:289659194

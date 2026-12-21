@@ -1599,4 +1599,4 @@ public abstract class BaseUserSessionResourceTestCase {
 		_userSessionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:299309966
+// LIFERAY-REST-BUILDER-HASH:796332444

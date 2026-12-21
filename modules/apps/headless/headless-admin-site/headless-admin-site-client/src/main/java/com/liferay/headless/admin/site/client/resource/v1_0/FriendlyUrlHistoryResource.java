@@ -542,4 +542,4 @@ public interface FriendlyUrlHistoryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1720128113
+// LIFERAY-REST-BUILDER-HASH:1540638135

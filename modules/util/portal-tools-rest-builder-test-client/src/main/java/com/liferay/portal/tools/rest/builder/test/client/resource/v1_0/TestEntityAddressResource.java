@@ -275,4 +275,4 @@ public interface TestEntityAddressResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-379517352
+// LIFERAY-REST-BUILDER-HASH:-1239702335

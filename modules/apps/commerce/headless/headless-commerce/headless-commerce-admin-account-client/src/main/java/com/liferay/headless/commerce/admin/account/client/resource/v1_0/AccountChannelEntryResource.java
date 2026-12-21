@@ -7834,4 +7834,4 @@ public interface AccountChannelEntryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1294495020
+// LIFERAY-REST-BUILDER-HASH:-2071665321

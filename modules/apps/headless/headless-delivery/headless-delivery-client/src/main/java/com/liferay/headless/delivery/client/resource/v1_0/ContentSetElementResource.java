@@ -1012,4 +1012,4 @@ public interface ContentSetElementResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:617635001
+// LIFERAY-REST-BUILDER-HASH:-248531132
