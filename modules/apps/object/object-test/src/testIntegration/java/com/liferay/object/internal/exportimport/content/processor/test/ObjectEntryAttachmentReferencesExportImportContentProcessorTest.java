@@ -64,7 +64,7 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessorTest {
 
 		Assert.assertEquals(
 			_getContent(targetGroup.getExternalReferenceCode(), text),
-			_replace(
+			_replaceExportImportContentReferences(
 				_getContent(sourceGroup.getExternalReferenceCode(), text),
 				portletDataContext));
 
@@ -82,7 +82,7 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessorTest {
 
 		Assert.assertEquals(
 			_getContent(targetGroup.getExternalReferenceCode(), text),
-			_replace(
+			_replaceExportImportContentReferences(
 				_getContent(sourceGroup.getExternalReferenceCode(), text),
 				portletDataContext));
 
@@ -90,7 +90,9 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessorTest {
 
 		String content = _getContent(RandomTestUtil.randomString(), text);
 
-		Assert.assertEquals(content, _replace(content, portletDataContext));
+		Assert.assertEquals(
+			content,
+			_replaceExportImportContentReferences(content, portletDataContext));
 	}
 
 	private Group _addGroup() throws Exception {
@@ -128,7 +130,7 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessorTest {
 			TestPropsValues.getCompanyId(), group.getGroupId(), null, null);
 	}
 
-	private String _replace(
+	private String _replaceExportImportContentReferences(
 			String content, PortletDataContext portletDataContext)
 		throws Exception {
 
