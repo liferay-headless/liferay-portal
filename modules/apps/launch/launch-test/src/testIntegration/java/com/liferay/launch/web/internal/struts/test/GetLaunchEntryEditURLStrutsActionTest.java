@@ -87,7 +87,9 @@ public class GetLaunchEntryEditURLStrutsActionTest {
 
 	@Test
 	public void testExecute() throws Exception {
-		Map<String, Serializable> values = _addLaunchEntryObjectEntryValues();
+		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry();
+
+		Map<String, Serializable> values = launchEntryObjectEntry.getValues();
 
 		JSONObject jsonObject = _jsonFactory.createJSONObject(
 			_testExecute(
@@ -110,9 +112,7 @@ public class GetLaunchEntryEditURLStrutsActionTest {
 			HttpServletResponse.SC_NOT_FOUND);
 	}
 
-	private Map<String, Serializable> _addLaunchEntryObjectEntryValues()
-		throws Exception {
-
+	private ObjectEntry _addLaunchEntryObjectEntry() throws Exception {
 		ObjectEntry launchSetObjectEntry = _addObjectEntry(
 			"LaunchSet",
 			HashMapBuilder.<String, Serializable>put(
@@ -122,15 +122,7 @@ public class GetLaunchEntryEditURLStrutsActionTest {
 			).build(),
 			WorkflowConstants.ACTION_SAVE_DRAFT);
 
-		return _addLaunchEntryObjectEntryValues(
-			launchSetObjectEntry.getObjectEntryId());
-	}
-
-	private Map<String, Serializable> _addLaunchEntryObjectEntryValues(
-			long launchSetId)
-		throws Exception {
-
-		ObjectEntry launchEntryObjectEntry = _addObjectEntry(
+		return _addObjectEntry(
 			"LaunchEntry",
 			HashMapBuilder.<String, Serializable>put(
 				"baseVersionKey", String.valueOf(_journalArticle.getVersion())
@@ -139,11 +131,10 @@ public class GetLaunchEntryEditURLStrutsActionTest {
 			).put(
 				"classPK", _journalArticle.getResourcePrimKey()
 			).put(
-				"r_launchSetToLaunchEntries_l_launchSetId", launchSetId
+				"r_launchSetToLaunchEntries_l_launchSetId",
+				launchSetObjectEntry.getObjectEntryId()
 			).build(),
 			WorkflowConstants.ACTION_PUBLISH);
-
-		return launchEntryObjectEntry.getValues();
 	}
 
 	private ObjectEntry _addObjectEntry(
