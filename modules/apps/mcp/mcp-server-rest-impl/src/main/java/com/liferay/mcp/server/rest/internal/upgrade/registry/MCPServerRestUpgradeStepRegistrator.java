@@ -24,11 +24,7 @@ import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.service.ObjectValidationRuleLocalService;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.dao.orm.DynamicQuery;
-import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
-import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.ReleaseLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcessFactory;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 
@@ -45,8 +41,6 @@ public class MCPServerRestUpgradeStepRegistrator
 	@Override
 	public void register(Registry registry) {
 		registry.registerInitialization();
-
-		registry.registerReleaseCreationUpgradeSteps(this::_addRelease);
 
 		registry.register(
 			"0.0.1", "1.0.0",
@@ -103,43 +97,28 @@ public class MCPServerRestUpgradeStepRegistrator
 					"')")));
 
 		registry.register(
-			"1.5.0", "1.6.0",
+			"1.5.0", "1.5.1",
+			new MCPServerPromptUpgradeProcess(
+				_companyLocalService, _listTypeDefinitionLocalService,
+				_objectDefinitionLocalService, _objectEntryLocalService,
+				_objectFieldLocalService, _objectFieldSettingLocalService,
+				_objectValidationRuleLocalService));
+
+		registry.register(
+			"1.5.1", "1.5.2",
+			new MCPServerProfileUpgradeProcess(
+				_companyLocalService, _listTypeDefinitionLocalService,
+				_objectDefinitionLocalService, _objectEntryLocalService,
+				_objectFieldLocalService, _objectFieldSettingLocalService,
+				_objectFolderLocalService, _objectRelationshipLocalService));
+
+		registry.register(
+			"1.5.2", "1.6.0",
 			new MCPServerProfilePathUpgradeProcess(
 				_companyLocalService, _objectDefinitionLocalService,
 				_objectEntryLocalService, _objectFieldLocalService,
 				_objectFieldSettingLocalService,
 				_objectValidationRuleLocalService));
-	}
-
-	private void _addRelease() {
-		Release release = _releaseLocalService.fetchRelease(
-			"com.liferay.mcp.server.rest.impl");
-
-		if (release != null) {
-			return;
-		}
-
-		DynamicQuery dynamicQuery =
-			_objectDefinitionLocalService.dynamicQuery();
-
-		dynamicQuery.add(
-			RestrictionsFactoryUtil.in(
-				"externalReferenceCode",
-				new String[] {
-					MCPServerConstants.
-						EXTERNAL_REFERENCE_CODE_MCP_SERVER_PROFILE,
-					MCPServerConstants.EXTERNAL_REFERENCE_CODE_MCP_SERVER_PROMPT
-				}));
-
-		long objectDefinitionsCount =
-			_objectDefinitionLocalService.dynamicQueryCount(dynamicQuery);
-
-		if (objectDefinitionsCount == 0) {
-			return;
-		}
-
-		_releaseLocalService.addRelease(
-			"com.liferay.mcp.server.rest.impl", "0.0.1");
 	}
 
 	@Reference
@@ -173,8 +152,5 @@ public class MCPServerRestUpgradeStepRegistrator
 
 	@Reference
 	private ObjectValidationRuleLocalService _objectValidationRuleLocalService;
-
-	@Reference
-	private ReleaseLocalService _releaseLocalService;
 
 }

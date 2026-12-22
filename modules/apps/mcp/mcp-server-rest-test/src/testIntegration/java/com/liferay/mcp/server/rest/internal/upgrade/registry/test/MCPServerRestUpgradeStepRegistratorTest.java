@@ -7,19 +7,36 @@ package com.liferay.mcp.server.rest.internal.upgrade.registry.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.mcp.server.rest.test.util.MCPServerTestUtil;
-import com.liferay.portal.kernel.model.Release;
-import com.liferay.portal.kernel.service.ReleaseLocalService;
+import com.liferay.object.constants.ObjectEntryFolderConstants;
+import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectFieldLocalService;
+import com.liferay.portal.kernel.cache.CacheRegistryUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.upgrade.UpgradeStep;
+import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.version.Version;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
+import com.liferay.portal.upgrade.test.util.UpgradeTestUtil;
 
-import java.util.ArrayList;
+import java.io.Serializable;
+
 import java.util.Collections;
-import java.util.List;
+import java.util.Map;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -32,6 +49,7 @@ import org.junit.runner.RunWith;
 /**
  * @author Alejandro Tardín
  */
+@DataGuard(scope = DataGuard.Scope.NONE)
 @FeatureFlags(featureFlags = @FeatureFlag("LPD-63311"))
 @RunWith(Arquillian.class)
 public class MCPServerRestUpgradeStepRegistratorTest {
@@ -39,86 +57,164 @@ public class MCPServerRestUpgradeStepRegistratorTest {
 	@ClassRule
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
-		new LiferayIntegrationTestRule();
+		new AggregateTestRule(
+			new LiferayIntegrationTestRule(),
+			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Before
-	public void setUp() {
-		MCPServerTestUtil.processBatchEngineUnits();
+	public void setUp() throws Exception {
+		MCPServerTestUtil.deleteObjectDefinition("L_MCP_SERVER_PROFILE_TOOL");
 
-		_release = _releaseLocalService.fetchRelease(_BUNDLE_SYMBOLIC_NAME);
+		MCPServerTestUtil.deleteObjectDefinition("L_MCP_SERVER_PROFILE");
+		MCPServerTestUtil.deleteObjectDefinition("L_MCP_SERVER_PROMPT");
+
+		MCPServerTestUtil.processBatchEngineUnits("batch");
+		MCPServerTestUtil.processBatchEngineUnits("profile");
 	}
 
 	@After
-	public void tearDown() {
-		Release release = _releaseLocalService.fetchRelease(
-			_BUNDLE_SYMBOLIC_NAME);
+	public void tearDown() throws Exception {
+		for (ObjectEntry objectEntry :
+				new ObjectEntry[] {_profileObjectEntry, _promptObjectEntry}) {
 
-		if (release != null) {
-			_releaseLocalService.deleteRelease(release);
+			if (objectEntry == null) {
+				continue;
+			}
+
+			_objectEntryLocalService.deleteObjectEntry(
+				objectEntry.getObjectEntryId());
 		}
 
-		_releaseLocalService.addRelease(_release);
+		MCPServerTestUtil.processBatchEngineUnits();
 	}
 
 	@Test
 	public void testRegister() throws Exception {
-		String schemaVersion = _release.getSchemaVersion();
+		_profileObjectEntry = _addObjectEntry(
+			"L_MCP_SERVER_PROFILE", RandomTestUtil.randomString(),
+			HashMapBuilder.<String, Serializable>put(
+				"tools", "mcp-server-v1.0 getToolSetsPage"
+			).build());
+		_promptObjectEntry = _addObjectEntry(
+			"L_MCP_SERVER_PROMPT", "My Prompt",
+			HashMapBuilder.<String, Serializable>put(
+				"prompt", RandomTestUtil.randomString()
+			).build());
 
-		Assert.assertNotEquals("0.0.1", schemaVersion);
+		// The batch files fail while the profile tools are not migrated
 
-		UpgradeStep upgradeStep = _getReleaseCreationUpgradeStep();
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.batch.engine.internal." +
+					"BatchEngineImportTaskExecutorImpl",
+				LoggerTestUtil.ERROR)) {
 
-		upgradeStep.upgrade();
+			MCPServerTestUtil.processBatchEngineUnits();
 
-		Release release = _releaseLocalService.fetchRelease(
-			_BUNDLE_SYMBOLIC_NAME);
+			Assert.fail();
+		}
+		catch (Exception exception) {
+			String message = exception.getMessage();
 
-		Assert.assertEquals(schemaVersion, release.getSchemaVersion());
+			Assert.assertTrue(
+				message.contains(
+					"02-object-definition.batch-engine-data.json"));
+		}
 
-		_releaseLocalService.deleteRelease(release);
+		CacheRegistryUtil.clear();
+
+		_upgrade(new Version(1, 5, 1));
+		_upgrade(new Version(1, 5, 2));
+
+		_assertUpgrade();
+
+		MCPServerTestUtil.processBatchEngineUnits();
+
+		_assertUpgrade();
+	}
+
+	private ObjectEntry _addObjectEntry(
+			String externalReferenceCode, String name,
+			Map<String, Serializable> values)
+		throws Exception {
+
+		ObjectDefinition objectDefinition = _getObjectDefinition(
+			externalReferenceCode);
+
+		return _objectEntryLocalService.addObjectEntry(
+			0, TestPropsValues.getUserId(),
+			objectDefinition.getObjectDefinitionId(),
+			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			null,
+			HashMapBuilder.<String, Serializable>put(
+				"description", RandomTestUtil.randomString()
+			).put(
+				"name", name
+			).putAll(
+				values
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+	}
+
+	private void _assertUpgrade() throws Exception {
+		ObjectDefinition profileObjectDefinition = _getObjectDefinition(
+			"L_MCP_SERVER_PROFILE");
 
 		Assert.assertNull(
-			_releaseLocalService.fetchRelease(_BUNDLE_SYMBOLIC_NAME));
+			_objectFieldLocalService.fetchObjectField(
+				profileObjectDefinition.getObjectDefinitionId(), "tools"));
 
-		upgradeStep.upgrade();
+		ObjectDefinition profileToolObjectDefinition = _getObjectDefinition(
+			"L_MCP_SERVER_PROFILE_TOOL");
 
-		release = _releaseLocalService.fetchRelease(_BUNDLE_SYMBOLIC_NAME);
+		Assert.assertTrue(
+			Validator.isNull(
+				profileToolObjectDefinition.getPanelCategoryKey()));
 
-		Assert.assertEquals("0.0.1", release.getSchemaVersion());
+		Assert.assertEquals(
+			Collections.singletonList("getToolSetsPage"),
+			MCPServerTestUtil.getMCPServerProfileToolNames(
+				_profileObjectEntry));
+
+		Map<String, Serializable> values = _objectEntryLocalService.getValues(
+			_profileObjectEntry.getObjectEntryId());
+
+		Assert.assertEquals("active", values.get("profileStatus"));
+
+		values = _objectEntryLocalService.getValues(
+			_promptObjectEntry.getObjectEntryId());
+
+		Assert.assertEquals("my-prompt", values.get("identifier"));
+		Assert.assertEquals("active", values.get("promptStatus"));
 	}
 
-	private UpgradeStep _getReleaseCreationUpgradeStep() {
-		List<UpgradeStep> releaseCreationUpgradeSteps = new ArrayList<>();
+	private ObjectDefinition _getObjectDefinition(String externalReferenceCode)
+		throws Exception {
 
-		_upgradeStepRegistrator.register(
-			new UpgradeStepRegistrator.Registry() {
-
-				@Override
-				public void register(
-					String fromSchemaVersionString,
-					String toSchemaVersionString, UpgradeStep... upgradeSteps) {
-				}
-
-				@Override
-				public void registerReleaseCreationUpgradeSteps(
-					UpgradeStep... upgradeSteps) {
-
-					Collections.addAll(
-						releaseCreationUpgradeSteps, upgradeSteps);
-				}
-
-			});
-
-		return releaseCreationUpgradeSteps.get(0);
+		return _objectDefinitionLocalService.
+			getObjectDefinitionByExternalReferenceCode(
+				externalReferenceCode, TestPropsValues.getCompanyId());
 	}
 
-	private static final String _BUNDLE_SYMBOLIC_NAME =
-		"com.liferay.mcp.server.rest.impl";
+	private void _upgrade(Version toSchemaVersion) throws Exception {
+		for (UpgradeProcess upgradeProcess :
+				UpgradeTestUtil.getUpgradeSteps(
+					_upgradeStepRegistrator, toSchemaVersion)) {
 
-	private Release _release;
+			upgradeProcess.upgrade();
+		}
+	}
 
 	@Inject
-	private ReleaseLocalService _releaseLocalService;
+	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Inject
+	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Inject
+	private ObjectFieldLocalService _objectFieldLocalService;
+
+	private ObjectEntry _profileObjectEntry;
+	private ObjectEntry _promptObjectEntry;
 
 	@Inject(
 		filter = "component.name=com.liferay.mcp.server.rest.internal.upgrade.registry.MCPServerRestUpgradeStepRegistrator"
