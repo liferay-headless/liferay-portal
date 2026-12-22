@@ -78,13 +78,7 @@ export default async function openAddToLaunchModal(
 		}
 
 		const {data: editURLData} =
-			await LaunchEntryService.getLaunchEntryEditURL({
-				className: launchEntry.className,
-				classPK: launchEntry.classPK,
-				draftId: launchEntry.draftId,
-				launchSetId:
-					launchEntry.r_launchSetToLaunchEntries_l_launchSetId,
-			});
+			await LaunchEntryService.getLaunchEntryEditURL(launchEntry);
 
 		openSuccessToast(
 			sub(Liferay.Language.get('the-item-was-added-to-x'), launch.name)

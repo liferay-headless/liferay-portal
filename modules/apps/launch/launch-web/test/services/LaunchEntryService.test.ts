@@ -80,6 +80,47 @@ describe('LaunchEntryService', () => {
 		});
 	});
 
+	describe('getLaunchEntryEditURL', () => {
+		function getLaunchEntryEditURL() {
+			return LaunchEntryService.getLaunchEntryEditURL({
+				baseVersionKey: '1.0',
+				className: CLASS_NAME,
+				classPK: 1001,
+				draftId: 123,
+				id: 1,
+				r_launchSetToLaunchEntries_l_launchSetId: 42,
+			});
+		}
+
+		it('returns the edit URL of the draft of the entry', async () => {
+			fetchMock.mockResponseOnce(JSON.stringify({editURL: '/edit'}));
+
+			expect(await getLaunchEntryEditURL()).toEqual({
+				data: {editURL: '/edit'},
+				error: null,
+			});
+
+			const requestURL = new URL(
+				fetchMock.mock.calls[0][0] as string,
+				'http://localhost'
+			);
+
+			expect({
+				params: Object.fromEntries(requestURL.searchParams),
+				pathname: requestURL.pathname,
+			}).toEqual({
+				params: {
+					className: CLASS_NAME,
+					classPK: '1001',
+					draftId: '123',
+					launchSetId: '42',
+					redirect: window.location.href,
+				},
+				pathname: '/c/launch/get_launch_entry_edit_url',
+			});
+		});
+	});
+
 	describe('postLaunchEntry', () => {
 		it('returns the default message when the entry cannot be added', async () => {
 			fetchMock.mockResponseOnce(JSON.stringify({}), {status: 500});

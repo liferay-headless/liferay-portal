@@ -82,13 +82,8 @@ function getLaunchEntryEditURL({
 	className,
 	classPK,
 	draftId,
-	launchSetId,
-}: {
-	className: string;
-	classPK: number;
-	draftId: number;
-	launchSetId: number;
-}) {
+	r_launchSetToLaunchEntries_l_launchSetId: launchSetId,
+}: LaunchEntry) {
 	return ApiHelper.get<{editURL?: string}>(
 		addParams(
 			{
