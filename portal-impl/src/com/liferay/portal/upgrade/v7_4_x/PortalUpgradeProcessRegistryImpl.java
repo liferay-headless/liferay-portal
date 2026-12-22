@@ -882,6 +882,11 @@ public class PortalUpgradeProcessRegistryImpl
 
 		upgradeVersionTreeMap.put(
 			new Version(40, 1, 0), new MembershipRequestUpgradeProcess());
+
+		upgradeVersionTreeMap.put(
+			new Version(40, 1, 2),
+			UpgradeModulesFactory.create(
+				new String[] {"com.liferay.mcp.server.rest.impl"}, null));
 	}
 
 }

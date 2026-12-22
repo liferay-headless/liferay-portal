@@ -395,8 +395,7 @@ public class MCPServerProfileUpgradeProcess extends UpgradeProcess {
 						false, false, false, null,
 						Collections.singletonMap(
 							LocaleUtil.US, "MCP Server Profile Tool"),
-						true, "MCPServerProfileTool", null,
-						"control_panel.object", null, null,
+						true, "MCPServerProfileTool", null, null, null, null,
 						Collections.singletonMap(
 							LocaleUtil.US, "MCP Server Profile Tools"),
 						false, ObjectDefinitionConstants.SCOPE_COMPANY,
