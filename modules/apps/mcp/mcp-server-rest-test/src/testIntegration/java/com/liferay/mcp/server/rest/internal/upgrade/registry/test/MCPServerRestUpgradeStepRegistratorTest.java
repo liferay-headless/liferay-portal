@@ -101,8 +101,6 @@ public class MCPServerRestUpgradeStepRegistratorTest {
 				"prompt", RandomTestUtil.randomString()
 			).build());
 
-		// The batch files fail while the profile tools are not migrated
-
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				"com.liferay.batch.engine.internal." +
 					"BatchEngineImportTaskExecutorImpl",
