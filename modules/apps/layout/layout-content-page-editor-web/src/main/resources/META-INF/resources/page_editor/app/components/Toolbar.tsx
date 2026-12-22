@@ -264,7 +264,9 @@ function ToolbarBody({className}: {className?: string}) {
 							!config.isCMS &&
 							!config.singleSegmentsExperienceMode
 								? () => {
-										openAddToLaunchModal(payload);
+										openAddToLaunchModal(payload, {
+											redirectOnAdd: true,
+										});
 									}
 								: undefined
 						}

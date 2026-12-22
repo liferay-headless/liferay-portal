@@ -8,6 +8,7 @@ export {default as LaunchPreviewTopbar} from './components/LaunchPreviewTopbar';
 export {default as openAddToLaunchModal} from './components/add_to_launch/openAddToLaunchModal';
 export type {
 	AddToLaunchAsset,
+	AddToLaunchOptions,
 	AddToLaunchResult,
 } from './components/add_to_launch/openAddToLaunchModal';
 export {default as LaunchPreviewButton} from './components/header_actions/LaunchPreviewButton';

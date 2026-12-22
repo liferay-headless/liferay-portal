@@ -9,7 +9,9 @@ import fetchMock from 'jest-fetch-mock';
 
 import '@testing-library/jest-dom';
 
-import openAddToLaunchModal from '../../../src/main/resources/META-INF/resources/js/components/add_to_launch/openAddToLaunchModal';
+import openAddToLaunchModal, {
+	AddToLaunchOptions,
+} from '../../../src/main/resources/META-INF/resources/js/components/add_to_launch/openAddToLaunchModal';
 import {Launch} from '../../../src/main/resources/META-INF/resources/js/types/Launch';
 
 const mockOpenItemSelectorModal = jest.fn();
@@ -58,10 +60,10 @@ function mockLaunchEntries(launchSetIds: number[]) {
 	);
 }
 
-async function openLaunchItemSelector() {
+async function openLaunchItemSelector(options?: AddToLaunchOptions) {
 	const calls = mockOpenItemSelectorModal.mock.calls.length;
 
-	const result = openAddToLaunchModal(ASSET);
+	const result = openAddToLaunchModal(ASSET, options);
 
 	await waitFor(() =>
 		expect(mockOpenItemSelectorModal).toHaveBeenCalledTimes(calls + 1)
@@ -74,6 +76,18 @@ async function closeLaunchItemSelector() {
 	await act(async () => {
 		getLaunchItemSelectorProps().onClose();
 	});
+}
+
+async function expectSuccessToast(previousCount: number) {
+	await waitFor(() =>
+		expect(screen.queryAllByText('the-item-was-added-to-x')).toHaveLength(
+			previousCount + 1
+		)
+	);
+}
+
+function getSuccessToastCount() {
+	return screen.queryAllByText('the-item-was-added-to-x').length;
 }
 
 async function confirmLaunch(launch: Launch) {
@@ -109,13 +123,35 @@ describe('openAddToLaunchModal', () => {
 		);
 	});
 
-	it('adds the asset to the selected launch and redirects to its draft', async () => {
+	it('adds the asset to the selected launch without redirecting by default', async () => {
 		mockLaunchEntries([]);
 
 		const {result} = await openLaunchItemSelector();
 
 		fetchMock.mockResponseOnce(JSON.stringify(LAUNCH_ENTRY));
+
+		const successToastCount = getSuccessToastCount();
+
+		await confirmLaunch(LAUNCH);
+
+		await expect(result).resolves.toEqual({
+			launch: LAUNCH,
+			launchEntry: LAUNCH_ENTRY,
+		});
+		await expectSuccessToast(successToastCount);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(navigate).not.toHaveBeenCalled();
+	});
+
+	it('adds the asset to the selected launch and redirects to its draft', async () => {
+		mockLaunchEntries([]);
+
+		const {result} = await openLaunchItemSelector({redirectOnAdd: true});
+
+		fetchMock.mockResponseOnce(JSON.stringify(LAUNCH_ENTRY));
 		fetchMock.mockResponseOnce(JSON.stringify({editURL: '/edit'}));
+
+		const successToastCount = getSuccessToastCount();
 
 		await confirmLaunch(LAUNCH);
 
@@ -134,16 +170,14 @@ describe('openAddToLaunchModal', () => {
 			classPK: ASSET.classPK,
 			r_launchSetToLaunchEntries_l_launchSetId: 42,
 		});
-		expect(
-			await screen.findByText('the-item-was-added-to-x')
-		).toBeInTheDocument();
+		await expectSuccessToast(successToastCount);
 		expect(navigate).toHaveBeenCalledWith('/edit');
 	});
 
 	it('does not redirect when the draft of the asset cannot be edited', async () => {
 		mockLaunchEntries([]);
 
-		const {result} = await openLaunchItemSelector();
+		const {result} = await openLaunchItemSelector({redirectOnAdd: true});
 
 		fetchMock.mockResponseOnce(JSON.stringify(LAUNCH_ENTRY));
 		fetchMock.mockResponseOnce('', {status: 404});

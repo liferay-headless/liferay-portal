@@ -17,6 +17,10 @@ export interface AddToLaunchAsset {
 	classVersion: string;
 }
 
+export interface AddToLaunchOptions {
+	redirectOnAdd?: boolean;
+}
+
 export interface AddToLaunchResult {
 	launch: Launch;
 	launchEntry: LaunchEntry;
@@ -35,7 +39,8 @@ function selectLaunch(excludeLaunchIds: number[]): Promise<Launch | null> {
 }
 
 export default async function openAddToLaunchModal(
-	asset: AddToLaunchAsset
+	asset: AddToLaunchAsset,
+	{redirectOnAdd = false}: AddToLaunchOptions = {}
 ): Promise<AddToLaunchResult | null> {
 	if (busy) {
 		return null;
@@ -77,15 +82,17 @@ export default async function openAddToLaunchModal(
 			return null;
 		}
 
-		const {data: editURLData} =
-			await LaunchEntryService.getLaunchEntryEditURL(launchEntry);
-
 		openSuccessToast(
 			sub(Liferay.Language.get('the-item-was-added-to-x'), launch.name)
 		);
 
-		if (editURLData?.editURL) {
-			navigate(editURLData.editURL);
+		if (redirectOnAdd) {
+			const editURLResult =
+				await LaunchEntryService.getLaunchEntryEditURL(launchEntry);
+
+			if (editURLResult.data?.editURL) {
+				navigate(editURLResult.data.editURL);
+			}
 		}
 
 		return {launch, launchEntry};
