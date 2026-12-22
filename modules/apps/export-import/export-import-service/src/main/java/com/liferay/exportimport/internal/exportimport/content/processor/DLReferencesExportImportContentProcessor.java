@@ -184,7 +184,7 @@ public class DLReferencesExportImportContentProcessor
 				portletDataContext.getCompanyId(), documentLibraryReference,
 				groupIds);
 
-			long groupId = (group != null) ? group.getGroupId() : 0L;
+			long groupId = (group != null) ? group.getGroupId() : 0;
 
 			FileEntry fileEntry = _fetchFileEntry(
 				documentLibraryReference, groupId);
@@ -226,7 +226,7 @@ public class DLReferencesExportImportContentProcessor
 
 				_exportImportReportEntryLocalService.
 					getOrAddExportImportReportEntry(
-						companyGroup ? 0L : groupId,
+						companyGroup ? 0 : groupId,
 						portletDataContext.getCompanyId(),
 						documentLibraryReference.getExternalReferenceCode(),
 						classNameId, 0, exportImportConfigurationId,
@@ -251,7 +251,7 @@ public class DLReferencesExportImportContentProcessor
 
 					_exportImportReportEntryLocalService.
 						getOrAddExportImportReportEntry(
-							companyGroup ? 0L : groupId,
+							companyGroup ? 0 : groupId,
 							portletDataContext.getCompanyId(),
 							documentLibraryReference.getExternalReferenceCode(),
 							classNameId, 0, exportImportConfigurationId,

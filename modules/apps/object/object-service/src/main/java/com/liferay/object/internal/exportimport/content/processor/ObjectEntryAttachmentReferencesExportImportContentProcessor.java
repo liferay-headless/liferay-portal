@@ -87,7 +87,6 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessor
 			}
 
 			beginIndex = valueEndIndex;
-
 			index = _getParameterIndex(content, valueEndIndex);
 		}
 
@@ -126,7 +125,7 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessor
 
 			String groupExternalReferenceCode = parts[1];
 
-			Group group = _getGroup(
+			Group group = _fetchGroup(
 				URLCodec.decodeURL(groupExternalReferenceCode),
 				GetterUtil.getLong(parts[0]), portletDataContext);
 
@@ -150,7 +149,7 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessor
 	public void validateContentReferences(long groupId, String content) {
 	}
 
-	private Group _getGroup(
+	private Group _fetchGroup(
 		String groupExternalReferenceCode, long groupId,
 		PortletDataContext portletDataContext) {
 

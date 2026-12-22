@@ -209,11 +209,12 @@ public abstract class BaseDependencyManagementTaskActionTestCase {
 	private void _verifyReplaceContentReferences(String content)
 		throws Exception {
 
-		for (int i = 0; i < _CONTENT_PROCESSOR_TYPES.length; i++) {
-			replaceContentReferences(
-				Mockito.verify(_exportImportContentProcessors.get(i)),
-				_getProcessedContent(content, i), _portletDataContext);
-		}
+		replaceContentReferences(
+			Mockito.verify(_exportImportContentProcessors.get(0)),
+			_getProcessedContent(content, 0), _portletDataContext);
+		replaceContentReferences(
+			Mockito.verify(_exportImportContentProcessors.get(1)),
+			_getProcessedContent(content, 1), _portletDataContext);
 	}
 
 	private static final String[] _CONTENT_PROCESSOR_TYPES = {
