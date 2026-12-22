@@ -90,7 +90,10 @@ export default async function openAddToLaunchModal(
 			const editURLResult =
 				await LaunchEntryService.getLaunchEntryEditURL(launchEntry);
 
-			if (editURLResult.data?.editURL) {
+			if (editURLResult.error) {
+				openErrorToast(editURLResult.error);
+			}
+			else if (editURLResult.data?.editURL) {
 				navigate(editURLResult.data.editURL);
 			}
 		}

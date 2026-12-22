@@ -94,7 +94,12 @@ function getLaunchEntryEditURL({
 				redirect: window.location.href,
 			},
 			`${Liferay.ThemeDisplay.getPathMain()}/launch/get_launch_entry_edit_url`
-		)
+		),
+		{
+			errorDefaultMessage: Liferay.Language.get(
+				'unable-to-load-a-launch-entry'
+			),
+		}
 	);
 }
 

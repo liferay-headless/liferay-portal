@@ -174,7 +174,7 @@ describe('openAddToLaunchModal', () => {
 		expect(navigate).toHaveBeenCalledWith('/edit');
 	});
 
-	it('does not redirect when the draft of the asset cannot be edited', async () => {
+	it('shows an error and does not redirect when the edit URL cannot be loaded', async () => {
 		mockLaunchEntries([]);
 
 		const {result} = await openLaunchItemSelector({redirectOnAdd: true});
@@ -182,12 +182,38 @@ describe('openAddToLaunchModal', () => {
 		fetchMock.mockResponseOnce(JSON.stringify(LAUNCH_ENTRY));
 		fetchMock.mockResponseOnce('', {status: 404});
 
+		const successToastCount = getSuccessToastCount();
+
 		await confirmLaunch(LAUNCH);
 
 		await expect(result).resolves.toEqual({
 			launch: LAUNCH,
 			launchEntry: LAUNCH_ENTRY,
 		});
+		await expectSuccessToast(successToastCount);
+		expect(
+			await screen.findByText('unable-to-load-a-launch-entry')
+		).toBeInTheDocument();
+		expect(navigate).not.toHaveBeenCalled();
+	});
+
+	it('does not redirect when the edit URL is empty', async () => {
+		mockLaunchEntries([]);
+
+		const {result} = await openLaunchItemSelector({redirectOnAdd: true});
+
+		fetchMock.mockResponseOnce(JSON.stringify(LAUNCH_ENTRY));
+		fetchMock.mockResponseOnce(JSON.stringify({editURL: ''}));
+
+		const successToastCount = getSuccessToastCount();
+
+		await confirmLaunch(LAUNCH);
+
+		await expect(result).resolves.toEqual({
+			launch: LAUNCH,
+			launchEntry: LAUNCH_ENTRY,
+		});
+		await expectSuccessToast(successToastCount);
 		expect(navigate).not.toHaveBeenCalled();
 	});
 

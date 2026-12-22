@@ -119,6 +119,15 @@ describe('LaunchEntryService', () => {
 				pathname: '/c/launch/get_launch_entry_edit_url',
 			});
 		});
+
+		it('returns the default message when the edit URL cannot be loaded', async () => {
+			fetchMock.mockResponseOnce('', {status: 500});
+
+			expect(await getLaunchEntryEditURL()).toEqual({
+				data: null,
+				error: 'unable-to-load-a-launch-entry',
+			});
+		});
 	});
 
 	describe('postLaunchEntry', () => {
