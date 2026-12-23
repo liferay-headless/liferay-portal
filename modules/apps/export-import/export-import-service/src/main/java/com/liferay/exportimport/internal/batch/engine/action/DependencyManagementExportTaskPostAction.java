@@ -15,12 +15,11 @@ import com.liferay.exportimport.internal.lar.PortletDataContextThreadLocal;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
+import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.UnsafeSupplier;
-import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -35,7 +34,7 @@ import org.osgi.service.component.annotations.Component;
  */
 @Component(service = ExportTaskPostAction.class)
 public class DependencyManagementExportTaskPostAction
-	implements ExportTaskPostAction {
+	extends BaseDependencyManagementTaskAction implements ExportTaskPostAction {
 
 	@Override
 	public void run(
@@ -86,11 +85,11 @@ public class DependencyManagementExportTaskPostAction
 
 			Class<?> itemClass = item.getClass();
 
-			Method getMethod = _fetchDeclaredMethod(
+			Method getMethod = fetchDeclaredMethod(
 				itemClass, "get" + StringUtil.upperCaseFirstLetter(fieldName));
 
 			if ((getMethod == null) && (getPropertyValueMethod == null)) {
-				getPropertyValueMethod = _fetchDeclaredMethod(
+				getPropertyValueMethod = fetchDeclaredMethod(
 					itemClass, "getPropertyValue", String.class);
 			}
 
@@ -104,12 +103,12 @@ public class DependencyManagementExportTaskPostAction
 				continue;
 			}
 
-			Method setMethod = _fetchDeclaredMethod(
+			Method setMethod = fetchDeclaredMethod(
 				itemClass, "set" + StringUtil.upperCaseFirstLetter(fieldName),
 				UnsafeSupplier.class);
 
 			if ((setMethod == null) && (setPropertyValueMethod == null)) {
-				setPropertyValueMethod = _fetchDeclaredMethod(
+				setPropertyValueMethod = fetchDeclaredMethod(
 					itemClass, "setPropertyValue", String.class, Object.class);
 			}
 
@@ -141,51 +140,32 @@ public class DependencyManagementExportTaskPostAction
 					continue;
 				}
 
-				String value;
+				Object value;
 
 				if (getMethod != null) {
-					value = GetterUtil.getString(getMethod.invoke(item));
+					value = getMethod.invoke(item);
 				}
 				else {
-					value = GetterUtil.getString(
-						getPropertyValueMethod.invoke(item, fieldName));
+					value = getPropertyValueMethod.invoke(item, fieldName);
 				}
+
+				UnsafeFunction<String, String, Exception> unsafeFunction =
+					content ->
+						exportImportContentProcessor.
+							replaceExportContentReferences(
+								content, portletDataContext);
 
 				if (setMethod != null) {
 					setMethod.invoke(
 						item,
-						(UnsafeSupplier)() ->
-							exportImportContentProcessor.
-								replaceExportContentReferences(
-									value, portletDataContext));
+						(UnsafeSupplier)() -> apply(unsafeFunction, value));
 				}
 				else {
 					setPropertyValueMethod.invoke(
-						item, fieldName,
-						exportImportContentProcessor.
-							replaceExportContentReferences(
-								value, portletDataContext));
+						item, fieldName, apply(unsafeFunction, value));
 				}
 			}
 		}
-	}
-
-	private Method _fetchDeclaredMethod(
-		Class<?> clazz, String name, Class<?>... parameterTypes) {
-
-		if (clazz == Object.class) {
-			return null;
-		}
-
-		Method method = ReflectionUtil.fetchDeclaredMethod(
-			clazz, name, parameterTypes);
-
-		if (method == null) {
-			return _fetchDeclaredMethod(
-				clazz.getSuperclass(), name, parameterTypes);
-		}
-
-		return method;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

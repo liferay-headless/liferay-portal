@@ -20,10 +20,15 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.report.constants.ExportImportReportEntryConstants;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
+import com.liferay.friendly.url.model.FriendlyURLEntry;
+import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -34,6 +39,7 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -141,7 +147,7 @@ public class DLReferencesExportImportContentProcessor
 			DocumentLibraryReference documentLibraryReference =
 				new DocumentLibraryReference(
 					externalReferenceCode,
-					dlReference.getParameter("friendlyURL"),
+					_getFileEntryFriendlyURL(dlReference, fileEntry),
 					group.getFriendlyURL(), group.getGroupId(), uuid);
 
 			sb.replace(
@@ -178,12 +184,10 @@ public class DLReferencesExportImportContentProcessor
 				portletDataContext.getCompanyId(), documentLibraryReference,
 				groupIds);
 
-			long groupId = (group != null) ? group.getGroupId() : 0L;
+			long groupId = (group != null) ? group.getGroupId() : 0;
 
-			FileEntry fileEntry =
-				_fileEntryFriendlyURLResolver.resolveFriendlyURL(
-					groupId,
-					documentLibraryReference.getFileEntryFriendlyURL());
+			FileEntry fileEntry = _fetchFileEntry(
+				documentLibraryReference, groupId);
 
 			if (!_isSameFileEntry(documentLibraryReference, fileEntry)) {
 				if (_log.isDebugEnabled()) {
@@ -222,21 +226,44 @@ public class DLReferencesExportImportContentProcessor
 
 				_exportImportReportEntryLocalService.
 					getOrAddExportImportReportEntry(
-						companyGroup ? 0L : groupId,
+						companyGroup ? 0 : groupId,
 						portletDataContext.getCompanyId(),
 						documentLibraryReference.getExternalReferenceCode(),
 						classNameId, 0, exportImportConfigurationId,
 						ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
 						FileEntry.class.getName());
 
+				FileEntry friendlyURLFileEntry = null;
+
+				if (fileEntry == null) {
+					friendlyURLFileEntry =
+						_fileEntryFriendlyURLResolver.resolveFriendlyURL(
+							groupId,
+							documentLibraryReference.getFileEntryFriendlyURL());
+				}
+
+				if (friendlyURLFileEntry != null) {
+					String message = _language.format(
+						LocaleUtil.getDefault(),
+						"links-to-the-file-with-the-friendly-url-x-may-show-" +
+							"another-file-that-already-uses-it",
+						documentLibraryReference.getFileEntryFriendlyURL());
+
+					_exportImportReportEntryLocalService.
+						getOrAddExportImportReportEntry(
+							companyGroup ? 0 : groupId,
+							portletDataContext.getCompanyId(),
+							documentLibraryReference.getExternalReferenceCode(),
+							classNameId, 0, exportImportConfigurationId,
+							ExportImportReportEntryConstants.TYPE_WARNING,
+							message, null, FileEntry.class.getName());
+				}
+
 				ExportImportProcessCallbackUtil.registerCallback(
 					portletDataContext.getExportImportProcessId(),
 					() -> {
-						FileEntry afterImportFileEntry =
-							_fileEntryFriendlyURLResolver.resolveFriendlyURL(
-								groupId,
-								documentLibraryReference.
-									getFileEntryFriendlyURL());
+						FileEntry afterImportFileEntry = _fetchFileEntry(
+							documentLibraryReference, groupId);
 
 						if (_isSameFileEntry(
 								documentLibraryReference,
@@ -254,7 +281,7 @@ public class DLReferencesExportImportContentProcessor
 					});
 			}
 
-			content = StringUtil.replaceLast(
+			content = _replaceReference(
 				content, documentLibraryReference.getReferenceString(),
 				_getUrl(documentLibraryReference, fileEntry, group));
 		}
@@ -269,6 +296,47 @@ public class DLReferencesExportImportContentProcessor
 		if (_isValidateDLReferences()) {
 			_validateDLReferences(content, groupId);
 		}
+	}
+
+	private FileEntry _fetchFileEntry(
+			DocumentLibraryReference documentLibraryReference, long groupId)
+		throws Exception {
+
+		FileEntry fileEntry = _fileEntryFriendlyURLResolver.resolveFriendlyURL(
+			groupId, documentLibraryReference.getFileEntryFriendlyURL());
+
+		if ((groupId == 0) ||
+			Validator.isNull(
+				documentLibraryReference.getExternalReferenceCode()) ||
+			_isSameFileEntry(documentLibraryReference, fileEntry)) {
+
+			return fileEntry;
+		}
+
+		return _dlAppLocalService.fetchFileEntryByExternalReferenceCode(
+			groupId, documentLibraryReference.getExternalReferenceCode());
+	}
+
+	private String _getFileEntryFriendlyURL(
+		DLReferencesReverseIterator.DLReference dlReference,
+		FileEntry fileEntry) {
+
+		String friendlyURL = dlReference.getParameter("friendlyURL");
+
+		if (Validator.isNotNull(friendlyURL) || (fileEntry == null)) {
+			return friendlyURL;
+		}
+
+		FriendlyURLEntry friendlyURLEntry =
+			_friendlyURLEntryLocalService.fetchMainFriendlyURLEntry(
+				_classNameLocalService.getClassNameId(FileEntry.class),
+				fileEntry.getFileEntryId());
+
+		if (friendlyURLEntry == null) {
+			return friendlyURL;
+		}
+
+		return friendlyURLEntry.getUrlTitle();
 	}
 
 	private Group _getGroup(
@@ -319,9 +387,7 @@ public class DLReferencesExportImportContentProcessor
 		if ((fileEntry == null) ||
 			!StringUtil.equals(
 				documentLibraryReference.getExternalReferenceCode(),
-				fileEntry.getExternalReferenceCode()) ||
-			!StringUtil.equals(
-				documentLibraryReference.getUuid(), fileEntry.getUuid())) {
+				fileEntry.getExternalReferenceCode())) {
 
 			return false;
 		}
@@ -344,6 +410,45 @@ public class DLReferencesExportImportContentProcessor
 		}
 
 		return true;
+	}
+
+	private String _removeVersionParameters(String url) {
+		int index = url.indexOf(CharPool.QUESTION);
+
+		if (index == -1) {
+			return url;
+		}
+
+		String separator = StringPool.AMPERSAND;
+
+		if (url.contains(StringPool.AMPERSAND_ENCODED)) {
+			separator = StringPool.AMPERSAND_ENCODED;
+		}
+
+		List<String> parameters = TransformUtil.transformToList(
+			StringUtil.split(url.substring(index + 1), separator),
+			parameter -> {
+				String name = parameter;
+
+				int equalIndex = parameter.indexOf(CharPool.EQUAL);
+
+				if (equalIndex != -1) {
+					name = parameter.substring(0, equalIndex);
+				}
+
+				if (name.equals("t") || name.equals("version")) {
+					return null;
+				}
+
+				return parameter;
+			});
+
+		if (parameters.isEmpty()) {
+			return url.substring(0, index);
+		}
+
+		return url.substring(0, index + 1) +
+			StringUtil.merge(parameters, separator);
 	}
 
 	private String _replaceExportDLReferences(
@@ -608,6 +713,42 @@ public class DLReferencesExportImportContentProcessor
 		return content;
 	}
 
+	private String _replaceReference(
+		String content, String reference, String url) {
+
+		int index = content.lastIndexOf(reference);
+
+		if (index == -1) {
+			return content;
+		}
+
+		int beginIndex = index + reference.length();
+
+		int endIndex = StringUtil.indexOfAny(
+			content,
+			new String[] {
+				StringPool.APOSTROPHE, StringPool.APOSTROPHE_ENCODED,
+				StringPool.BACK_SLASH + StringPool.APOSTROPHE,
+				StringPool.BACK_SLASH + StringPool.QUOTE,
+				StringPool.CLOSE_BRACKET, StringPool.CLOSE_CURLY_BRACE,
+				StringPool.CLOSE_PARENTHESIS, StringPool.GREATER_THAN,
+				StringPool.LESS_THAN, StringPool.NEW_LINE, StringPool.PIPE,
+				StringPool.POUND, StringPool.QUOTE, StringPool.QUOTE_ENCODED,
+				StringPool.SPACE
+			},
+			beginIndex);
+
+		if (endIndex == -1) {
+			endIndex = content.length();
+		}
+
+		return StringBundler.concat(
+			content.substring(0, index),
+			_removeVersionParameters(
+				url + content.substring(beginIndex, endIndex)),
+			content.substring(endIndex));
+	}
+
 	private void _validateDLReferences(String content, long groupId)
 		throws PortalException {
 
@@ -665,7 +806,13 @@ public class DLReferencesExportImportContentProcessor
 	private FileEntryFriendlyURLResolver _fileEntryFriendlyURLResolver;
 
 	@Reference
+	private FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
+
+	@Reference
 	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private Language _language;
 
 	@Reference
 	private StagingGroupHelper _stagingGroupHelper;
@@ -723,10 +870,6 @@ public class DLReferencesExportImportContentProcessor
 
 		public String getReferenceString() {
 			return _referenceString;
-		}
-
-		public String getUuid() {
-			return _uuid;
 		}
 
 		@Override

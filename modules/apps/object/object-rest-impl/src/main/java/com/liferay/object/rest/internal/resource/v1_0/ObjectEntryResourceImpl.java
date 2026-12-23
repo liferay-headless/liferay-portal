@@ -471,13 +471,25 @@ public class ObjectEntryResourceImpl
 			public Map<String, String[]> getReferences() {
 				Map<String, String[]> references = new HashMap<>();
 
+				String[] contentProcessorTypes = {
+					"DLReferences", "ObjectEntryAttachmentReferences"
+				};
+
 				for (ObjectField objectField :
 						_objectFieldLocalService.getObjectFieldsByBusinessType(
 							_objectDefinition.getObjectDefinitionId(),
 							ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT)) {
 
 					references.put(
-						objectField.getName(), new String[] {"DLReferences"});
+						objectField.getName(), contentProcessorTypes);
+
+					if (!objectField.isLocalized()) {
+						continue;
+					}
+
+					references.put(
+						objectField.getI18nObjectFieldName(),
+						contentProcessorTypes);
 				}
 
 				return references;

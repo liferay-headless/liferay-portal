@@ -92,6 +92,7 @@ import com.liferay.object.definition.notification.term.util.ObjectDefinitionNoti
 import com.liferay.object.exception.NoSuchObjectEntryException;
 import com.liferay.object.field.builder.EmailAddressObjectFieldBuilder;
 import com.liferay.object.field.builder.PicklistObjectFieldBuilder;
+import com.liferay.object.field.builder.RichTextObjectFieldBuilder;
 import com.liferay.object.field.builder.TextObjectFieldBuilder;
 import com.liferay.object.field.setting.builder.ObjectFieldSettingBuilder;
 import com.liferay.object.field.util.ObjectFieldUtil;
@@ -103,6 +104,7 @@ import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectDefinitionSettingLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
@@ -114,6 +116,7 @@ import com.liferay.petra.function.UnsafeBiConsumer;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
@@ -145,7 +148,11 @@ import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -154,6 +161,7 @@ import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.SystemEventLocalService;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -177,6 +185,8 @@ import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -188,6 +198,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowDefinition;
 import com.liferay.portal.kernel.xml.Document;
@@ -277,6 +288,8 @@ import org.osgi.framework.ServiceRegistration;
 
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
+
+import org.springframework.mock.web.MockHttpServletRequest;
 
 /**
  * @author Vendel Toreki
@@ -1225,17 +1238,14 @@ public class BatchEnginePortletDataHandlerTest {
 			ObjectDefinitionConstants.SCOPE_COMPANY);
 
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, false,
-			_addImageFileEntry(depotEntry.getGroupId()), false,
+			null, null, false, false, depotEntry.getGroupId(), false,
 			objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(depotEntry.getGroupId()), false,
+			null, null, false, true, depotEntry.getGroupId(), false,
 			objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(depotEntry.getGroupId()), true, objectDefinition,
-			group);
+			null, null, false, true, depotEntry.getGroupId(), true,
+			objectDefinition, group);
 
 		// File entry from a depot entry, deleted before exporting
 
@@ -1243,38 +1253,34 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(depotEntry.getGroupId()), false,
-			objectDefinition, group);
+			false, false, depotEntry.getGroupId(), false, objectDefinition,
+			group);
 
 		// File entry from a depot entry, deleted before importing
 
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(depotEntry.getGroupId()), false,
-			objectDefinition, group);
+			false, depotEntry.getGroupId(), false, objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(depotEntry.getGroupId()), false,
-			objectDefinition, group);
+			true, depotEntry.getGroupId(), false, objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(depotEntry.getGroupId()), true,
-			objectDefinition, group);
+			true, depotEntry.getGroupId(), true, objectDefinition, group);
 
 		// File entry from a group
 
 		Group testGroup = GroupTestUtil.addGroup();
 
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, false,
-			_addImageFileEntry(testGroup.getGroupId()), false, objectDefinition,
-			group);
+			null, null, false, false, testGroup.getGroupId(), false,
+			objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, true, _addImageFileEntry(testGroup.getGroupId()),
-			false, objectDefinition, group);
+			null, null, false, true, testGroup.getGroupId(), false,
+			objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, true, _addImageFileEntry(testGroup.getGroupId()),
-			true, objectDefinition, group);
+			null, null, false, true, testGroup.getGroupId(), true,
+			objectDefinition, group);
 
 		// File entry from a group, deleted before exporting
 
@@ -1282,39 +1288,33 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(testGroup.getGroupId()), false,
-			objectDefinition, group);
+			false, false, testGroup.getGroupId(), false, objectDefinition,
+			group);
 
 		// File entry from a group, deleted before importing
 
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(testGroup.getGroupId()), false,
-			objectDefinition, group);
+			false, testGroup.getGroupId(), false, objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(testGroup.getGroupId()), false,
-			objectDefinition, group);
+			true, testGroup.getGroupId(), false, objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(testGroup.getGroupId()), true,
-			objectDefinition, group);
+			true, testGroup.getGroupId(), true, objectDefinition, group);
 
 		// File entry from the company group
 
 		Group companyGroup = company.getGroup();
 
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, false,
-			_addImageFileEntry(companyGroup.getGroupId()), false,
+			null, null, false, false, companyGroup.getGroupId(), false,
 			objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(companyGroup.getGroupId()), false,
+			null, null, false, true, companyGroup.getGroupId(), false,
 			objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(companyGroup.getGroupId()), true,
+			null, null, false, true, companyGroup.getGroupId(), true,
 			objectDefinition, group);
 
 		// File entry from the company group, deleted before exporting
@@ -1323,23 +1323,20 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, group);
+			false, false, companyGroup.getGroupId(), false, objectDefinition,
+			group);
 
 		// File entry from the company group, deleted before importing
 
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, group);
+			false, companyGroup.getGroupId(), false, objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, group);
+			true, companyGroup.getGroupId(), false, objectDefinition, group);
 		_testExportImportCompanyObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(companyGroup.getGroupId()), true,
-			objectDefinition, group);
+			true, companyGroup.getGroupId(), true, objectDefinition, group);
 	}
 
 	@Test
@@ -1357,16 +1354,13 @@ public class BatchEnginePortletDataHandlerTest {
 		DepotEntry sourceDepotEntry = _addDepotEntry();
 
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, false,
-			_addImageFileEntry(differentDepotEntry.getGroupId()), false,
+			null, null, false, false, differentDepotEntry.getGroupId(), false,
 			objectDefinition, sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(differentDepotEntry.getGroupId()), false,
+			null, null, false, true, differentDepotEntry.getGroupId(), false,
 			objectDefinition, sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(differentDepotEntry.getGroupId()), true,
+			null, null, false, true, differentDepotEntry.getGroupId(), true,
 			objectDefinition, sourceDepotEntry.getGroup());
 
 		// File entry from a different depot entry, deleted before exporting
@@ -1375,37 +1369,37 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(differentDepotEntry.getGroupId()),
-			false, objectDefinition, sourceDepotEntry.getGroup());
+			false, false, differentDepotEntry.getGroupId(), false,
+			objectDefinition, sourceDepotEntry.getGroup());
 
 		// File entry from a different depot entry, deleted before importing
 
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(differentDepotEntry.getGroupId()), false,
-			objectDefinition, sourceDepotEntry.getGroup());
+			false, differentDepotEntry.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(differentDepotEntry.getGroupId()), false,
-			objectDefinition, sourceDepotEntry.getGroup());
+			true, differentDepotEntry.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(differentDepotEntry.getGroupId()), true,
-			objectDefinition, sourceDepotEntry.getGroup());
+			true, differentDepotEntry.getGroupId(), true, objectDefinition,
+			sourceDepotEntry.getGroup());
 
 		// File entry from a group
 
 		Group group = GroupTestUtil.addGroup();
 
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, false, _addImageFileEntry(group.getGroupId()),
-			false, objectDefinition, sourceDepotEntry.getGroup());
+			null, null, false, false, group.getGroupId(), false,
+			objectDefinition, sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, true, _addImageFileEntry(group.getGroupId()),
-			false, objectDefinition, sourceDepotEntry.getGroup());
+			null, null, false, true, group.getGroupId(), false,
+			objectDefinition, sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, true, _addImageFileEntry(group.getGroupId()),
-			true, objectDefinition, sourceDepotEntry.getGroup());
+			null, null, false, true, group.getGroupId(), true, objectDefinition,
+			sourceDepotEntry.getGroup());
 
 		// File entry from a group, deleted before exporting
 
@@ -1413,23 +1407,23 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(group.getGroupId()), false,
-			objectDefinition, sourceDepotEntry.getGroup());
+			false, false, group.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 
 		// File entry from a group, deleted before importing
 
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(group.getGroupId()), false,
-			objectDefinition, sourceDepotEntry.getGroup());
+			false, group.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(group.getGroupId()), false,
-			objectDefinition, sourceDepotEntry.getGroup());
+			true, group.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(group.getGroupId()), true,
-			objectDefinition, sourceDepotEntry.getGroup());
+			true, group.getGroupId(), true, objectDefinition,
+			sourceDepotEntry.getGroup());
 
 		// File entry from the company group
 
@@ -1439,16 +1433,13 @@ public class BatchEnginePortletDataHandlerTest {
 		Group companyGroup = company.getGroup();
 
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, false,
-			_addImageFileEntry(companyGroup.getGroupId()), false,
+			null, null, false, false, companyGroup.getGroupId(), false,
 			objectDefinition, sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(companyGroup.getGroupId()), false,
+			null, null, false, true, companyGroup.getGroupId(), false,
 			objectDefinition, sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(companyGroup.getGroupId()), true,
+			null, null, false, true, companyGroup.getGroupId(), true,
 			objectDefinition, sourceDepotEntry.getGroup());
 
 		// File entry from the company group, deleted before exporting
@@ -1457,23 +1448,23 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, sourceDepotEntry.getGroup());
+			false, false, companyGroup.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 
 		// File entry from the company group, deleted before importing
 
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, sourceDepotEntry.getGroup());
+			false, companyGroup.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, sourceDepotEntry.getGroup());
+			true, companyGroup.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(companyGroup.getGroupId()), true,
-			objectDefinition, sourceDepotEntry.getGroup());
+			true, companyGroup.getGroupId(), true, objectDefinition,
+			sourceDepotEntry.getGroup());
 
 		// File entry from the same depot entry
 
@@ -1481,17 +1472,16 @@ public class BatchEnginePortletDataHandlerTest {
 			null,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				fileEntry.getExternalReferenceCode(), targetGroup.getGroupId()),
-			true, false, _addImageFileEntry(sourceDepotEntry.getGroupId()),
-			false, objectDefinition, sourceDepotEntry.getGroup());
+			true, false, sourceDepotEntry.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			null,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				fileEntry.getExternalReferenceCode(), targetGroup.getGroupId()),
-			true, true, _addImageFileEntry(sourceDepotEntry.getGroupId()),
-			false, objectDefinition, sourceDepotEntry.getGroup());
+			true, true, sourceDepotEntry.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
-			null, null, true, true,
-			_addImageFileEntry(sourceDepotEntry.getGroupId()), true,
+			null, null, true, true, sourceDepotEntry.getGroupId(), true,
 			objectDefinition, sourceDepotEntry.getGroup());
 
 		// File entry from the same depot entry, deleted before exporting
@@ -1500,8 +1490,8 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", targetGroup.getGroupId()),
-			true, false, _addImageFileEntry(sourceDepotEntry.getGroupId()),
-			false, objectDefinition, sourceDepotEntry.getGroup());
+			true, false, sourceDepotEntry.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 
 		// File entry from the same depot entry, deleted before importing
 
@@ -1509,18 +1499,18 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_IMPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				fileEntry.getExternalReferenceCode(), targetGroup.getGroupId()),
-			true, false, _addImageFileEntry(sourceDepotEntry.getGroupId()),
-			false, objectDefinition, sourceDepotEntry.getGroup());
+			true, false, sourceDepotEntry.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				fileEntry.getExternalReferenceCode(), targetGroup.getGroupId()),
-			true, true, _addImageFileEntry(sourceDepotEntry.getGroupId()),
-			false, objectDefinition, sourceDepotEntry.getGroup());
+			true, true, sourceDepotEntry.getGroupId(), false, objectDefinition,
+			sourceDepotEntry.getGroup());
 		_testExportImportDepotObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, null, true, true,
-			_addImageFileEntry(sourceDepotEntry.getGroupId()), true,
-			objectDefinition, sourceDepotEntry.getGroup());
+			sourceDepotEntry.getGroupId(), true, objectDefinition,
+			sourceDepotEntry.getGroup());
 	}
 
 	@FeatureFlags(featureFlags = @FeatureFlag(value = "LPD-49852"))
@@ -4149,31 +4139,44 @@ public class BatchEnginePortletDataHandlerTest {
 	}
 
 	@Test
-	@TestInfo("LPD-72635")
+	@TestInfo({"LPD-72635", "LPD-119476"})
 	public void testExportImportSiteObjectEntriesWithRichTextAndURLs()
 		throws Exception {
+
+		// Attachment from a different group
+
+		ObjectDefinition objectDefinition = _addObjectDefinition(
+			ObjectDefinitionConstants.SCOPE_SITE);
+
+		Group fileEntryGroup = GroupTestUtil.addGroup();
+		Group sourceGroup = GroupTestUtil.addGroup();
+
+		_testExportImportSiteObjectEntriesWithRichTextAndAttachmentURLs(
+			false, fileEntryGroup, objectDefinition, sourceGroup);
+
+		// Attachment from the same group
+
+		_testExportImportSiteObjectEntriesWithRichTextAndAttachmentURLs(
+			true, sourceGroup, objectDefinition, sourceGroup);
+
+		// Attachment with download permission
+
+		_testExportImportSiteObjectEntriesWithRichTextAndAttachmentURLsDownloadPermission(
+			objectDefinition);
 
 		// File entry from a depot entry
 
 		DepotEntry depotEntry = _addDepotEntry();
 
-		ObjectDefinition objectDefinition = _addObjectDefinition(
-			ObjectDefinitionConstants.SCOPE_SITE);
-
-		Group sourceGroup = GroupTestUtil.addGroup();
-
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, false,
-			_addImageFileEntry(depotEntry.getGroupId()), false,
+			null, null, false, false, depotEntry.getGroupId(), false,
 			objectDefinition, sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(depotEntry.getGroupId()), false,
+			null, null, false, true, depotEntry.getGroupId(), false,
 			objectDefinition, sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(depotEntry.getGroupId()), true, objectDefinition,
-			sourceGroup);
+			null, null, false, true, depotEntry.getGroupId(), true,
+			objectDefinition, sourceGroup);
 
 		// File entry from a depot entry, deleted before exporting
 
@@ -4181,39 +4184,33 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(depotEntry.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			false, false, depotEntry.getGroupId(), false, objectDefinition,
+			sourceGroup);
 
 		// File entry from a depot entry, deleted before importing
 
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(depotEntry.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			false, depotEntry.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(depotEntry.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			true, depotEntry.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(depotEntry.getGroupId()), true,
-			objectDefinition, sourceGroup);
+			true, depotEntry.getGroupId(), true, objectDefinition, sourceGroup);
 
 		// File entry from a different group
 
-		Group differentGroup = GroupTestUtil.addGroup();
-
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, false,
-			_addImageFileEntry(differentGroup.getGroupId()), false,
+			null, null, false, false, fileEntryGroup.getGroupId(), false,
 			objectDefinition, sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(differentGroup.getGroupId()), false,
+			null, null, false, true, fileEntryGroup.getGroupId(), false,
 			objectDefinition, sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(differentGroup.getGroupId()), true,
+			null, null, false, true, fileEntryGroup.getGroupId(), true,
 			objectDefinition, sourceGroup);
 
 		// File entry from a different group, deleted before exporting
@@ -4222,23 +4219,23 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(differentGroup.getGroupId()),
-			false, objectDefinition, sourceGroup);
+			false, false, fileEntryGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 
 		// File entry from a different group, deleted before importing
 
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(differentGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			false, fileEntryGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(differentGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			true, fileEntryGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(differentGroup.getGroupId()), true,
-			objectDefinition, sourceGroup);
+			true, fileEntryGroup.getGroupId(), true, objectDefinition,
+			sourceGroup);
 
 		// File entry from the company group
 
@@ -4248,16 +4245,13 @@ public class BatchEnginePortletDataHandlerTest {
 		Group companyGroup = company.getGroup();
 
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, false,
-			_addImageFileEntry(companyGroup.getGroupId()), false,
+			null, null, false, false, companyGroup.getGroupId(), false,
 			objectDefinition, sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(companyGroup.getGroupId()), false,
+			null, null, false, true, companyGroup.getGroupId(), false,
 			objectDefinition, sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, false, true,
-			_addImageFileEntry(companyGroup.getGroupId()), true,
+			null, null, false, true, companyGroup.getGroupId(), true,
 			objectDefinition, sourceGroup);
 
 		// File entry from the company group, deleted before exporting
@@ -4266,23 +4260,23 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", fileEntry.getGroupId()),
-			false, false, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			false, false, companyGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 
 		// File entry from the company group, deleted before importing
 
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			false, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			false, companyGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(companyGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			true, companyGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, _defaultReportEntryBiFunction, false,
-			true, _addImageFileEntry(companyGroup.getGroupId()), true,
-			objectDefinition, sourceGroup);
+			true, companyGroup.getGroupId(), true, objectDefinition,
+			sourceGroup);
 
 		// File entry from the same group
 
@@ -4290,17 +4284,16 @@ public class BatchEnginePortletDataHandlerTest {
 			null,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				fileEntry.getExternalReferenceCode(), targetGroup.getGroupId()),
-			true, false, _addImageFileEntry(sourceGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			true, false, sourceGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			null,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				fileEntry.getExternalReferenceCode(), targetGroup.getGroupId()),
-			true, true, _addImageFileEntry(sourceGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			true, true, sourceGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
-			null, null, true, true,
-			_addImageFileEntry(sourceGroup.getGroupId()), true,
+			null, null, true, true, sourceGroup.getGroupId(), true,
 			objectDefinition, sourceGroup);
 
 		// File entry from the same group, deleted before exporting
@@ -4309,8 +4302,8 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_EXPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				"", targetGroup.getGroupId()),
-			true, false, _addImageFileEntry(sourceGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			true, false, sourceGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 
 		// File entry from the same group, deleted before importing
 
@@ -4318,18 +4311,17 @@ public class BatchEnginePortletDataHandlerTest {
 			DeleteFileEntry.BEFORE_IMPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				fileEntry.getExternalReferenceCode(), targetGroup.getGroupId()),
-			true, false, _addImageFileEntry(sourceGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			true, false, sourceGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT,
 			(fileEntry, targetGroup) -> new ObjectValuePair<>(
 				fileEntry.getExternalReferenceCode(), targetGroup.getGroupId()),
-			true, true, _addImageFileEntry(sourceGroup.getGroupId()), false,
-			objectDefinition, sourceGroup);
+			true, true, sourceGroup.getGroupId(), false, objectDefinition,
+			sourceGroup);
 		_testExportImportSiteObjectEntriesWithRichTextAndURLs(
 			DeleteFileEntry.BEFORE_IMPORT, null, true, true,
-			_addImageFileEntry(sourceGroup.getGroupId()), true,
-			objectDefinition, sourceGroup);
+			sourceGroup.getGroupId(), true, objectDefinition, sourceGroup);
 	}
 
 	@Test
@@ -4867,14 +4859,14 @@ public class BatchEnginePortletDataHandlerTest {
 				exportImportConfiguration.getExportImportConfigurationId());
 
 		_assertExportImportReportEntry(
-			_classNameLocalService.getClassNameId(Role.class), 0L,
-			role1.getExternalReferenceCode(), 0L, "role",
+			_classNameLocalService.getClassNameId(Role.class), 0,
+			role1.getExternalReferenceCode(), 0, "role",
 			ExportImportReportEntryConstants.STATUS_UNRESOLVED,
 			ExportImportReportEntryConstants.TYPE_EMPTY,
 			exportImportReportEntries.get(0));
 		_assertExportImportReportEntry(
-			_classNameLocalService.getClassNameId(Role.class), 0L,
-			role2.getExternalReferenceCode(), 0L, "role",
+			_classNameLocalService.getClassNameId(Role.class), 0,
+			role2.getExternalReferenceCode(), 0, "role",
 			ExportImportReportEntryConstants.STATUS_UNRESOLVED,
 			ExportImportReportEntryConstants.TYPE_EMPTY,
 			exportImportReportEntries.get(1));
@@ -5994,6 +5986,14 @@ public class BatchEnginePortletDataHandlerTest {
 						ObjectFieldConstants.DB_TYPE_CLOB, false, false, null,
 						RandomTestUtil.randomString(),
 						_OBJECT_FIELD_NAME_RICH_TEXT, false),
+					new RichTextObjectFieldBuilder(
+					).labelMap(
+						RandomTestUtil.randomLocaleStringMap()
+					).localized(
+						true
+					).name(
+						_OBJECT_FIELD_NAME_RICH_TEXT_LOCALIZED
+					).build(),
 					ObjectFieldUtil.createObjectField(
 						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
 						ObjectFieldConstants.DB_TYPE_STRING, true, true, null,
@@ -6865,6 +6865,16 @@ public class BatchEnginePortletDataHandlerTest {
 			kaleoDefinition.getKaleoDefinitionId());
 	}
 
+	private FileEntry _getAttachmentFileEntry(ObjectEntry objectEntry)
+		throws Exception {
+
+		Map<String, Serializable> values = objectEntry.getValues();
+
+		return _dlAppLocalService.getFileEntry(
+			GetterUtil.getLong(
+				values.get(_OBJECT_FIELD_NAME_ATTACHMENT_USER_COMPUTER)));
+	}
+
 	private List<ObjectField> _getAttachmentObjectFields(
 			ObjectDefinition objectDefinition)
 		throws Exception {
@@ -6876,6 +6886,27 @@ public class BatchEnginePortletDataHandlerTest {
 			_objectFieldLocalService.getObjectField(
 				objectDefinition.getObjectDefinitionId(),
 				_OBJECT_FIELD_NAME_ATTACHMENT_USER_COMPUTER));
+	}
+
+	private String _getAttachmentURL(
+		String downloadURL, Group group, ObjectDefinition objectDefinition,
+		String objectEntryExternalReferenceCode,
+		String objectFieldExternalReferenceCode) {
+
+		String url = HttpComponentsUtil.addParameter(
+			downloadURL, "groupExternalReferenceCode",
+			group.getExternalReferenceCode());
+
+		url = HttpComponentsUtil.addParameter(
+			url, "objectDefinitionExternalReferenceCode",
+			objectDefinition.getExternalReferenceCode());
+		url = HttpComponentsUtil.addParameter(
+			url, "objectEntryExternalReferenceCode",
+			objectEntryExternalReferenceCode);
+
+		return HttpComponentsUtil.addParameter(
+			url, "objectFieldExternalReferenceCode",
+			objectFieldExternalReferenceCode);
 	}
 
 	private JSONArray _getClassExternalReferenceCodesJSONArray(
@@ -7152,6 +7183,11 @@ public class BatchEnginePortletDataHandlerTest {
 		return kaleoNotifications.get(0);
 	}
 
+	private String _getLinkTag(FileEntry fileEntry, String url) {
+		return String.format(
+			"<p><a href=\"%s\">%s</a></p>", url, fileEntry.getTitle());
+	}
+
 	private LogCapture _getLogCapture(boolean expectError) {
 		LogCapture logCapture = null;
 
@@ -7240,6 +7276,30 @@ public class BatchEnginePortletDataHandlerTest {
 		return group.getGroupKey();
 	}
 
+	private Map<String, Serializable> _getObjectEntryValues(
+			ObjectDefinition objectDefinition,
+			Map<String, String> richTextValues)
+		throws Exception {
+
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			objectDefinition.getObjectDefinitionId(),
+			_OBJECT_FIELD_NAME_RICH_TEXT_LOCALIZED);
+
+		return HashMapBuilder.<String, Serializable>put(
+			_OBJECT_FIELD_NAME_RICH_TEXT,
+			richTextValues.get(_OBJECT_FIELD_NAME_RICH_TEXT)
+		).put(
+			objectField.getI18nObjectFieldName(),
+			HashMapBuilder.put(
+				LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
+				richTextValues.get(LocaleUtil.toLanguageId(LocaleUtil.SPAIN))
+			).put(
+				LocaleUtil.toLanguageId(LocaleUtil.US),
+				richTextValues.get(LocaleUtil.toLanguageId(LocaleUtil.US))
+			).build()
+		).build();
+	}
+
 	private String _getPreviewURL(FileEntry fileEntry) throws Exception {
 		return _dlURLHelper.getPreviewURL(
 			fileEntry, fileEntry.getFileVersion(), null, null, false, false);
@@ -7257,6 +7317,24 @@ public class BatchEnginePortletDataHandlerTest {
 			LocaleUtil.BRAZIL, RandomTestUtil.randomString()
 		).put(
 			LocaleUtil.getDefault(), RandomTestUtil.randomString()
+		).build();
+	}
+
+	private Map<String, String> _getRichTextValues(
+			ObjectDefinition objectDefinition, ObjectEntry objectEntry)
+		throws Exception {
+
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			objectDefinition.getObjectDefinitionId(),
+			_OBJECT_FIELD_NAME_RICH_TEXT_LOCALIZED);
+		Map<String, Serializable> values = objectEntry.getValues();
+
+		return HashMapBuilder.putAll(
+			(Map<String, String>)values.get(
+				objectField.getI18nObjectFieldName())
+		).put(
+			_OBJECT_FIELD_NAME_RICH_TEXT,
+			MapUtil.getString(values, _OBJECT_FIELD_NAME_RICH_TEXT)
 		).build();
 	}
 
@@ -7402,14 +7480,14 @@ public class BatchEnginePortletDataHandlerTest {
 			BiFunction<FileEntry, Group, ObjectValuePair<String, Long>>
 				expectedReportEntryGroupIdExternalReferenceCodeBiFunction,
 			boolean expectedRecalculateURL, boolean exportFileEntries,
-			FileEntry fileEntry, boolean importFileEntries,
+			long fileEntryGroupId, boolean importFileEntries,
 			ObjectDefinition objectDefinition, Group sourceGroup)
 		throws Exception {
 
 		_testExportImportObjectEntriesWithRichTextAndURLs(
 			deleteFileEntry,
 			expectedReportEntryGroupIdExternalReferenceCodeBiFunction,
-			expectedRecalculateURL, exportFileEntries, fileEntry,
+			expectedRecalculateURL, exportFileEntries, fileEntryGroupId,
 			importFileEntries, objectDefinition, sourceGroup, sourceGroup);
 	}
 
@@ -7418,7 +7496,7 @@ public class BatchEnginePortletDataHandlerTest {
 			BiFunction<FileEntry, Group, ObjectValuePair<String, Long>>
 				expectedReportEntryGroupIdExternalReferenceCodeBiFunction,
 			boolean expectedRecalculateURL, boolean exportFileEntries,
-			FileEntry fileEntry, boolean importFileEntries,
+			long fileEntryGroupId, boolean importFileEntries,
 			ObjectDefinition objectDefinition, Group sourceGroup)
 		throws Exception {
 
@@ -7427,7 +7505,7 @@ public class BatchEnginePortletDataHandlerTest {
 		_testExportImportObjectEntriesWithRichTextAndURLs(
 			deleteFileEntry,
 			expectedReportEntryGroupIdExternalReferenceCodeBiFunction,
-			expectedRecalculateURL, exportFileEntries, fileEntry,
+			expectedRecalculateURL, exportFileEntries, fileEntryGroupId,
 			importFileEntries, objectDefinition, sourceGroup,
 			targetDepotEntry.getGroup());
 	}
@@ -7964,28 +8042,56 @@ public class BatchEnginePortletDataHandlerTest {
 			BiFunction<FileEntry, Group, ObjectValuePair<String, Long>>
 				expectedReportEntryGroupIdExternalReferenceCodeBiFunction,
 			boolean expectedRecalculateURL, boolean exportFileEntries,
-			FileEntry fileEntry, boolean importFileEntries,
+			long fileEntryGroupId, boolean importFileEntries,
 			ObjectDefinition objectDefinition, Group sourceGroup,
 			Group targetGroup)
 		throws Exception {
 
-		String imgTag = _getImgTag(_getPreviewURL(fileEntry));
+		Map<String, FileEntry> fileEntries =
+			HashMapBuilder.<String, FileEntry>put(
+				LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
+				_addImageFileEntry(fileEntryGroupId)
+			).put(
+				LocaleUtil.toLanguageId(LocaleUtil.US),
+				_addImageFileEntry(fileEntryGroupId)
+			).put(
+				_OBJECT_FIELD_NAME_RICH_TEXT,
+				_addImageFileEntry(fileEntryGroupId)
+			).build();
+
+		Map<String, String> expectedRichTextValues = new HashMap<>();
+		Map<String, String> richTextValues = new HashMap<>();
+
+		for (Map.Entry<String, FileEntry> entry : fileEntries.entrySet()) {
+			FileEntry fileEntry = entry.getValue();
+
+			String imgTag = _getImgTag(_getPreviewURL(fileEntry));
+
+			String expectedImgTag = imgTag;
+
+			if (expectedRecalculateURL) {
+				expectedImgTag = _getImgTag(
+					_getPreviewURL(_getFriendlyURL(fileEntry), targetGroup));
+			}
+
+			expectedRichTextValues.put(
+				entry.getKey(),
+				_sanitize(expectedImgTag, targetGroup, objectDefinition));
+			richTextValues.put(
+				entry.getKey(),
+				_sanitize(imgTag, sourceGroup, objectDefinition));
+		}
 
 		ObjectEntry objectEntry = _addObjectEntry(
 			_getObjectEntryGroupId(
 				sourceGroup.getGroupId(), objectDefinition.getScope()),
 			objectDefinition,
-			(Map)HashMapBuilder.put(
-				_OBJECT_FIELD_NAME_RICH_TEXT,
-				_sanitize(imgTag, sourceGroup, objectDefinition)
-			).build());
-
-		// Keep it before removing the file entry
-
-		String fileEntryFriendlyURL = _getFriendlyURL(fileEntry);
+			_getObjectEntryValues(objectDefinition, richTextValues));
 
 		if (deleteFileEntry == DeleteFileEntry.BEFORE_EXPORT) {
-			_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+			for (FileEntry fileEntry : fileEntries.values()) {
+				_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+			}
 		}
 
 		File larFile = new ExportImportExecutor(
@@ -7998,7 +8104,9 @@ public class BatchEnginePortletDataHandlerTest {
 		).executeExport();
 
 		if (deleteFileEntry == DeleteFileEntry.BEFORE_IMPORT) {
-			_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+			for (FileEntry fileEntry : fileEntries.values()) {
+				_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+			}
 		}
 
 		_objectEntryLocalService.deleteObjectEntry(
@@ -8025,25 +8133,20 @@ public class BatchEnginePortletDataHandlerTest {
 
 		ObjectEntry importedObjectEntry = objectEntriesList.get(0);
 
-		String importedRichTextValue = MapUtil.getString(
-			importedObjectEntry.getValues(), _OBJECT_FIELD_NAME_RICH_TEXT);
+		Map<String, String> importedRichTextValues = _getRichTextValues(
+			objectDefinition, importedObjectEntry);
+
+		for (Map.Entry<String, String> entry :
+				expectedRichTextValues.entrySet()) {
+
+			String importedRichTextValue = GetterUtil.getString(
+				importedRichTextValues.get(entry.getKey()));
+
+			Assert.assertTrue(importedRichTextValue.contains(entry.getValue()));
+		}
 
 		Assert.assertEquals(
 			objectEntriesList.toString(), 1, objectEntriesList.size());
-
-		String expectedImgTag = null;
-
-		if (expectedRecalculateURL) {
-			expectedImgTag = _getImgTag(
-				_getPreviewURL(fileEntryFriendlyURL, targetGroup));
-		}
-		else {
-			expectedImgTag = imgTag;
-		}
-
-		Assert.assertTrue(
-			importedRichTextValue.contains(
-				_sanitize(expectedImgTag, targetGroup, objectDefinition)));
 
 		List<ExportImportReportEntry> exportImportReportEntries =
 			_exportImportReportEntryLocalService.getExportImportReportEntries(
@@ -8054,26 +8157,335 @@ public class BatchEnginePortletDataHandlerTest {
 			Assert.assertTrue(exportImportReportEntries.isEmpty());
 		}
 		else {
-			Assert.assertEquals(
-				exportImportReportEntries.toString(), 1,
-				exportImportReportEntries.size());
+			Map<String, Long> expectedReportEntryGroupIds = new HashMap<>();
+
+			for (FileEntry fileEntry : fileEntries.values()) {
+				ObjectValuePair<String, Long> objectValuePair =
+					expectedReportEntryGroupIdExternalReferenceCodeBiFunction.
+						apply(fileEntry, targetGroup);
+
+				expectedReportEntryGroupIds.put(
+					objectValuePair.getKey(), objectValuePair.getValue());
+			}
 
 			long classNameId = _classNameLocalService.getClassNameId(
 				FileEntry.class);
 
-			ObjectValuePair<String, Long> objectValuePair =
-				expectedReportEntryGroupIdExternalReferenceCodeBiFunction.apply(
-					fileEntry, targetGroup);
+			for (ExportImportReportEntry exportImportReportEntry :
+					exportImportReportEntries) {
 
-			_assertExportImportReportEntry(
-				classNameId, 0L, objectValuePair.getKey(),
-				objectValuePair.getValue(), FileEntry.class.getName(),
-				ExportImportReportEntryConstants.STATUS_UNRESOLVED,
-				ExportImportReportEntryConstants.TYPE_EMPTY,
-				exportImportReportEntries.get(0));
+				String classExternalReferenceCode =
+					exportImportReportEntry.getClassExternalReferenceCode();
+
+				Long groupId = expectedReportEntryGroupIds.remove(
+					classExternalReferenceCode);
+
+				_assertExportImportReportEntry(
+					classNameId, 0, classExternalReferenceCode, groupId,
+					FileEntry.class.getName(),
+					ExportImportReportEntryConstants.STATUS_UNRESOLVED,
+					ExportImportReportEntryConstants.TYPE_EMPTY,
+					exportImportReportEntry);
+			}
+
+			Assert.assertTrue(expectedReportEntryGroupIds.isEmpty());
 		}
 
 		_deleteObjectEntries(importedObjectEntry);
+	}
+
+	private void
+			_testExportImportSiteObjectEntriesWithRichTextAndAttachmentURLs(
+				boolean expectedRecalculateURL, Group fileEntryGroup,
+				ObjectDefinition objectDefinition, Group sourceGroup)
+		throws Exception {
+
+		Map<String, FileEntry> fileEntries =
+			HashMapBuilder.<String, FileEntry>put(
+				LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
+				_addImageFileEntry(fileEntryGroup.getGroupId())
+			).put(
+				LocaleUtil.toLanguageId(LocaleUtil.US),
+				_addImageFileEntry(fileEntryGroup.getGroupId())
+			).put(
+				_OBJECT_FIELD_NAME_RICH_TEXT,
+				_addImageFileEntry(fileEntryGroup.getGroupId())
+			).build();
+
+		String objectEntryExternalReferenceCode = RandomTestUtil.randomString();
+		String objectFieldExternalReferenceCode = RandomTestUtil.randomString();
+		Group targetGroup = GroupTestUtil.addGroup();
+
+		Group expectedGroup = fileEntryGroup;
+
+		if (expectedRecalculateURL) {
+			expectedGroup = targetGroup;
+		}
+
+		Map<String, String> expectedRichTextValues = new HashMap<>();
+		Map<String, String> richTextValues = new HashMap<>();
+
+		for (Map.Entry<String, FileEntry> entry : fileEntries.entrySet()) {
+			FileEntry fileEntry = entry.getValue();
+
+			expectedRichTextValues.put(
+				entry.getKey(),
+				_sanitize(
+					_getLinkTag(
+						fileEntry,
+						_getAttachmentURL(
+							HttpComponentsUtil.addParameter(
+								_getPreviewURL(
+									_getFriendlyURL(fileEntry), expectedGroup),
+								"download", true),
+							expectedGroup, objectDefinition,
+							objectEntryExternalReferenceCode,
+							objectFieldExternalReferenceCode)),
+					targetGroup, objectDefinition));
+			richTextValues.put(
+				entry.getKey(),
+				_sanitize(
+					_getLinkTag(
+						fileEntry,
+						_getAttachmentURL(
+							_dlURLHelper.getDownloadURL(
+								fileEntry, fileEntry.getFileVersion(), null,
+								StringPool.BLANK, false, false, true),
+							fileEntryGroup, objectDefinition,
+							objectEntryExternalReferenceCode,
+							objectFieldExternalReferenceCode)),
+					sourceGroup, objectDefinition));
+		}
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			sourceGroup.getGroupId(), objectDefinition,
+			_getObjectEntryValues(objectDefinition, richTextValues));
+
+		File larFile = new ExportImportExecutor(
+		).withGroupId(
+			sourceGroup.getGroupId()
+		).withIncludeDocumentLibrary(
+			true
+		).withObjectEntries(
+			objectDefinition
+		).executeExport();
+
+		_objectEntryLocalService.deleteObjectEntry(
+			objectEntry.getObjectEntryId());
+
+		new ExportImportExecutor(
+		).withGroupId(
+			targetGroup.getGroupId()
+		).withIncludeDocumentLibrary(
+			true
+		).withLARFile(
+			larFile
+		).withObjectEntries(
+			objectDefinition
+		).executeImport();
+
+		List<ObjectEntry> objectEntries =
+			_objectEntryLocalService.getObjectEntries(
+				targetGroup.getGroupId(),
+				objectDefinition.getObjectDefinitionId(), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS);
+
+		ObjectEntry importedObjectEntry = objectEntries.get(0);
+
+		Map<String, String> importedRichTextValues = _getRichTextValues(
+			objectDefinition, importedObjectEntry);
+
+		for (Map.Entry<String, String> entry :
+				expectedRichTextValues.entrySet()) {
+
+			String importedRichTextValue = GetterUtil.getString(
+				importedRichTextValues.get(entry.getKey()));
+
+			Assert.assertTrue(importedRichTextValue.contains(entry.getValue()));
+		}
+
+		_deleteObjectEntries(importedObjectEntry);
+
+		Assert.assertEquals(objectEntries.toString(), 1, objectEntries.size());
+	}
+
+	private void
+			_testExportImportSiteObjectEntriesWithRichTextAndAttachmentURLsDownloadPermission(
+				ObjectDefinition objectDefinition)
+		throws Exception {
+
+		ObjectDefinition attachmentObjectDefinition = _addObjectDefinition(
+			ObjectDefinitionConstants.SCOPE_SITE);
+		Group sourceGroup = GroupTestUtil.addGroup();
+
+		Map<String, ObjectEntry> attachmentObjectEntries = HashMapBuilder.put(
+			LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
+			_addObjectEntry(
+				DLTestUtil.randomTextFileBytes(), sourceGroup.getGroupId(),
+				attachmentObjectDefinition, RandomTestUtil.randomString())
+		).put(
+			LocaleUtil.toLanguageId(LocaleUtil.US),
+			_addObjectEntry(
+				DLTestUtil.randomTextFileBytes(), sourceGroup.getGroupId(),
+				attachmentObjectDefinition, RandomTestUtil.randomString())
+		).put(
+			_OBJECT_FIELD_NAME_RICH_TEXT,
+			_addObjectEntry(
+				DLTestUtil.randomTextFileBytes(), sourceGroup.getGroupId(),
+				attachmentObjectDefinition, RandomTestUtil.randomString())
+		).build();
+
+		ObjectField attachmentObjectField =
+			_objectFieldLocalService.getObjectField(
+				attachmentObjectDefinition.getObjectDefinitionId(),
+				_OBJECT_FIELD_NAME_ATTACHMENT_USER_COMPUTER);
+
+		Map<String, String> richTextValues = new HashMap<>();
+
+		for (Map.Entry<String, ObjectEntry> entry :
+				attachmentObjectEntries.entrySet()) {
+
+			ObjectEntry objectEntry = entry.getValue();
+
+			FileEntry fileEntry = _getAttachmentFileEntry(objectEntry);
+
+			richTextValues.put(
+				entry.getKey(),
+				_getLinkTag(
+					fileEntry,
+					ObjectFieldUtil.getAttachmentDownloadURL(
+						_dlURLHelper, fileEntry, sourceGroup.getGroupId(),
+						attachmentObjectDefinition.getExternalReferenceCode(),
+						objectEntry, _objectEntryService, attachmentObjectField,
+						PermissionThreadLocal.getPermissionChecker(), null)));
+		}
+
+		ObjectEntry richTextObjectEntry = _addObjectEntry(
+			sourceGroup.getGroupId(), objectDefinition,
+			_getObjectEntryValues(objectDefinition, richTextValues));
+
+		File larFile = new ExportImportExecutor(
+		).withGroupId(
+			sourceGroup.getGroupId()
+		).withIncludeDocumentLibrary(
+			true
+		).withObjectEntries(
+			attachmentObjectDefinition
+		).withObjectEntries(
+			objectDefinition
+		).executeExport();
+
+		Group targetGroup = GroupTestUtil.addGroup();
+
+		new ExportImportExecutor(
+		).withGroupId(
+			targetGroup.getGroupId()
+		).withIncludeDocumentLibrary(
+			true
+		).withLARFile(
+			larFile
+		).withObjectEntries(
+			attachmentObjectDefinition
+		).executeImport();
+
+		new ExportImportExecutor(
+		).withGroupId(
+			targetGroup.getGroupId()
+		).withIncludeDocumentLibrary(
+			true
+		).withLARFile(
+			larFile
+		).withObjectEntries(
+			objectDefinition
+		).executeImport();
+
+		Map<String, String> importedRichTextValues = _getRichTextValues(
+			objectDefinition,
+			_objectEntryLocalService.getObjectEntry(
+				richTextObjectEntry.getExternalReferenceCode(),
+				targetGroup.getGroupId(),
+				objectDefinition.getObjectDefinitionId()));
+
+		PermissionChecker permissionChecker =
+			PermissionCheckerFactoryUtil.create(
+				_userLocalService.getGuestUser(
+					objectDefinition.getCompanyId()));
+		Role role = _roleLocalService.getRole(
+			objectDefinition.getCompanyId(), RoleConstants.GUEST);
+
+		for (Map.Entry<String, ObjectEntry> entry :
+				attachmentObjectEntries.entrySet()) {
+
+			ObjectEntry objectEntry = entry.getValue();
+
+			ObjectEntry importedObjectEntry =
+				_objectEntryLocalService.getObjectEntry(
+					objectEntry.getExternalReferenceCode(),
+					targetGroup.getGroupId(),
+					attachmentObjectDefinition.getObjectDefinitionId());
+
+			FileEntry importedFileEntry = _getAttachmentFileEntry(
+				importedObjectEntry);
+
+			String url = HtmlUtil.unescape(
+				StringUtil.extractFirst(
+					StringUtil.extractLast(
+						importedRichTextValues.get(entry.getKey()), "href=\""),
+					CharPool.QUOTE));
+
+			Assert.assertEquals(
+				StringUtil.extractFirst(
+					_dlURLHelper.getPreviewURL(
+						importedFileEntry, importedFileEntry.getFileVersion(),
+						null, StringPool.BLANK, false, false),
+					CharPool.QUESTION),
+				StringUtil.extractFirst(url, CharPool.QUESTION));
+
+			_resourcePermissionLocalService.setResourcePermissions(
+				objectDefinition.getCompanyId(),
+				attachmentObjectDefinition.getClassName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(importedObjectEntry.getObjectEntryId()),
+				role.getRoleId(),
+				new String[] {
+					ActionKeys.VIEW,
+					attachmentObjectField.getAttachmentDownloadActionKey()
+				});
+			_resourcePermissionLocalService.setResourcePermissions(
+				objectDefinition.getCompanyId(),
+				attachmentObjectDefinition.getClassName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(objectEntry.getObjectEntryId()),
+				role.getRoleId(), new String[0]);
+
+			ServiceContext serviceContext =
+				ServiceContextTestUtil.getServiceContext();
+
+			MockHttpServletRequest mockHttpServletRequest =
+				new MockHttpServletRequest();
+
+			mockHttpServletRequest.setAttribute(
+				WebKeys.COMPANY_ID, objectDefinition.getCompanyId());
+			mockHttpServletRequest.setParameters(
+				HttpComponentsUtil.getParameterMap(
+					HttpComponentsUtil.getQueryString(url)));
+
+			serviceContext.setRequest(mockHttpServletRequest);
+
+			ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+			try {
+				Assert.assertTrue(
+					_dlFileEntryModelResourcePermission.contains(
+						permissionChecker,
+						_dlFileEntryLocalService.getDLFileEntry(
+							importedFileEntry.getFileEntryId()),
+						ActionKeys.DOWNLOAD));
+			}
+			finally {
+				ServiceContextThreadLocal.popServiceContext();
+			}
+		}
 	}
 
 	private void _testExportImportSiteObjectEntriesWithRichTextAndURLs(
@@ -8081,14 +8493,14 @@ public class BatchEnginePortletDataHandlerTest {
 			BiFunction<FileEntry, Group, ObjectValuePair<String, Long>>
 				expectedReportEntryGroupIdExternalReferenceCodeBiFunction,
 			boolean expectedRecalculateURL, boolean exportFileEntries,
-			FileEntry fileEntry, boolean importFileEntries,
+			long fileEntryGroupId, boolean importFileEntries,
 			ObjectDefinition objectDefinition, Group sourceGroup)
 		throws Exception {
 
 		_testExportImportObjectEntriesWithRichTextAndURLs(
 			deleteFileEntry,
 			expectedReportEntryGroupIdExternalReferenceCodeBiFunction,
-			expectedRecalculateURL, exportFileEntries, fileEntry,
+			expectedRecalculateURL, exportFileEntries, fileEntryGroupId,
 			importFileEntries, objectDefinition, sourceGroup,
 			GroupTestUtil.addGroup());
 	}
@@ -8256,6 +8668,9 @@ public class BatchEnginePortletDataHandlerTest {
 	private static final String _OBJECT_FIELD_NAME_RICH_TEXT =
 		"xRichText" + RandomTestUtil.randomString();
 
+	private static final String _OBJECT_FIELD_NAME_RICH_TEXT_LOCALIZED =
+		"xRichTextLocalized" + RandomTestUtil.randomString();
+
 	private static final String _OBJECT_FIELD_NAME_TEXT =
 		"xText" + RandomTestUtil.randomString();
 
@@ -8300,6 +8715,12 @@ public class BatchEnginePortletDataHandlerTest {
 
 	@Inject
 	private DLFileEntryLocalService _dlFileEntryLocalService;
+
+	@Inject(
+		filter = "model.class.name=com.liferay.document.library.kernel.model.DLFileEntry"
+	)
+	private ModelResourcePermission<DLFileEntry>
+		_dlFileEntryModelResourcePermission;
 
 	@Inject
 	private DLURLHelper _dlURLHelper;
@@ -8377,6 +8798,9 @@ public class BatchEnginePortletDataHandlerTest {
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Inject
+	private ObjectEntryService _objectEntryService;
 
 	@Inject
 	private ObjectFieldLocalService _objectFieldLocalService;
