@@ -305,7 +305,8 @@ public class DLReferencesExportImportContentProcessor
 		FileEntry fileEntry = _fileEntryFriendlyURLResolver.resolveFriendlyURL(
 			groupId, documentLibraryReference.getFileEntryFriendlyURL());
 
-		if (Validator.isNull(
+		if ((groupId == 0) ||
+			Validator.isNull(
 				documentLibraryReference.getExternalReferenceCode()) ||
 			_isSameFileEntry(documentLibraryReference, fileEntry)) {
 

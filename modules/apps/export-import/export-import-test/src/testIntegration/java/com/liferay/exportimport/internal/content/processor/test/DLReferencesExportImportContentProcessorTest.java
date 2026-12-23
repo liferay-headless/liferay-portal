@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.capabilities.ThumbnailCapability;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -240,6 +241,7 @@ public class DLReferencesExportImportContentProcessorTest {
 		_testImportDLReferencesExternalReferenceCode(true);
 		_testImportDLReferencesFileEntryNotImported(false);
 		_testImportDLReferencesFileEntryNotImported(true);
+		_testImportDLReferencesGroupNotFound();
 	}
 
 	@Test
@@ -545,6 +547,42 @@ public class DLReferencesExportImportContentProcessorTest {
 		Assert.assertFalse(content, content.contains("[$dl-reference="));
 	}
 
+	private void _testImportDLReferencesGroupNotFound() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		FileEntry fileEntry = DLAppLocalServiceUtil.addFileEntry(
+			null, TestPropsValues.getUserId(), group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+			TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				group.getGroupId(), TestPropsValues.getUserId()));
+
+		String content =
+			_dlReferencesExportImportContentProcessor.
+				replaceExportContentReferences(
+					_dlURLHelper.getPreviewURL(
+						fileEntry, fileEntry.getFileVersion(), null,
+						StringPool.BLANK, false, false),
+					_portletDataContextExport);
+
+		FriendlyURLEntry friendlyURLEntry =
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
+				_classNameLocalService.getClassNameId(FileEntry.class),
+				fileEntry.getFileEntryId());
+
+		String previewURL = _dlURLHelper.getPreviewURL(
+			friendlyURLEntry.getUrlTitle(), group.getFriendlyURL());
+
+		_groupLocalService.deleteGroup(group);
+
+		Assert.assertEquals(
+			previewURL,
+			_dlReferencesExportImportContentProcessor.
+				replaceImportContentReferences(
+					content, _portletDataContextImport));
+	}
+
 	@Inject
 	private ClassNameLocalService _classNameLocalService;
 
@@ -566,6 +604,9 @@ public class DLReferencesExportImportContentProcessorTest {
 
 	@Inject
 	private FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
+
+	@Inject
+	private GroupLocalService _groupLocalService;
 
 	private PortletDataContext _portletDataContextExport;
 	private PortletDataContext _portletDataContextImport;
