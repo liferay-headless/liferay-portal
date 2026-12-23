@@ -86,6 +86,27 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessorTest {
 				_getContent(sourceGroup.getExternalReferenceCode(), text),
 				portletDataContext));
 
+		// Group external reference code with a comma
+
+		sourceGroup.setExternalReferenceCode(
+			StringBundler.concat(
+				RandomTestUtil.randomString(), StringPool.COMMA,
+				RandomTestUtil.randomString()));
+
+		sourceGroup = _groupLocalService.updateGroup(sourceGroup);
+
+		groupExternalReferenceCodes.put(
+			sourceGroup.getExternalReferenceCode(),
+			targetGroup.getExternalReferenceCode());
+
+		Assert.assertEquals(
+			_getContent(targetGroup.getExternalReferenceCode(), text),
+			_replaceExportImportContentReferences(
+				StringUtil.replace(
+					_getContent(sourceGroup.getExternalReferenceCode(), text),
+					"%2C", StringPool.COMMA),
+				portletDataContext));
+
 		// Missing group
 
 		String content = _getContent(RandomTestUtil.randomString(), text);

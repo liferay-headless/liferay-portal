@@ -116,18 +116,22 @@ public class ObjectEntryAttachmentReferencesExportImportContentProcessor
 				break;
 			}
 
-			String[] parts = StringUtil.split(
-				content.substring(index + _REFERENCE_BEGIN.length(), endIndex));
+			String reference = content.substring(
+				index + _REFERENCE_BEGIN.length(), endIndex);
 
-			if (parts.length != 2) {
+			int commaIndex = reference.indexOf(CharPool.COMMA);
+
+			if (commaIndex == -1) {
 				break;
 			}
 
-			String groupExternalReferenceCode = parts[1];
+			String groupExternalReferenceCode = reference.substring(
+				commaIndex + 1);
 
 			Group group = _fetchGroup(
 				URLCodec.decodeURL(groupExternalReferenceCode),
-				GetterUtil.getLong(parts[0]), portletDataContext);
+				GetterUtil.getLong(reference.substring(0, commaIndex)),
+				portletDataContext);
 
 			if (group != null) {
 				groupExternalReferenceCode = URLCodec.encodeURL(
