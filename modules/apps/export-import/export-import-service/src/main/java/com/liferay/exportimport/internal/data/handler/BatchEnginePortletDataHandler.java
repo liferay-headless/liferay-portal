@@ -31,6 +31,8 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerBoolean;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerControl;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -230,6 +232,40 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			className, exportedExternalReferenceCodes.size());
 	}
 
+	public List<String> getApplicableExportImportDescriptorKeys(
+		String className) {
+
+		StagedModelDataHandler<?> stagedModelDataHandler =
+			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
+				className);
+
+		if (stagedModelDataHandler == null) {
+			return Collections.emptyList();
+		}
+
+		List<String> keys = new ArrayList<>();
+
+		for (Registration registration : _registrations) {
+			ExportImportVulcanBatchEngineTaskItemDelegate.ExportImportDescriptor
+				exportImportDescriptor =
+					registration.getExportImportDescriptor();
+
+			if (!StringUtil.equals(
+					className, exportImportDescriptor.getModelClassName())) {
+
+				continue;
+			}
+
+			if (exportImportDescriptor.getApplicableModelFunction() == null) {
+				return Collections.emptyList();
+			}
+
+			keys.add(exportImportDescriptor.getKey());
+		}
+
+		return keys;
+	}
+
 	@Override
 	public String[] getClassNames() {
 		Set<String> classNames = new LinkedHashSet<>();
@@ -325,6 +361,22 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 		}
 
 		return LanguageUtil.get(locale, labelLanguageKey);
+	}
+
+	public boolean isApplicableDeletionSystemEvent(SystemEvent systemEvent)
+		throws PortalException {
+
+		List<String> keys = getApplicableExportImportDescriptorKeys(
+			systemEvent.getClassName());
+
+		if (keys.isEmpty()) {
+			return true;
+		}
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+			systemEvent.getExtraData());
+
+		return keys.contains(jsonObject.getString("type"));
 	}
 
 	@Override
@@ -967,8 +1019,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			String modelClassName = exportImportDescriptor.getModelClassName();
 
 			if (!StringUtil.equals(
-					baseModel.getModelClassName(), modelClassName) ||
-				!sharedClassNames.contains(modelClassName)) {
+					baseModel.getModelClassName(), modelClassName)) {
 
 				continue;
 			}
@@ -977,7 +1028,9 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 				exportImportDescriptor.getApplicableModelFunction();
 
 			if (applicableModelFunction == null) {
-				if (_log.isWarnEnabled()) {
+				if (sharedClassNames.contains(modelClassName) &&
+					_log.isWarnEnabled()) {
+
 					_log.warn(
 						StringBundler.concat(
 							"ExportImportDescriptor with key ",
@@ -1033,8 +1086,13 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 				exportImportDescriptor =
 					registration.getExportImportDescriptor();
 
-			if (exportImportDescriptor.getJSONTypeInfoPropertyValueFunction() !=
-					null) {
+			Function<BaseModel<?>, Boolean> applicableModelFunction =
+				exportImportDescriptor.getApplicableModelFunction();
+			Function<BaseModel<?>, String> jsonTypeInfoPropertyValueFunction =
+				exportImportDescriptor.getJSONTypeInfoPropertyValueFunction();
+
+			if ((applicableModelFunction != null) ||
+				(jsonTypeInfoPropertyValueFunction != null)) {
 
 				return true;
 			}

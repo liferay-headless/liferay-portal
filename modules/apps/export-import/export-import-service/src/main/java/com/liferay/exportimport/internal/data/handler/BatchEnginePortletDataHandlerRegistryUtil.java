@@ -6,7 +6,14 @@
 package com.liferay.exportimport.internal.data.handler;
 
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
+import com.liferay.exportimport.kernel.lar.StagedModelType;
+import com.liferay.portal.kernel.dao.orm.Criterion;
+import com.liferay.portal.kernel.dao.orm.Disjunction;
+import com.liferay.portal.kernel.dao.orm.Property;
+import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
+import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -29,6 +36,45 @@ public class BatchEnginePortletDataHandlerRegistryUtil {
 		}
 
 		return _portletIdBatchEnginePortletDataHandlersMap.get(portletId);
+	}
+
+	public static Criterion getDeletionSystemEventCriterion(
+		long companyId, StagedModelType stagedModelType) {
+
+		BatchEnginePortletDataHandler batchEnginePortletDataHandler =
+			getByClassName(companyId, stagedModelType.getClassName());
+
+		if (batchEnginePortletDataHandler == null) {
+			return null;
+		}
+
+		List<String> keys =
+			batchEnginePortletDataHandler.
+				getApplicableExportImportDescriptorKeys(
+					stagedModelType.getClassName());
+
+		if (keys.isEmpty()) {
+			return null;
+		}
+
+		Disjunction disjunction = RestrictionsFactoryUtil.disjunction();
+
+		Property extraDataProperty = PropertyFactoryUtil.forName("extraData");
+
+		for (String key : keys) {
+			disjunction.add(
+				extraDataProperty.like("%\"type\":\"" + key + "\"%"));
+		}
+
+		if (stagedModelType.getReferrerClassNameId() ==
+				StagedModelType.REFERRER_CLASS_NAME_ID_ALL) {
+
+			return disjunction;
+		}
+
+		return RestrictionsFactoryUtil.or(
+			extraDataProperty.isNull(),
+			RestrictionsFactoryUtil.not(disjunction));
 	}
 
 	public static String getPortletId(long companyId, String key) {
