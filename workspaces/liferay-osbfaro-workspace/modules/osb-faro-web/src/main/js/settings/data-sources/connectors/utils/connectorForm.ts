@@ -1,9 +1,5 @@
-import {
-	AuthSchemeType,
-	ConnectorAuthScheme,
-	ConnectorInput,
-	GetDataSourceInputsResponse,
-} from './types';
+import {AuthSchemeType, ConnectorAuthScheme, ConnectorInput} from './types';
+import {GetDataSourceInputsResponse} from '../queries/fetchDataSourceInputs';
 
 export type InputValues = Record<string, string>;
 
@@ -142,20 +138,38 @@ export const isRequiredInputMissing = ({
 	return !inputValue?.trim();
 };
 
-export const hasMissingFields = ({
+export const getMissingFieldLabels = ({
 	inputs,
 	values,
 }: {
 	inputs: ConnectorInput[];
 	values: IConnectorFormValues;
-}): boolean => {
-	if (!values.name.trim()) {
-		return true;
-	}
-
+}): string[] => {
 	const inputValues = values.inputs[values.authScheme];
 
-	return inputs.some((input) =>
-		isRequiredInputMissing({input, inputValue: inputValues[input.key]})
-	);
+	const missingInputLabels = inputs
+		.filter((input) =>
+			isRequiredInputMissing({input, inputValue: inputValues[input.key]})
+		)
+		.map(({label}) => label);
+
+	if (!values.name.trim()) {
+		return [
+			Liferay.Language.get('data-source-name'),
+			...missingInputLabels,
+		];
+	}
+
+	return missingInputLabels;
 };
+
+export const joinInputValues = (values: string[]): string =>
+	Array.from(
+		new Set(values.map((value) => value.trim()).filter(Boolean))
+	).join(',');
+
+export const splitInputValue = (value?: string): string[] =>
+	(value ?? '')
+		.split(',')
+		.map((item) => item.trim())
+		.filter(Boolean);

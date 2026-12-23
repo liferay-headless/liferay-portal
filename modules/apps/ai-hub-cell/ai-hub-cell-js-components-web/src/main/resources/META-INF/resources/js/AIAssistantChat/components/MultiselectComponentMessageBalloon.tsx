@@ -10,7 +10,11 @@ import ClayMultiSelect from '@clayui/multi-select';
 import React, {useId, useState} from 'react';
 
 import {AIAssistantActionOutcome, requestActionOutcome} from '../api';
-import {AgentComponent, AgentComponentOption} from '../types';
+import {
+	AgentComponent,
+	AgentComponentOption,
+	HttpRequestAction,
+} from '../types';
 import AIAssistantMessageBalloonIcon from './AIAssistantMessageBalloonIcon';
 
 import '../chat.scss';
@@ -47,14 +51,24 @@ const MultiselectComponentMessageBalloon: React.FC<
 		value: String(index),
 	}));
 
-	function toggle(index: number) {
-		setSelectedIndexes((previousIndexes) =>
-			previousIndexes.includes(index)
-				? previousIndexes.filter(
-						(previousIndex) => previousIndex !== index
-					)
-				: [...previousIndexes, index]
-		);
+	const {secondaryButton} = component;
+
+	const showSubmitButton =
+		component.displayStyle === 'checkbox' || !!selectedIndexes.length;
+
+	async function handleSecondaryButtonClick(option: AgentComponentOption) {
+		const {body, ...httpRequest} = option.action['http-request'];
+
+		await sendAction({
+			...httpRequest,
+			body: {
+				...body,
+				context: {
+					...getOptionContext(option),
+					...getContext?.(),
+				},
+			},
+		});
 	}
 
 	async function handleSubmit() {
@@ -71,11 +85,7 @@ const MultiselectComponentMessageBalloon: React.FC<
 		const {body, ...httpRequest} =
 			component.options[0].action['http-request'];
 
-		setSubmitted(true);
-
-		setIsGenerating(true);
-
-		const outcome = await requestActionOutcome({
+		await sendAction({
 			...httpRequest,
 			body: {
 				...body,
@@ -94,6 +104,14 @@ const MultiselectComponentMessageBalloon: React.FC<
 				},
 			},
 		});
+	}
+
+	async function sendAction(httpRequestAction: HttpRequestAction) {
+		setSubmitted(true);
+
+		setIsGenerating(true);
+
+		const outcome = await requestActionOutcome(httpRequestAction);
 
 		if (!outcome.success) {
 			setIsGenerating(false);
@@ -102,6 +120,16 @@ const MultiselectComponentMessageBalloon: React.FC<
 		}
 
 		onAction?.(outcome);
+	}
+
+	function toggle(index: number) {
+		setSelectedIndexes((previousIndexes) =>
+			previousIndexes.includes(index)
+				? previousIndexes.filter(
+						(previousIndex) => previousIndex !== index
+					)
+				: [...previousIndexes, index]
+		);
 	}
 
 	return (
@@ -136,6 +164,7 @@ const MultiselectComponentMessageBalloon: React.FC<
 							))
 						) : (
 							<ClayMultiSelect
+								allowsCustomLabel={false}
 								aria-labelledby={titleId}
 								disabled={submitted}
 								items={selectedIndexes.map(
@@ -191,18 +220,40 @@ const MultiselectComponentMessageBalloon: React.FC<
 				</div>
 			</div>
 
-			{(component.displayStyle === 'checkbox' ||
-				!!selectedIndexes.length) && (
+			{(showSubmitButton || secondaryButton) && (
 				<div className="ai-assistant-chat__multiselect-submit">
-					<ClayButton
-						disabled={submitted}
-						displayType="primary"
-						onClick={handleSubmit}
-						size="sm"
-					>
-						{component.submitLabel ??
-							Liferay.Language.get('submit')}
-					</ClayButton>
+					{showSubmitButton && (
+						<ClayButton
+							disabled={submitted}
+							displayType="primary"
+							onClick={handleSubmit}
+							size="sm"
+						>
+							{component.submitLabel ??
+								Liferay.Language.get('submit')}
+						</ClayButton>
+					)}
+
+					{secondaryButton && (
+						<ClayButton
+							disabled={submitted}
+							displayType="secondary"
+							onClick={() =>
+								handleSecondaryButtonClick(secondaryButton)
+							}
+							size="sm"
+						>
+							{secondaryButton.icon && (
+								<ClayIcon
+									className="ai-assistant-chat__option-icon"
+									spritemap={Liferay.Icons.spritemap}
+									symbol={secondaryButton.icon.toLowerCase()}
+								/>
+							)}
+
+							{secondaryButton.label}
+						</ClayButton>
+					)}
 				</div>
 			)}
 		</>

@@ -2235,6 +2235,38 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
+	public List<Map<String, Object>> getConnectorInputOptions(
+		FaroProject faroProject, String dataSourceId, String inputKey,
+		Map<String, String> inputs, String providerType) {
+
+		Map<String, Object> uriVariables = getUriVariables(faroProject);
+
+		uriVariables.put("inputKey", inputKey);
+		uriVariables.put("providerType", providerType);
+
+		Map<String, List<Map<String, Object>>> connectorInputOptionsMap = post(
+			faroProject, Rels.CONNECTOR_INPUT_OPTIONS,
+			HashMapBuilder.<String, Object>put(
+				"dataSourceId",
+				() -> {
+					if (Validator.isNull(dataSourceId)) {
+						return null;
+					}
+
+					return GetterUtil.getLong(dataSourceId);
+				}
+			).put(
+				"inputValues", inputs
+			).build(),
+			new ParameterizedTypeReference
+				<Map<String, List<Map<String, Object>>>>() {
+			},
+			uriVariables);
+
+		return connectorInputOptionsMap.get("connectorInputOptions");
+	}
+
+	@Override
 	public List<Map<String, Object>> getConnectors(FaroProject faroProject) {
 		return get(
 			faroProject, Rels.CONNECTORS,
@@ -2967,22 +2999,6 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
-	public List<Map<String, Object>> getG2Products(
-		FaroProject faroProject, String apiToken, String dataSourceId) {
-
-		return post(
-			faroProject, Rels.G2_PRODUCTS,
-			HashMapBuilder.<String, Object>put(
-				"apiToken", apiToken
-			).put(
-				"dataSourceId", dataSourceId
-			).build(),
-			new ParameterizedTypeReference<List<Map<String, Object>>>() {
-			},
-			getUriVariables(faroProject));
-	}
-
-	@Override
 	public long getIdentitiesCount(FaroProject faroProject) {
 		RestTemplate restTemplate = getRestTemplate(faroProject);
 
@@ -3388,12 +3404,12 @@ public class ContactsEngineClientImpl
 	public Results<Individual> getIndividuals(
 		FaroProject faroProject, String accountId, List<String> accountTypes,
 		String activityStatus, String campaignId, String channelId,
-		String dataSourceId, List<String> fields, String filterString,
-		boolean includeAnonymousUsers, String individualSegmentId,
-		List<String> individualTypes, String interestName,
-		String notIndividualSegmentId, String query, String rangeEnd,
-		Integer rangeKey, String rangeStart, int cur, int delta,
-		List<OrderByField> orderByFields) {
+		List<String> countries, String dataSourceId, List<String> fields,
+		String filterString, boolean includeAnonymousUsers,
+		String individualSegmentId, List<String> individualTypes,
+		String interestName, String notIndividualSegmentId, String query,
+		String rangeEnd, Integer rangeKey, String rangeStart, int cur,
+		int delta, List<OrderByField> orderByFields) {
 
 		Map<String, Object> uriVariables = getUriVariables(
 			faroProject, cur, delta, orderByFields,
@@ -3418,6 +3434,10 @@ public class ContactsEngineClientImpl
 
 		if (Validator.isNotNull(channelId)) {
 			uriVariables.put("channelId", channelId);
+		}
+
+		if (ListUtil.isNotEmpty(countries)) {
+			uriVariables.put("countries", countries);
 		}
 
 		if (Validator.isNotNull(dataSourceId)) {
@@ -4080,6 +4100,15 @@ public class ContactsEngineClientImpl
 		return _patchDataSource(
 			faroProject, id, authScheme, credentials, null, event, inputs, name,
 			provider, status, Rels.DATA_SOURCE_RECONNECT, url, userId);
+	}
+
+	@Override
+	public void retryDataSourceMarketoActivitiesImport(
+		FaroProject faroProject, String id) {
+
+		post(
+			faroProject, Rels.DATA_SOURCE_MARKETO_ACTIVITIES_IMPORT_RETRY, null,
+			Void.class, getUriVariables(faroProject, id));
 	}
 
 	@Override

@@ -6,14 +6,34 @@ jest.mock('../queries/fetchConnector', () => ({
 	fetchConnector: jest.fn(),
 }));
 
+jest.mock('../queries/fetchConnectorInputOptions', () => ({
+	fetchConnectorInputOptions: jest.fn(),
+}));
+
 import ConnectorCreatePage from '../ConnectorCreatePage';
 import React from 'react';
 import URLConstants from 'shared/util/url-constants';
 import {createDataSource} from '../mutations/createDataSource';
-import {DYNAMICS, ORACLE} from '../__fixtures__/connectors';
+import {
+	DYNAMICS,
+	G2,
+	G2_PRODUCT_IDS_OPTIONS,
+	ORACLE,
+} from '../__fixtures__/connectors';
 import {fetchConnector} from '../queries/fetchConnector';
+import {fetchConnectorInputOptions} from '../queries/fetchConnectorInputOptions';
 import {fireEvent, render, screen, waitFor} from 'test/render';
 import {mockPageConfig, WorkspacePage} from 'test/mock-page-context';
+
+const fillInG2 = async () => {
+	fireEvent.change(await screen.findByLabelText(/^API Token/), {
+		target: {value: 'secret'},
+	});
+
+	await waitFor(() =>
+		expect(screen.getByLabelText(/^Product IDs/)).toBeEnabled()
+	);
+};
 
 const fillInOracle = async () => {
 	fireEvent.change(await screen.findByLabelText(/Host URL/), {
@@ -21,6 +41,23 @@ const fillInOracle = async () => {
 	});
 	fireEvent.change(screen.getByLabelText(/Password/), {
 		target: {value: 'secret'},
+	});
+};
+
+const pickOption = async (label: string) => {
+	fireEvent.focus(screen.getByLabelText(/^Product IDs/));
+	fireEvent.click(await screen.findByRole('option', {name: label}));
+	fireEvent.keyDown(screen.getByLabelText(/^Product IDs/), {
+		key: 'Escape',
+	});
+};
+
+const typeValue = (value: string) => {
+	fireEvent.change(screen.getByLabelText(/^Product IDs/), {
+		target: {value},
+	});
+	fireEvent.keyDown(screen.getByLabelText(/^Product IDs/), {
+		key: 'Enter',
 	});
 };
 
@@ -172,6 +209,87 @@ describe('ConnectorCreatePage', () => {
 				})
 			).toHaveAttribute('href', URLConstants.DataSourceConnection);
 		});
+
+		it('the user cannot pick options before filling in the inputs they depend on', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={G2.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			expect(await screen.findByLabelText(/^Product IDs/)).toBeDisabled();
+			expect(
+				screen.getByText(/^fill in api token to see the options\.$/i)
+			).toBeInTheDocument();
+		});
+
+		it('the user picks several of the listed options', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue(
+				G2_PRODUCT_IDS_OPTIONS
+			);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={G2.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInG2();
+			await pickOption('Liferay DXP');
+			await pickOption('Analytics Cloud');
+
+			expect(screen.getByText('Liferay DXP')).toBeInTheDocument();
+			expect(screen.getByText('Analytics Cloud')).toBeInTheDocument();
+		});
+
+		it('the user enters the values when no options are listed', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue([]);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={G2.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInG2();
+
+			expect(
+				screen.getByText(
+					/^no options are available\. enter each value and press enter\.$/i
+				)
+			).toBeInTheDocument();
+		});
+
+		it('the user enters the values when the options fail to load', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockRejectedValue(
+				new Error('Internal Server Error')
+			);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={G2.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInG2();
+
+			expect(
+				screen.getByText(/^no options are available\./i)
+			).toBeInTheDocument();
+		});
 	});
 
 	describe('when the user connects', () => {
@@ -190,11 +308,12 @@ describe('ConnectorCreatePage', () => {
 				await screen.findByRole('button', {name: /^connect$/i})
 			);
 
-			expect(
-				await screen.findByText(
-					/please fill the required fields before continuing\./i
-				)
-			).toBeInTheDocument();
+			const alert = await screen.findByText(
+				/fill in these required fields before continuing/i
+			);
+
+			expect(alert).toHaveTextContent(/host url/i);
+			expect(alert).toHaveTextContent(/password/i);
 			expect(createDataSource).not.toHaveBeenCalled();
 		});
 
@@ -213,16 +332,14 @@ describe('ConnectorCreatePage', () => {
 
 			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
 
-			await waitFor(() =>
-				expect(Liferay.Util.openToast).toHaveBeenCalledWith(
-					expect.objectContaining({
-						message: expect.stringMatching(
-							/^connection established successfully\.$/i
-						),
-						type: 'success',
-					})
+			expect(
+				await screen.findByText(
+					/connection established successfully\. you can now select the data to sync\./i
 				)
-			);
+			).toBeInTheDocument();
+			expect(
+				screen.queryByRole('button', {name: /^connect$/i})
+			).not.toBeInTheDocument();
 		});
 
 		it('the user is told when connecting fails and keeps what they entered', async () => {
@@ -252,7 +369,9 @@ describe('ConnectorCreatePage', () => {
 			expect(screen.getByLabelText(/Host URL/)).toHaveValue(
 				'https://example-pod.fa.us2.oraclecloud.com'
 			);
-			expect(Liferay.Util.openToast).not.toHaveBeenCalled();
+			expect(
+				screen.queryByText(/connection established successfully\./i)
+			).not.toBeInTheDocument();
 		});
 
 		it('the user still sees the error while they try again', async () => {
@@ -336,16 +455,134 @@ describe('ConnectorCreatePage', () => {
 			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
 
 			await waitFor(() =>
-				expect(createDataSource).toHaveBeenCalledWith({
-					authScheme: 'BASIC',
-					groupId: '23',
-					inputs: {
-						HostURL: 'https://example-pod.fa.us2.oraclecloud.com',
-						Password: 'secret',
-					},
-					name: 'Oracle Sales Cloud',
-					providerType: 'ORACLE_SALES_CLOUD',
-				})
+				expect(createDataSource).toHaveBeenCalledWith(
+					expect.objectContaining({
+						authScheme: 'BASIC',
+						groupId: '23',
+						inputs: {
+							HostURL:
+								'https://example-pod.fa.us2.oraclecloud.com',
+							Password: 'secret',
+						},
+						name: 'Oracle Sales Cloud',
+						providerType: 'ORACLE_SALES_CLOUD',
+					})
+				)
+			);
+		});
+
+		it("the user's new data source is available in all properties", async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInOracle();
+
+			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
+
+			await waitFor(() =>
+				expect(createDataSource).toHaveBeenCalledWith(
+					expect.objectContaining({
+						channelsConfiguration: {enableAllChannels: true},
+					})
+				)
+			);
+		});
+		it('the user lists the options with the inputs they depend on', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue(
+				G2_PRODUCT_IDS_OPTIONS
+			);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={G2.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInG2();
+
+			expect(fetchConnectorInputOptions).toHaveBeenLastCalledWith({
+				dataSourceId: undefined,
+				groupId: '23',
+				inputKey: 'ProductIds',
+				inputs: {APIToken: 'secret'},
+				providerType: 'G2',
+			});
+		});
+
+		it('the user connects with the options they picked', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue(
+				G2_PRODUCT_IDS_OPTIONS
+			);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={G2.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInG2();
+			await pickOption('Liferay DXP');
+			await pickOption('Analytics Cloud');
+
+			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
+
+			await waitFor(() =>
+				expect(createDataSource).toHaveBeenCalledWith(
+					expect.objectContaining({
+						inputs: {
+							APIToken: 'secret',
+							ProductIds: 'a8c2e7f1,f24491ad',
+						},
+					})
+				)
+			);
+		});
+
+		it('the user connects with the values they entered', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue([]);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={G2.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInG2();
+
+			typeValue('f24491ad');
+			typeValue(' a8c2e7f1 ');
+
+			fireEvent.keyDown(screen.getByLabelText(/^Product IDs/), {
+				key: 'Escape',
+			});
+
+			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
+
+			await waitFor(() =>
+				expect(createDataSource).toHaveBeenCalledWith(
+					expect.objectContaining({
+						inputs: {
+							APIToken: 'secret',
+							ProductIds: 'f24491ad,a8c2e7f1',
+						},
+					})
+				)
 			);
 		});
 	});

@@ -176,6 +176,53 @@ public class ContactsEngineClientImplTest {
 	}
 
 	@Test
+	public void testGetConnectorInputOptions() {
+
+		// With a data source
+
+		List<Map<String, Object>> connectorInputOptions = List.of(
+			HashMapBuilder.<String, Object>put(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()
+			).build());
+		long dataSourceId = RandomTestUtil.randomLong();
+		String inputKey = RandomTestUtil.randomString();
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+		String providerType = RandomTestUtil.randomString();
+
+		_response = HashMapBuilder.put(
+			"connectorInputOptions", connectorInputOptions
+		).build();
+
+		Assert.assertSame(
+			connectorInputOptions,
+			_contactsEngineClientImpl.getConnectorInputOptions(
+				_faroProject, String.valueOf(dataSourceId), inputKey, inputs,
+				providerType));
+		Assert.assertEquals(
+			HashMapBuilder.<String, Object>put(
+				"dataSourceId", dataSourceId
+			).put(
+				"inputValues", inputs
+			).build(),
+			_object);
+		Assert.assertEquals(Rels.CONNECTOR_INPUT_OPTIONS, _type);
+		Assert.assertEquals(inputKey, _uriVariables.get("inputKey"));
+		Assert.assertEquals(providerType, _uriVariables.get("providerType"));
+
+		// Without a data source
+
+		_contactsEngineClientImpl.getConnectorInputOptions(
+			_faroProject, null, inputKey, inputs, providerType);
+
+		Map<?, ?> map = (Map<?, ?>)_object;
+
+		Assert.assertNull(map.get("dataSourceId"));
+		Assert.assertEquals(inputs, map.get("inputValues"));
+	}
+
+	@Test
 	public void testGetFieldNamesList() {
 		Map<String, String> liferayFieldNames =
 			FieldMappingConstants.getLiferayFieldNames();
@@ -205,25 +252,6 @@ public class ContactsEngineClientImplTest {
 					RandomTestUtil.randomString(),
 					RandomTestUtil.randomString(),
 					RandomTestUtil.randomString())));
-	}
-
-	@Test
-	public void testGetG2Products() {
-		String apiToken = RandomTestUtil.randomString();
-		String dataSourceId = RandomTestUtil.randomString();
-
-		_contactsEngineClientImpl.getG2Products(
-			_faroProject, apiToken, dataSourceId);
-
-		Assert.assertEquals(
-			HashMapBuilder.<String, Object>put(
-				"apiToken", apiToken
-			).put(
-				"dataSourceId", dataSourceId
-			).build(),
-			_object);
-
-		Assert.assertEquals(Rels.G2_PRODUCTS, _type);
 	}
 
 	@Test
@@ -262,22 +290,26 @@ public class ContactsEngineClientImplTest {
 	public void testGetIndividuals() {
 		String campaignId = RandomTestUtil.randomString();
 		String channelId = RandomTestUtil.randomString();
+		List<String> countries = Arrays.asList(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 		int cur = RandomTestUtil.randomInt();
 		int delta = RandomTestUtil.randomInt();
 
 		_contactsEngineClientImpl.getIndividuals(
-			_faroProject, null, null, null, campaignId, channelId, null, null,
-			null, false, null, null, null, null, null, null, null, null, cur,
-			delta, null);
+			_faroProject, null, null, null, campaignId, channelId, countries,
+			null, null, null, false, null, null, null, null, null, null, null,
+			null, cur, delta, null);
 
 		Assert.assertEquals(campaignId, _uriVariables.get("campaignId"));
+		Assert.assertEquals(countries, _uriVariables.get("countries"));
 
 		_contactsEngineClientImpl.getIndividuals(
 			_faroProject, null, null, null, null, channelId, null, null, null,
-			false, null, null, null, null, null, null, null, null, cur, delta,
-			null);
+			null, false, null, null, null, null, null, null, null, null, cur,
+			delta, null);
 
 		Assert.assertFalse(_uriVariables.containsKey("campaignId"));
+		Assert.assertFalse(_uriVariables.containsKey("countries"));
 	}
 
 	@Test
@@ -307,6 +339,19 @@ public class ContactsEngineClientImplTest {
 
 		Assert.assertEquals(Rels.ACCOUNT_LIFECYCLE, _type);
 		Assert.assertEquals(id, _uriVariables.get("id"));
+	}
+
+	@Test
+	public void testRetryDataSourceMarketoActivitiesImport() {
+		String id = RandomTestUtil.randomString();
+
+		_contactsEngineClientImpl.retryDataSourceMarketoActivitiesImport(
+			_faroProject, id);
+
+		Assert.assertEquals(id, _uriVariables.get("id"));
+
+		Assert.assertEquals(
+			Rels.DATA_SOURCE_MARKETO_ACTIVITIES_IMPORT_RETRY, _type);
 	}
 
 	@Test
@@ -421,7 +466,7 @@ public class ContactsEngineClientImplTest {
 				_type = type;
 				_uriVariables = uriVariables;
 
-				return null;
+				return (T)_response;
 			}
 
 			@Override
@@ -441,6 +486,7 @@ public class ContactsEngineClientImplTest {
 	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private List<List<String>> _fieldNamesList;
 	private Object _object;
+	private Object _response;
 	private String _type;
 	private Map<String, Object> _uriVariables;
 

@@ -433,6 +433,10 @@ public interface ContactsEngineClient {
 	public Map<String, Object> getConnector(
 		FaroProject faroProject, String providerType);
 
+	public List<Map<String, Object>> getConnectorInputOptions(
+		FaroProject faroProject, String dataSourceId, String inputKey,
+		Map<String, String> inputs, String providerType);
+
 	public List<Map<String, Object>> getConnectors(FaroProject faroProject);
 
 	public long getDXPUsersCount(FaroProject faroProject, String id);
@@ -540,9 +544,6 @@ public interface ContactsEngineClient {
 		FaroProject faroProject, String context, List<String> names, int cur,
 		int delta, List<OrderByField> orderByFields);
 
-	public List<Map<String, Object>> getG2Products(
-		FaroProject faroProject, String apiToken, String dataSourceId);
-
 	public long getIdentitiesCount(FaroProject faroProject);
 
 	public Individual getIndividual(
@@ -608,12 +609,12 @@ public interface ContactsEngineClient {
 	public Results<Individual> getIndividuals(
 		FaroProject faroProject, String accountId, List<String> accountTypes,
 		String activityStatus, String campaignId, String channelId,
-		String dataSourceId, List<String> fields, String filterString,
-		boolean includeAnonymousUsers, String individualSegmentId,
-		List<String> individualTypes, String interestName,
-		String notIndividualSegmentId, String query, String rangeEnd,
-		Integer rangeKey, String rangeStart, int cur, int delta,
-		List<OrderByField> orderByFields);
+		List<String> countries, String dataSourceId, List<String> fields,
+		String filterString, boolean includeAnonymousUsers,
+		String individualSegmentId, List<String> individualTypes,
+		String interestName, String notIndividualSegmentId, String query,
+		String rangeEnd, Integer rangeKey, String rangeStart, int cur,
+		int delta, List<OrderByField> orderByFields);
 
 	public Results<Individual> getIndividualsByIndividualSegment(
 		FaroProject faroProject, String individualSegmentsId, String query,
@@ -743,6 +744,9 @@ public interface ContactsEngineClient {
 		FaroProject faroProject, String id, String authScheme,
 		Credentials credentials, Event event, Map<String, String> inputs,
 		String name, Provider provider, String status, String url, long userId);
+
+	public void retryDataSourceMarketoActivitiesImport(
+		FaroProject faroProject, String id);
 
 	public void setEngineURL(String engineURL);
 

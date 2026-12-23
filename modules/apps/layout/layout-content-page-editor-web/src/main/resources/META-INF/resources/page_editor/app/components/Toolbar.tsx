@@ -127,8 +127,6 @@ function ToolbarBody({className}: {className?: string}) {
 		}
 	}, [publishPending, network, editableProcessorUniqueId]);
 
-	const backURL = new URLSearchParams(window.location.search).get('backURL');
-
 	return (
 		<ClayLayout.ContainerFluid
 			className={classNames(
@@ -142,13 +140,13 @@ function ToolbarBody({className}: {className?: string}) {
 			<ZoomAlert />
 
 			<ul className="navbar-nav start" onClick={deselectItem}>
-				{config.isCMS && backURL ? (
+				{config.cmsBackURL ? (
 					<li className="nav-item">
 						<ClayLink
 							aria-label={Liferay.Language.get('back')}
 							borderless
 							displayType="secondary"
-							href={backURL}
+							href={config.cmsBackURL}
 							monospaced
 							outline
 							small
@@ -266,7 +264,9 @@ function ToolbarBody({className}: {className?: string}) {
 							!config.isCMS &&
 							!config.singleSegmentsExperienceMode
 								? () => {
-										openAddToLaunchModal(payload);
+										openAddToLaunchModal(payload, {
+											redirectOnAdd: true,
+										});
 									}
 								: undefined
 						}

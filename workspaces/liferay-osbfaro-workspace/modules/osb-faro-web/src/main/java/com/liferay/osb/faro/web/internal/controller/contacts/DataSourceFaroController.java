@@ -217,6 +217,8 @@ public class DataSourceFaroController extends BaseFaroController {
 	public DataSourceDisplay createDataSourceDisplay(
 			@PathParam("groupId") long groupId,
 			@FormParam("authScheme") String authScheme,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
 			@DefaultValue(StringPool.BLANK) @FormParam("entities") FaroParam
 				<List<DataSourceEntity>> entitiesFaroParam,
 			@DefaultValue(StringPool.BLANK) @FormParam("inputs") FaroParam
@@ -230,10 +232,16 @@ public class DataSourceFaroController extends BaseFaroController {
 			throw new FaroException("Provider type cannot be blank");
 		}
 
+		ConnectorProvider connectorProvider = new ConnectorProvider(
+			providerType);
+
+		connectorProvider.setChannelsConfiguration(
+			channelsConfigurationFaroParam.getValue());
+
 		return create(
-			groupId, authScheme, null, new ConnectorProvider(providerType),
-			name, null, entitiesFaroParam.getValue(), null,
-			inputsFaroParam.getValue(), status);
+			groupId, authScheme, null, connectorProvider, name, null,
+			entitiesFaroParam.getValue(), null, inputsFaroParam.getValue(),
+			status);
 	}
 
 	@Path("/demandbase")
@@ -985,9 +993,10 @@ public class DataSourceFaroController extends BaseFaroController {
 			() -> {
 				Results<Individual> individualResults =
 					contactsEngineClient.getIndividuals(
-						faroProject, null, null, null, null, null, id, null,
-						null, false, null, Collections.singletonList("KNOWN"),
-						null, null, null, null, null, null, 1, 0, null);
+						faroProject, null, null, null, null, null, null, id,
+						null, null, false, null,
+						Collections.singletonList("KNOWN"), null, null, null,
+						null, null, null, 1, 0, null);
 
 				return individualResults.getTotal();
 			}
@@ -1566,6 +1575,17 @@ public class DataSourceFaroController extends BaseFaroController {
 				faroProjectLocalService.getFaroProjectByGroupId(groupId), id,
 				authScheme, null, null, inputsFaroParam.getValue(), null, null,
 				DataSource.Status.ACTIVE.toString(), null, getUserId()));
+	}
+
+	@Path("/{id}/marketo-activities-import/retry")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public void retryDataSourceMarketoActivitiesImport(
+			@PathParam("groupId") long groupId, @PathParam("id") String id)
+		throws Exception {
+
+		contactsEngineClient.retryDataSourceMarketoActivitiesImport(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id);
 	}
 
 	@Override

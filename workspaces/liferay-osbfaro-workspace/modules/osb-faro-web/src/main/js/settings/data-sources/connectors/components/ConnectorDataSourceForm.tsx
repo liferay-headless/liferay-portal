@@ -1,30 +1,37 @@
 import AuthSchemePicker from './AuthSchemePicker';
 import ClayButton from '@clayui/button';
 import ClayIcon from 'shared/components/Icon';
-import ClayLink from '@clayui/link';
+import ClayLabel from '@clayui/label';
+import ClayLoadingIndicator from '@clayui/loading-indicator';
+import ConnectedDataSource from './ConnectedDataSource';
 import ConnectorInputField from './ConnectorInputField';
+import DataSourceConnectionIntro from './DataSourceConnectionIntro';
 import ErrorAlert from './ErrorAlert';
 import Form, {validateRequired} from 'shared/components/form';
 import React, {useState} from 'react';
-import URLConstants from 'shared/util/url-constants';
 import {Card} from 'shared/components/revamping/Card';
-import {ConnectorAuthScheme, GetDataSourceInputsResponse} from '../utils/types';
+import {ConnectorAuthScheme} from '../utils/types';
 import {
 	findAuthScheme,
-	hasMissingFields,
+	getMissingFieldLabels,
 	IConnectorFormValues,
 	withDataSourceValues,
 } from '../utils/connectorForm';
+import {GetDataSourceInputsResponse} from '../queries/fetchDataSourceInputs';
 import {sub} from 'shared/util/lang';
 import {useFormikContext} from 'formik';
 
 interface IConnectorDataSourceFormProps {
 	authSchemes: ConnectorAuthScheme[];
+	children?: React.ReactNode;
+	connectorName: string;
+	createdDataSourceId?: string;
+	dataSourceId?: string;
 	dataSourceInputs?: GetDataSourceInputsResponse;
 	errorMessage?: string;
-	isConnected: boolean;
-	onCancel?: () => void;
+	isReadOnly: boolean;
 	onDisconnect?: () => void;
+	providerType?: string;
 	title: string;
 }
 
@@ -32,16 +39,20 @@ export const ConnectorDataSourceForm: React.FC<
 	IConnectorDataSourceFormProps
 > = ({
 	authSchemes,
+	children,
+	connectorName,
+	createdDataSourceId,
+	dataSourceId,
 	dataSourceInputs,
 	errorMessage,
-	isConnected,
-	onCancel,
+	isReadOnly,
 	onDisconnect,
+	providerType,
 	title,
 }) => {
 	const {handleSubmit, isSubmitting, setFieldValue, values} =
 		useFormikContext<IConnectorFormValues>();
-	const [isMissingFields, setIsMissingFields] = useState(false);
+	const [missingFieldLabels, setMissingFieldLabels] = useState<string[]>([]);
 
 	const isEditing = !!dataSourceInputs;
 
@@ -52,14 +63,17 @@ export const ConnectorDataSourceForm: React.FC<
 
 	const inputs = withDataSourceValues({authScheme, dataSourceInputs});
 
-	const alertMessage = isMissingFields
-		? Liferay.Language.get(
-				'please-fill-the-required-fields-before-continuing'
-			)
+	const alertMessage = missingFieldLabels.length
+		? (sub(
+				Liferay.Language.get(
+					'fill-in-these-required-fields-before-continuing-x'
+				),
+				[missingFieldLabels.join(', ')]
+			) as string)
 		: errorMessage;
 
 	const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-		setIsMissingFields(hasMissingFields({inputs, values}));
+		setMissingFieldLabels(getMissingFieldLabels({inputs, values}));
 
 		handleSubmit(event);
 	};
@@ -74,47 +88,49 @@ export const ConnectorDataSourceForm: React.FC<
 
 	return (
 		<Form.Form onSubmit={handleFormSubmit}>
-			<Card innerPadding={false} title={title}>
-				<div className="pb-4 pt-2 px-4">
-					<p className="mb-2 text-5 text-secondary">
-						{Liferay.Language.get(
-							'to-connect-your-data-source-with-liferay-data-platform,-finish-the-configuration-below'
-						)}
-					</p>
+			{!isEditing && (
+				<Card
+					innerPadding={false}
+					label={
+						createdDataSourceId && (
+							<ClayLabel displayType="success">
+								{Liferay.Language.get('active')}
+							</ClayLabel>
+						)
+					}
+					title={title}
+				>
+					<div className="pb-4 pt-2 px-4">
+						<DataSourceConnectionIntro
+							message={Liferay.Language.get(
+								'to-connect-your-data-source-with-liferay-data-platform,-finish-the-configuration-below'
+							)}
+						/>
 
-					<ClayLink
-						className="d-block mb-3 text-4 text-weight-semi-bold"
-						decoration="underline"
-						href={URLConstants.DataSourceConnection}
-						target="_blank"
-					>
-						{Liferay.Language.get('learn-more-about-data-sources')}
-
-						<span className="inline-item inline-item-after">
-							<ClayIcon fontSize={16} symbol="shortcut" />
-						</span>
-					</ClayLink>
-
-					<Form.Input
-						label={Liferay.Language.get('data-source-name')}
-						name="name"
-						required
-						showSuccess={false}
-						type="text"
-						validate={validateDataSourceName}
-					/>
-				</div>
-			</Card>
+						<Form.Input
+							disabled={!!createdDataSourceId}
+							label={Liferay.Language.get('data-source-name')}
+							name="name"
+							required
+							showSuccess={false}
+							type="text"
+							validate={validateDataSourceName}
+						/>
+					</div>
+				</Card>
+			)}
 
 			<Card
 				innerPadding={false}
-				title={Liferay.Language.get('connection')}
+				title={isEditing ? title : Liferay.Language.get('connection')}
 			>
 				<div className="pb-4 pt-2 px-4">
+					{children}
+
 					{authSchemes.length > 1 && (
 						<AuthSchemePicker
 							authSchemes={authSchemes}
-							disabled={isConnected}
+							disabled={isReadOnly}
 							onChange={(authSchemeKey) =>
 								setFieldValue('authScheme', authSchemeKey)
 							}
@@ -124,45 +140,58 @@ export const ConnectorDataSourceForm: React.FC<
 
 					{alertMessage && <ErrorAlert message={alertMessage} />}
 
-					{inputs.map((input) => (
-						<ConnectorInputField
-							authSchemeKey={authScheme.key}
-							input={input}
-							key={`${authScheme.key}.${input.key}`}
+					{createdDataSourceId ? (
+						<ConnectedDataSource
+							connectorName={connectorName}
+							dataSourceId={createdDataSourceId}
 						/>
-					))}
+					) : (
+						inputs.map((input) => (
+							<ConnectorInputField
+								authSchemeKey={authScheme.key}
+								dataSourceId={dataSourceId}
+								dependencies={inputs.filter(({key}) =>
+									input.optionsDependOn?.includes(key)
+								)}
+								disabled={isReadOnly}
+								input={input}
+								key={`${authScheme.key}.${input.key}`}
+								providerType={providerType}
+							/>
+						))
+					)}
 
-					<ClayButton
-						disabled={isSubmitting}
-						displayType={isEditing ? 'primary' : 'secondary'}
-						type="submit"
-					>
-						{isEditing
-							? Liferay.Language.get('save')
-							: Liferay.Language.get('connect')}
-					</ClayButton>
-
-					{onCancel && (
+					{!isReadOnly && (
 						<ClayButton
-							borderless
-							className="ml-2"
+							disabled={isSubmitting}
 							displayType="secondary"
-							onClick={onCancel}
+							type="submit"
 						>
-							{Liferay.Language.get('cancel')}
+							{isSubmitting && (
+								<span className="inline-item inline-item-before">
+									<ClayLoadingIndicator
+										displayType="secondary"
+										size="sm"
+									/>
+								</span>
+							)}
+
+							{isSubmitting
+								? Liferay.Language.get('connecting')
+								: Liferay.Language.get('connect')}
 						</ClayButton>
 					)}
 
-					{onDisconnect && isConnected && (
+					{onDisconnect && (
 						<ClayButton
-							className="ml-2"
+							className={isReadOnly ? undefined : 'ml-2'}
 							displayType="danger"
 							onClick={onDisconnect}
 							outline
 						>
 							<ClayIcon className="mr-2" symbol="logout" />
 
-							{Liferay.Language.get('disconnect-data-source')}
+							{Liferay.Language.get('disconnect')}
 						</ClayButton>
 					)}
 				</div>

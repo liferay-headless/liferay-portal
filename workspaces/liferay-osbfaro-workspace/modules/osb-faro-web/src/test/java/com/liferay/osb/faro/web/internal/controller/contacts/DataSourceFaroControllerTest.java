@@ -7,6 +7,7 @@ package com.liferay.osb.faro.web.internal.controller.contacts;
 
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.constants.FieldMappingConstants;
+import com.liferay.osb.faro.engine.client.model.ChannelsConfiguration;
 import com.liferay.osb.faro.engine.client.model.DataSource;
 import com.liferay.osb.faro.engine.client.model.DataSourceEntity;
 import com.liferay.osb.faro.engine.client.model.DataSourceField;
@@ -202,6 +203,7 @@ public class DataSourceFaroControllerTest {
 	@Test
 	public void testCreateDataSourceDisplay() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
+
 		DataSource dataSource = Mockito.mock(DataSource.class);
 
 		Mockito.when(
@@ -253,6 +255,11 @@ public class DataSourceFaroControllerTest {
 			"Liferay Data Platform"
 		);
 
+		ChannelsConfiguration channelsConfiguration =
+			new ChannelsConfiguration();
+
+		channelsConfiguration.setEnableAllChannels(true);
+
 		DataSourceDisplay dataSourceDisplay = null;
 
 		try (MockedStatic<PermissionThreadLocal>
@@ -268,6 +275,7 @@ public class DataSourceFaroControllerTest {
 			dataSourceDisplay =
 				_dataSourceFaroController.createDataSourceDisplay(
 					RandomTestUtil.randomLong(), authScheme,
+					new FaroParam<>(channelsConfiguration),
 					new FaroParam<>(entities), new FaroParam<>(inputs), name,
 					providerType, "ACTIVE");
 		}
@@ -294,6 +302,8 @@ public class DataSourceFaroControllerTest {
 
 		Provider provider = providerArgumentCaptor.getValue();
 
+		Assert.assertSame(
+			channelsConfiguration, provider.getChannelsConfiguration());
 		Assert.assertEquals(providerType, provider.getType());
 	}
 
@@ -312,7 +322,7 @@ public class DataSourceFaroControllerTest {
 		try {
 			_dataSourceFaroController.createDataSourceDisplay(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
-				new FaroParam<>(), new FaroParam<>(),
+				new FaroParam<>(), new FaroParam<>(), new FaroParam<>(),
 				RandomTestUtil.randomString(), providerType,
 				RandomTestUtil.randomString());
 
@@ -335,7 +345,7 @@ public class DataSourceFaroControllerTest {
 		try {
 			_dataSourceFaroController.createDataSourceDisplay(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
-				new FaroParam<>(), new FaroParam<>(),
+				new FaroParam<>(), new FaroParam<>(), new FaroParam<>(),
 				RandomTestUtil.randomString(), null,
 				RandomTestUtil.randomString());
 
@@ -1091,6 +1101,27 @@ public class DataSourceFaroControllerTest {
 			Mockito.isNull(), Mockito.isNull(), Mockito.eq(inputs),
 			Mockito.isNull(), Mockito.isNull(), Mockito.eq("ACTIVE"),
 			Mockito.isNull(), Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testRetryDataSourceMarketoActivitiesImport() throws Exception {
+		long groupId = RandomTestUtil.randomLong();
+		String id = RandomTestUtil.randomString();
+
+		_dataSourceFaroController.retryDataSourceMarketoActivitiesImport(
+			groupId, id);
+
+		Mockito.verify(
+			_contactsEngineClient
+		).retryDataSourceMarketoActivitiesImport(
+			_faroProject, id
+		);
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
 		);
 	}
 
