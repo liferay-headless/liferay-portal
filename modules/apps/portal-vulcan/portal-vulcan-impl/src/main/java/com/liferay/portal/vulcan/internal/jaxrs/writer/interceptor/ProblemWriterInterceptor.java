@@ -9,6 +9,9 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
 
+import jakarta.servlet.http.HttpServletResponse;
+
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.ext.Provider;
 import jakarta.ws.rs.ext.WriterInterceptor;
 import jakarta.ws.rs.ext.WriterInterceptorContext;
@@ -27,18 +30,17 @@ public class ProblemWriterInterceptor implements WriterInterceptor {
 	public void aroundWriteTo(WriterInterceptorContext writerInterceptorContext)
 		throws IOException {
 
-		if (!_log.isDebugEnabled()) {
-			writerInterceptorContext.proceed();
-
-			return;
-		}
-
 		if (Problem.class.isAssignableFrom(
 				writerInterceptorContext.getType())) {
 
 			Problem problem = (Problem)writerInterceptorContext.getEntity();
 
-			_log.debug(problem, problem.getThrowable());
+			if (_httpServletResponse.isCommitted()) {
+				_log.error(problem, problem.getThrowable());
+			}
+			else if (_log.isDebugEnabled()) {
+				_log.debug(problem, problem.getThrowable());
+			}
 		}
 
 		writerInterceptorContext.proceed();
@@ -46,5 +48,8 @@ public class ProblemWriterInterceptor implements WriterInterceptor {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ProblemWriterInterceptor.class);
+
+	@Context
+	private HttpServletResponse _httpServletResponse;
 
 }
