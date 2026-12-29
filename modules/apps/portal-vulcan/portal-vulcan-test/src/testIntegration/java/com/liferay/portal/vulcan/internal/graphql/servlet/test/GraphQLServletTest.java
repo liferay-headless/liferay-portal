@@ -43,6 +43,7 @@ import com.liferay.portal.vulcan.graphql.servlet.ServletData;
 import com.liferay.portal.vulcan.internal.test.util.FeatureFlagManagerTestUtil;
 import com.liferay.portal.vulcan.internal.test.util.PaginationConfigurationTestUtil;
 
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 
 import java.lang.reflect.Array;
@@ -558,6 +559,29 @@ public class GraphQLServletTest {
 				"JSONObject/data", "JSONObject/testPath_v1_0",
 				"JSONObject/testDTO1"));
 
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"extensions",
+				JSONUtil.put(
+					"code", "Bad Request"
+				).put(
+					"exception", JSONUtil.put("errno", 400)
+				)
+			).put(
+				"message",
+				"Exception while fetching data (/testPath_v1_0" +
+					"/testBadRequestDTO) : " + _BAD_REQUEST_MESSAGE
+			).toString(),
+			JSONUtil.getValueAsString(
+				_invoke(
+					new GraphQLField(
+						"testPath_v1_0",
+						new GraphQLField(
+							"testBadRequestDTO", new GraphQLField("id"))),
+					"query"),
+				"JSONArray/errors", "Object/0"),
+			JSONCompareMode.LENIENT);
+
 		Assert.assertEquals(
 			"Not Found",
 			JSONUtil.getValueAsString(
@@ -606,6 +630,27 @@ public class GraphQLServletTest {
 						new GraphQLField("string")),
 					"query"),
 				"JSONObject/data", "JSONObject/testDTO1"));
+
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"extensions",
+				JSONUtil.put(
+					"code", "Bad Request"
+				).put(
+					"exception", JSONUtil.put("errno", 400)
+				)
+			).put(
+				"message",
+				"Exception while fetching data (/testBadRequestDTO) : " +
+					_BAD_REQUEST_MESSAGE
+			).toString(),
+			JSONUtil.getValueAsString(
+				_invoke(
+					new GraphQLField(
+						"testBadRequestDTO", new GraphQLField("id")),
+					"query"),
+				"JSONArray/errors", "Object/0"),
+			JSONCompareMode.LENIENT);
 
 		Assert.assertEquals(
 			"Not Found",
@@ -906,6 +951,11 @@ public class GraphQLServletTest {
 		public TestQuery(TestDTO1 testDTO1, TestDTO2 testDTO2) {
 			_testDTO1 = testDTO1;
 			_testDTO2 = testDTO2;
+		}
+
+		@com.liferay.portal.vulcan.graphql.annotation.GraphQLField
+		public GraphQLServletTest.TestDTO1 testBadRequestDTO() {
+			throw new BadRequestException(_BAD_REQUEST_MESSAGE);
 		}
 
 		@com.liferay.portal.vulcan.graphql.annotation.GraphQLField
@@ -1498,6 +1548,9 @@ public class GraphQLServletTest {
 			unsafeRunnable.run();
 		}
 	}
+
+	private static final String _BAD_REQUEST_MESSAGE =
+		RandomTestUtil.randomString();
 
 	private static final String _FEATURE_FLAG_KEY = "GRAPHQL-123";
 
