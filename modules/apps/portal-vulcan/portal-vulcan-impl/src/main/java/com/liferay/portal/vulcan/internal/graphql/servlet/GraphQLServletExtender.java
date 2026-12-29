@@ -124,6 +124,7 @@ import graphql.execution.DataFetcherExceptionHandler;
 import graphql.execution.DataFetcherExceptionHandlerParameters;
 import graphql.execution.DataFetcherExceptionHandlerResult;
 import graphql.execution.ExecutionStrategy;
+import graphql.execution.ResultPath;
 import graphql.execution.instrumentation.ChainedInstrumentation;
 import graphql.execution.instrumentation.Instrumentation;
 
@@ -145,6 +146,7 @@ import graphql.language.IntValue;
 import graphql.language.NullValue;
 import graphql.language.ObjectField;
 import graphql.language.ObjectValue;
+import graphql.language.SourceLocation;
 import graphql.language.StringValue;
 
 import graphql.scalars.ExtendedScalars;
@@ -192,6 +194,7 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
+import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
@@ -2452,7 +2455,8 @@ public class GraphQLServletExtender {
 							 _isStatusException(graphQLError)) {
 
 						return _getExtendedGraphQLError(
-							graphQLError, Response.Status.BAD_REQUEST);
+							_unwrapGraphQLError(graphQLError),
+							Response.Status.BAD_REQUEST);
 					}
 
 					return _getExtendedGraphQLError(
@@ -2494,11 +2498,16 @@ public class GraphQLServletExtender {
 
 		private boolean _isClientErrorException(GraphQLError graphQLError) {
 			if (graphQLError instanceof ExceptionWhileDataFetching) {
-				ExceptionWhileDataFetching exceptionWhileDataFetching =
-					(ExceptionWhileDataFetching)graphQLError;
+				Throwable throwable = _getThrowable(
+					(ExceptionWhileDataFetching)graphQLError);
 
-				return exceptionWhileDataFetching.getException() instanceof
-					GraphQLError;
+				if (throwable instanceof ClientErrorException ||
+					throwable instanceof GraphQLError) {
+
+					return true;
+				}
+
+				return false;
 			}
 
 			if (graphQLError instanceof
@@ -2582,6 +2591,19 @@ public class GraphQLServletExtender {
 				ClassUtil.getClassName(
 					_getThrowable((ExceptionWhileDataFetching)graphQLError)),
 				"StatusException");
+		}
+
+		private GraphQLError _unwrapGraphQLError(GraphQLError graphQLError) {
+			if (!(graphQLError instanceof ExceptionWhileDataFetching)) {
+				return graphQLError;
+			}
+
+			List<SourceLocation> sourceLocations = graphQLError.getLocations();
+
+			return new ExceptionWhileDataFetching(
+				ResultPath.fromList(graphQLError.getPath()),
+				_getThrowable((ExceptionWhileDataFetching)graphQLError),
+				sourceLocations.get(0));
 		}
 
 		private final Set<String> _graphQLNamespaces;
